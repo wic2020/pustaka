@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan: HTML | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #FBF2EE;
+      --accent-soft-ink: #963414;
+      --focus-ring: #B4431E;
+
+      /* HTML syntax highlighting tokens (WCAG AA >= 4.5:1 on #F3F1EC) */
+      --tok-punct: #635E56;
+      --tok-tag: #A33714;
+      --tok-attr: #155E75;
+      --tok-str: #276333;
+      --tok-comment: #635D55;
+      --tok-doctype: #5C438A;
+      --tok-entity: #8A4906;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --sidebar-w: 248px;
+      --container-w: 1064px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --accent-ink: #161513;
+      --accent-soft: #2E201B;
+      --accent-soft-ink: #F09B7C;
+      --focus-ring: #E87B54;
+
+      /* HTML syntax highlighting tokens (WCAG AA >= 4.5:1 on #24221F) */
+      --tok-punct: #A39C92;
+      --tok-tag: #F28B66;
+      --tok-attr: #7ECBE0;
+      --tok-str: #93D19B;
+      --tok-comment: #9E978D;
+      --tok-doctype: #C7B1F2;
+      --tok-entity: #F2BC79;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Base interactive affordance layer (R-39) */
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: var(--code-bg);
+    }
+
+    .btn-ghost:active {
+      background: var(--rule);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--rule);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--control-border);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Shell layout: desktop two-column */
+    .layout {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px var(--page-pad) 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 28px);
+      align-self: start;
+      max-height: calc(100dvh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sidebar-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 10px 5px 12px;
+      min-height: 28px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+    }
+
+    .toc-list a:hover {
+      color: var(--ink);
+    }
+
+    .toc-list a[aria-current="location"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-list a[aria-current="location"] .toc-num {
+      color: var(--accent);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Main editorial column */
+    main {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.14rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    /* Sections */
+    .lesson {
+      padding: 44px 0 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lesson:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lesson-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 1.25rem + 0.7vw, 1.78rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 28px 0 10px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 16px;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      max-width: 66ch;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout note */
+    .note {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 22px 0;
+      font-size: 0.94rem;
+    }
+
+    .note-title {
+      display: block;
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code blocks */
+    .code-block {
+      margin: 18px 0 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 10px 5px 14px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .copy-btn[data-copied="true"] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] .icon-check {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Syntax highlighting classes */
+    .tok-punct { color: var(--tok-punct); }
+    .tok-tag { color: var(--tok-tag); font-weight: 600; }
+    .tok-attr { color: var(--tok-attr); }
+    .tok-str { color: var(--tok-str); }
+    .tok-comment { color: var(--tok-comment); font-style: italic; }
+    .tok-doctype { color: var(--tok-doctype); font-weight: 600; }
+    .tok-entity { color: var(--tok-entity); }
+
+    /* Comparison grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin: 22px 0;
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .compare-col h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+    }
+
+    .compare-col p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Live rendered result previews paired with code blocks */
+    .preview {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .code-block + .preview {
+      margin-top: -14px;
+    }
+
+    .preview-label {
+      display: block;
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preview > :last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-h1 {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .pv-h2 {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0 0 6px;
+    }
+
+    .pv-h3 {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0 0 5px;
+    }
+
+    .pv-h4 {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin: 0 0 4px;
+    }
+
+    .pv-h5 {
+      font-family: var(--font-serif);
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin: 0 0 4px;
+    }
+
+    .pv-h6 {
+      font-family: var(--font-serif);
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin: 0;
+      color: var(--ink-muted);
+    }
+
+    .pv-p {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+    }
+
+    .pv-hr {
+      border: 0;
+      border-top: 1px solid var(--rule);
+      margin: 12px 0;
+    }
+
+    .pv-mark {
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .pv-quote {
+      margin: 0;
+      padding: 4px 0 4px 14px;
+      border-left: 2px solid var(--accent);
+      color: var(--ink-muted);
+      font-style: italic;
+      font-size: 0.94rem;
+    }
+
+    .pv-quote p {
+      margin: 0;
+    }
+
+    .pv-pre {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--code-bg);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .pv-list {
+      margin: 0;
+      padding-left: 22px;
+      font-size: 0.94rem;
+    }
+
+    .pv-list li {
+      margin-bottom: 4px;
+    }
+
+    .pv-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-dl {
+      margin: 0;
+      font-size: 0.94rem;
+    }
+
+    .pv-dl dt {
+      font-weight: 700;
+    }
+
+    .pv-dl dd {
+      margin: 2px 0 10px 18px;
+      color: var(--ink-muted);
+    }
+
+    .pv-dl dd:last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.94rem;
+    }
+
+    .pv-links a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .pv-figure {
+      margin: 0;
+    }
+
+    .pv-figure svg {
+      display: block;
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+    }
+
+    .pv-figure figcaption {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .pv-audio-svg {
+      display: block;
+      width: 100%;
+      max-width: 360px;
+      height: auto;
+    }
+
+    .pv-table-wrap {
+      overflow-x: auto;
+    }
+
+    .pv-table caption {
+      caption-side: top;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .pv-table tfoot th,
+    .pv-table tfoot td {
+      border-top: 1px solid var(--ink);
+      border-bottom: 0;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .pv-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 380px;
+    }
+
+    .pv-fieldset {
+      margin: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .pv-fieldset legend {
+      padding: 0 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .pv-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .pv-range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pv-range {
+      flex: 1;
+      min-width: 0;
+      min-height: 36px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .pv-range-val {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      min-width: 3ch;
+      text-align: right;
+    }
+
+    .pv-file {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .pv-file::file-selector-button {
+      min-height: 38px;
+      padding: 0 12px;
+      margin-right: 10px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pv-file::file-selector-button:hover {
+      background: var(--code-bg);
+    }
+
+    .pv-details {
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      background: var(--bg);
+    }
+
+    .pv-details summary {
+      padding: 10px 0;
+      min-height: 44px;
+      font-size: 0.92rem;
+    }
+
+    .pv-details .qa-body {
+      padding: 0 0 12px;
+    }
+
+    /* Preview form fields */
+    .lab-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lab-field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .lab-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    textarea.lab-input {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px 10px 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Details troubleshooting */
+    .qa-list {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      min-height: 48px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .qa-body {
+      padding: 0 4px 18px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .qa-body p {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 28px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Motion only when user allows */
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar {
+        transition: width 80ms linear;
+      }
+      .topbar-brand, .btn-ghost, .copy-btn {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+    }
+
+    /* Tablet breakpoint: collapse sidebar into top drawer */
+    @media (max-width: 920px) {
+      :root {
+        --page-pad: 20px;
+      }
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 28px var(--page-pad) 64px;
+      }
+
+      main {
+        max-width: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 18px 18px 32px;
+        z-index: 160;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .toc-list a {
+        padding: 10px 10px 10px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    /* Phone breakpoint */
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.98rem;
+      }
+
+      .layout {
+        padding: 24px var(--page-pad) 56px;
+      }
+
+      .lesson {
+        padding: 34px 0 8px;
+      }
+
+      .compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .code-bar {
+        padding: 5px 10px 5px 12px;
+      }
+
+      .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+
+      footer {
+        padding: 24px var(--page-pad) 40px;
+      }
+    }
+
+    /* Print-friendly study sheet */
+    @media print {
+      .topbar, .sidebar, .progress-rail, .copy-btn {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      main {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke materi utama</a>
+
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand">Belajar Mandiri</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="daftarMateri">
+          Materi
+        </button>
+        <button type="button" class="btn-ghost icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <div class="layout" id="atas">
+    <aside class="sidebar" id="daftarMateri" aria-label="Daftar materi panduan">
+      <div class="drawer-header">
+        <strong>Daftar Materi</strong>
+        <button type="button" class="btn-ghost" id="menuClose" aria-label="Tutup daftar materi">
+          Tutup
+        </button>
+      </div>
+      <p class="sidebar-label">Urutan belajar</p>
+      <nav aria-label="Navigasi bab">
+        <ol class="toc-list" id="tocList">
+          <li><a href="#bab-1"><span class="toc-num">01</span><span>Struktur dokumen</span></a></li>
+          <li><a href="#bab-2"><span class="toc-num">02</span><span>Teks, judul, dan daftar</span></a></li>
+          <li><a href="#bab-3"><span class="toc-num">03</span><span>Tautan dan navigasi</span></a></li>
+          <li><a href="#bab-4"><span class="toc-num">04</span><span>Gambar dan media</span></a></li>
+          <li><a href="#bab-5"><span class="toc-num">05</span><span>Tabel data</span></a></li>
+          <li><a href="#bab-6"><span class="toc-num">06</span><span>Formulir dan input</span></a></li>
+          <li><a href="#bab-7"><span class="toc-num">07</span><span>HTML semantik</span></a></li>
+          <li><a href="#bab-8"><span class="toc-num">08</span><span>Atribut dan metadata</span></a></li>
+          <li><a href="#bab-9"><span class="toc-num">09</span><span>Entitas dan praktik baik</span></a></li>
+          <li><a href="#bab-10"><span class="toc-num">10</span><span>Ringkasan tag</span></a></li>
+          <li><a href="#bab-11"><span class="toc-num">11</span><span>Masalah umum</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="konten-utama">
+      <section class="hero">
+        <h1>Panduan: HTML</h1>
+        <p class="hero-lead">
+          Panduan lengkap HTML dari nol untuk membangun kerangka halaman web yang rapi dan ramah pembaca layar: mulai dari anatomi tag, teks, tautan, media, tabel, formulir, HTML semantik, sampai metadata dan praktik baik.
+        </p>
+      </section>
+
+      <!-- 01 -->
+      <section class="lesson" id="bab-1">
+        <div class="lesson-head">
+          <span class="chapter-num">01</span>
+          <h2>Apa itu HTML dan struktur dasar dokumen</h2>
+        </div>
+        <p>
+          <strong>HTML</strong> (<em>HyperText Markup Language</em>) adalah bahasa penanda untuk menyusun struktur halaman web. HTML bukan bahasa pemrograman karena tidak memiliki logika percabangan atau perulangan; tugasnya memberi tahu browser bagian mana yang merupakan judul, paragraf, gambar, tautan, tabel, atau formulir.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 162" width="640" height="162" role="img" aria-label="Anatomi elemen HTML: tag pembuka dengan atribut, isi konten, dan tag penutup">
+            <!-- Token 1: opening tag + attribute -->
+            <rect x="26" y="34" width="236" height="44" rx="6" fill="var(--code-bg)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="144" y="62" text-anchor="middle" font-size="18" font-family="ui-monospace, monospace" font-weight="600" fill="var(--accent)">&lt;p class="teks"&gt;</text>
+            <line x1="144" y1="78" x2="144" y2="104" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="144" y="122" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600" font-family="system-ui, sans-serif">Tag pembuka + atribut</text>
+
+            <!-- Token 2: content -->
+            <rect x="278" y="34" width="200" height="44" rx="6" fill="var(--code-bg)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="378" y="62" text-anchor="middle" font-size="18" font-family="ui-monospace, monospace" font-weight="600" fill="currentColor">Halo dunia</text>
+            <line x1="378" y1="78" x2="378" y2="104" stroke="currentColor" stroke-width="1.5"/>
+            <text x="378" y="122" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600" font-family="system-ui, sans-serif">Isi (konten)</text>
+
+            <!-- Token 3: closing tag -->
+            <rect x="494" y="34" width="120" height="44" rx="6" fill="var(--code-bg)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="554" y="62" text-anchor="middle" font-size="18" font-family="ui-monospace, monospace" font-weight="600" fill="var(--accent)">&lt;/p&gt;</text>
+            <line x1="554" y1="78" x2="554" y2="104" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="554" y="122" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600" font-family="system-ui, sans-serif">Tag penutup</text>
+
+            <!-- Overall caption line -->
+            <line x1="26" y1="138" x2="614" y2="138" stroke="currentColor" opacity="0.28" stroke-width="1"/>
+            <text x="320" y="155" text-anchor="middle" fill="currentColor" opacity="0.78" font-size="11" font-family="system-ui, sans-serif">Ketiga bagian di atas membentuk satu elemen HTML</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Sebagian elemen seperti <code>&lt;img&gt;</code>, <code>&lt;br&gt;</code>, dan <code>&lt;input&gt;</code> tidak memiliki tag penutup (<em>void element</em>).
+          </figcaption>
+        </figure>
+
+        <p>
+          Simpan kerangka di bawah ini sebagai file <code>latihan.html</code> lalu buka langsung di browser:
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Kerangka minimal dokumen HTML5</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="id"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Halaman Pertamaku&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Halo, dunia!&lt;/h1&gt;
+  &lt;p&gt;Ini paragraf HTML pertamaku.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-h1">Halo, dunia!</div>
+          <p class="pv-p">Ini paragraf HTML pertamaku.</p>
+        </div>
+        <ul>
+          <li><code>&lt;!DOCTYPE html&gt;</code> memberi tahu browser agar merender halaman dalam mode standar HTML5.</li>
+          <li><code>lang="id"</code> membantu pembaca layar dan mesin pencari mengenali bahasa halaman.</li>
+          <li><code>&lt;head&gt;</code> berisi informasi untuk browser (encoding, viewport, judul tab, link CSS), tidak tampil langsung di isi halaman.</li>
+          <li><code>&lt;body&gt;</code> berisi seluruh konten yang terlihat oleh pengguna.</li>
+        </ul>
+      </section>
+
+      <!-- 02 -->
+      <section class="lesson" id="bab-2">
+        <div class="lesson-head">
+          <span class="chapter-num">02</span>
+          <h2>Teks, judul, dan daftar</h2>
+        </div>
+        <p>
+          HTML memisahkan setiap peran teks ke dalam tag tersendiri agar struktur dokumen mudah dipahami browser, mesin pencari, dan pembaca layar.
+        </p>
+
+        <h3>Judul (heading h1 sampai h6)</h3>
+        <p>
+          Heading menandai tingkatan judul dari yang paling utama (<code>&lt;h1&gt;</code>) sampai subbagian paling kecil (<code>&lt;h6&gt;</code>). Pakai satu <code>&lt;h1&gt;</code> per halaman dan ikuti urutan levelnya tanpa melompat (misalnya jangan langsung dari <code>&lt;h1&gt;</code> ke <code>&lt;h4&gt;</code> hanya demi ukuran huruf).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh tingkatan heading</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;h1&gt;Judul Utama (h1)&lt;/h1&gt;
+&lt;h2&gt;Subjudul Bab (h2)&lt;/h2&gt;
+&lt;h3&gt;Subbagian (h3)&lt;/h3&gt;
+&lt;h4&gt;Rincian (h4)&lt;/h4&gt;
+&lt;h5&gt;Sub-rincian (h5)&lt;/h5&gt;
+&lt;h6&gt;Tingkat terkecil (h6)&lt;/h6&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-h1">Judul Utama (h1)</div>
+          <div class="pv-h2">Subjudul Bab (h2)</div>
+          <div class="pv-h3">Subbagian (h3)</div>
+          <div class="pv-h4">Rincian (h4)</div>
+          <div class="pv-h5">Sub-rincian (h5)</div>
+          <div class="pv-h6">Tingkat terkecil (h6)</div>
+        </div>
+
+        <h3>Paragraf, pindah baris, dan garis pemisah</h3>
+        <p>
+          Gunakan <code>&lt;p&gt;</code> untuk setiap paragraf. Jika perlu turun baris di dalam paragraf yang sama (seperti alamat atau puisi), pakai <code>&lt;br&gt;</code>. Untuk memisahkan dua topik dengan garis horizontal, gunakan <code>&lt;hr&gt;</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh paragraf, br, dan hr</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;p&gt;Ini adalah paragraf pertama.&lt;/p&gt;
+&lt;p&gt;Baris pertama.&lt;br&gt;Baris kedua masih satu paragraf.&lt;/p&gt;
+&lt;hr&gt;
+&lt;p&gt;Paragraf baru setelah garis pemisah.&lt;/p&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <p class="pv-p">Ini adalah paragraf pertama.</p>
+          <p class="pv-p">Baris pertama.<br>Baris kedua masih satu paragraf.</p>
+          <hr class="pv-hr">
+          <p class="pv-p">Paragraf baru setelah garis pemisah.</p>
+        </div>
+
+        <h3>Penekanan teks di dalam kalimat</h3>
+        <p>
+          Di dalam paragraf, kamu bisa memberi makna khusus pada kata tertentu: <code>&lt;strong&gt;</code> untuk informasi penting (tebal), <code>&lt;em&gt;</code> untuk penekanan nada (miring), <code>&lt;code&gt;</code> untuk potongan kode, dan <code>&lt;mark&gt;</code> untuk sorotan.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh strong, em, code, dan mark</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;p&gt;
+  Teks &lt;strong&gt;penting&lt;/strong&gt;, teks &lt;em&gt;ditekankan&lt;/em&gt;,
+  potongan &lt;code&gt;npm start&lt;/code&gt;, dan kata yang &lt;mark&gt;disorot&lt;/mark&gt;.
+&lt;/p&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <p class="pv-p">
+            Teks <strong>penting</strong>, teks <em>ditekankan</em>, potongan <code>npm start</code>, dan kata yang <mark class="pv-mark">disorot</mark>.
+          </p>
+        </div>
+
+        <h3>Kutipan (blockquote)</h3>
+        <p>
+          Gunakan <code>&lt;blockquote&gt;</code> saat mengutip kalimat atau paragraf panjang dari sumber lain.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh blockquote</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;blockquote&gt;
+  &lt;p&gt;HTML yang rapi memudahkan manusia dan mesin membaca isi halaman.&lt;/p&gt;
+&lt;/blockquote&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <blockquote class="pv-quote">
+            <p>HTML yang rapi memudahkan manusia dan mesin membaca isi halaman.</p>
+          </blockquote>
+        </div>
+
+        <h3>Blok kode (pre dan code)</h3>
+        <p>
+          Normalnya HTML menggabungkan banyak spasi menjadi satu. Bungkus kode beberapa baris dengan <code>&lt;pre&gt;&lt;code&gt;</code> agar spasi dan baris baru tetap terjaga.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh pre + code</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;pre&gt;&lt;code&gt;const nama = "Rani";
+console.log("Halo, " + nama);&lt;/code&gt;&lt;/pre&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <pre class="pv-pre"><code>const nama = "Rani";
+console.log("Halo, " + nama);</code></pre>
+        </div>
+
+        <h3>Daftar tidak berurutan (ul)</h3>
+        <p>
+          Pakai <code>&lt;ul&gt;</code> (<em>unordered list</em>) untuk daftar yang urutannya tidak berpengaruh, dengan tiap item di dalam <code>&lt;li&gt;</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh daftar poin (ul)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;ul&gt;
+  &lt;li&gt;Apel&lt;/li&gt;
+  &lt;li&gt;Pisang&lt;/li&gt;
+  &lt;li&gt;Jeruk&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <ul class="pv-list">
+            <li>Apel</li>
+            <li>Pisang</li>
+            <li>Jeruk</li>
+          </ul>
+        </div>
+
+        <h3>Daftar berurutan (ol)</h3>
+        <p>
+          Pakai <code>&lt;ol&gt;</code> (<em>ordered list</em>) saat urutan langkah penting, seperti resep atau instruksi kerja. Browser otomatis memberi nomor.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh daftar bernomor (ol)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;ol&gt;
+  &lt;li&gt;Buat file latihan.html&lt;/li&gt;
+  &lt;li&gt;Simpan perubahan&lt;/li&gt;
+  &lt;li&gt;Buka di browser&lt;/li&gt;
+&lt;/ol&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <ol class="pv-list">
+            <li>Buat file latihan.html</li>
+            <li>Simpan perubahan</li>
+            <li>Buka di browser</li>
+          </ol>
+        </div>
+
+        <h3>Daftar definisi (dl, dt, dd)</h3>
+        <p>
+          Cocok untuk glosarium atau pasangan istilah dan penjelasan: <code>&lt;dt&gt;</code> untuk nama istilah, <code>&lt;dd&gt;</code> untuk artinya.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh daftar istilah (dl)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;dl&gt;
+  &lt;dt&gt;HTML&lt;/dt&gt;
+  &lt;dd&gt;Menyusun struktur dan isi halaman web.&lt;/dd&gt;
+  &lt;dt&gt;CSS&lt;/dt&gt;
+  &lt;dd&gt;Mengatur warna, huruf, dan tata letak.&lt;/dd&gt;
+&lt;/dl&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <dl class="pv-dl">
+            <dt>HTML</dt>
+            <dd>Menyusun struktur dan isi halaman web.</dd>
+            <dt>CSS</dt>
+            <dd>Mengatur warna, huruf, dan tata letak.</dd>
+          </dl>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="lesson" id="bab-3">
+        <div class="lesson-head">
+          <span class="chapter-num">03</span>
+          <h2>Tautan dan navigasi</h2>
+        </div>
+        <p>
+          Elemen <code>&lt;a&gt;</code> (<em>anchor</em>) memakai atribut <code>href</code> untuk menentukan tujuan klik. Bungkus kelompok tautan utama di dalam <code>&lt;nav aria-label="..."&gt;</code>.
+        </p>
+
+        <h3>Tautan ke halaman lain dan tab baru</h3>
+        <p>
+          Tulis nama file relatif untuk pindah ke halaman di folder yang sama. Untuk tautan ke situs luar yang dibuka di tab baru, tambahkan <code>target="_blank"</code> bersama <code>rel="noopener noreferrer"</code> demi keamanan.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Tautan internal dan eksternal</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;a href="index.html"&gt;Lihat daftar topik&lt;/a&gt;
+
+&lt;a href="https://developer.mozilla.org" target="_blank" rel="noopener noreferrer"&gt;
+  Dokumentasi MDN
+&lt;/a&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-links">
+            <a href="index.html">Lihat daftar topik</a>
+            <a href="https://developer.mozilla.org" target="_blank" rel="noopener noreferrer">Dokumentasi MDN</a>
+          </div>
+        </div>
+
+        <h3>Tautan ke bagian di halaman yang sama</h3>
+        <p>
+          Awali <code>href</code> dengan tanda pagar <code>#</code> diikuti nilai <code>id</code> elemen tujuan. Cara ini dipakai oleh daftar isi di sebelah kiri halaman ini.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Tautan anchor (#id)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;a href="#bab-10"&gt;Loncat ke Ringkasan tag (Bab 10)&lt;/a&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-links">
+            <a href="#bab-10">Loncat ke Ringkasan tag (Bab 10)</a>
+          </div>
+        </div>
+
+        <h3>Tautan email dan telepon</h3>
+        <p>
+          Gunakan awalan <code>mailto:</code> untuk membuka aplikasi email bawaan dan <code>tel:</code> untuk memanggil nomor di ponsel.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Tautan mailto dan tel</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;a href="mailto:halo@contoh.com"&gt;Kirim email&lt;/a&gt;
+&lt;a href="tel:+6281234567890"&gt;Telepon (+62 812-3456-7890)&lt;/a&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-links">
+            <a href="mailto:halo@contoh.com">Kirim email</a>
+            <a href="tel:+6281234567890">Telepon (+62 812-3456-7890)</a>
+          </div>
+        </div>
+        <p>
+          Tulis teks tautan yang menjelaskan tujuan (misalnya <code>Baca panduan JavaScript</code>), hindari teks kabur seperti <code>klik di sini</code>.
+        </p>
+      </section>
+
+      <!-- 04 -->
+      <section class="lesson" id="bab-4">
+        <div class="lesson-head">
+          <span class="chapter-num">04</span>
+          <h2>Gambar dan media</h2>
+        </div>
+
+        <h3>Gambar dengan img, figure, dan figcaption</h3>
+        <p>
+          Pada <code>&lt;img&gt;</code>, selalu sertakan atribut <code>alt</code>, <code>width</code>, dan <code>height</code>. Ukuran eksplisit mencegah halaman melompat saat gambar selesai dimuat (<em>layout shift</em>). Jika gambar murni dekoratif, isi <code>alt=""</code> (kosong) agar pembaca layar melewatinya. Bungkus dengan <code>&lt;figure&gt;</code> bila gambar punya keterangan resmi (<code>&lt;figcaption&gt;</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh img di dalam figure</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;figure&gt;
+  &lt;img
+    src="gambar/pemandangan.jpg"
+    alt="Ilustrasi perbukitan saat matahari terbit"
+    width="340"
+    height="160"
+    loading="lazy"
+  &gt;
+  &lt;figcaption&gt;Ilustrasi gambar beserta keterangan di bawahnya.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (ilustrasi contoh)</span>
+          <figure class="pv-figure">
+            <svg viewBox="0 0 340 160" width="340" height="160" role="img" aria-label="Ilustrasi perbukitan saat matahari terbit">
+              <rect x="0" y="0" width="340" height="160" fill="var(--code-bg)"/>
+              <circle cx="262" cy="48" r="22" fill="var(--accent)" opacity="0.88"/>
+              <path d="M0 128 L88 68 L174 118 L244 82 L340 132 L340 160 L0 160 Z" fill="var(--ink-muted)" opacity="0.32"/>
+              <path d="M0 142 L116 94 L218 134 L290 104 L340 138 L340 160 L0 160 Z" fill="var(--ink)" opacity="0.45"/>
+            </svg>
+            <figcaption>Ilustrasi gambar beserta keterangan di bawahnya.</figcaption>
+          </figure>
+        </div>
+
+        <div class="note">
+          <span class="note-title">Gambar utama di bagian atas (hero)</span>
+          <p>
+            Jangan memasang <code>loading="lazy"</code> pada gambar paling atas yang langsung terlihat saat halaman dibuka. Gunakan <code>loading="lazy"</code> hanya untuk gambar yang berada di bawah lipatan layar.
+          </p>
+        </div>
+
+        <h3>Pemutar audio</h3>
+        <p>
+          Tag <code>&lt;audio&gt;</code> dengan atribut <code>controls</code> menampilkan tombol putar, garis waktu, dan pengatur volume bawaan browser. Teks di dalam tag tampil jika browser tidak mendukung audio.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh elemen audio</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;audio controls src="media/suara.mp3"&gt;
+  Browser kamu tidak mendukung pemutar audio.
+&lt;/audio&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Ilustrasi kontrol bawaan browser</span>
+          <svg class="pv-audio-svg" viewBox="0 0 360 44" width="360" height="44" role="img" aria-label="Ilustrasi bilah kontrol audio: tombol putar, waktu 0:12 dari 1:40, bilah progres, dan ikon volume">
+            <rect x="1" y="1" width="358" height="42" rx="21" fill="var(--code-bg)" stroke="var(--rule)" stroke-width="1.2"/>
+            <polygon points="22,15 34,22 22,29" fill="var(--ink)"/>
+            <text x="48" y="26" font-size="11" font-family="ui-monospace, monospace" fill="var(--ink-muted)">0:12 / 1:40</text>
+            <rect x="136" y="20" width="166" height="4" rx="2" fill="var(--rule)"/>
+            <rect x="136" y="20" width="52" height="4" rx="2" fill="var(--accent)"/>
+            <circle cx="188" cy="22" r="5" fill="var(--accent)"/>
+            <path d="M318 18 L324 18 L329 14 L329 30 L324 26 L318 26 Z" fill="var(--ink-muted)"/>
+            <path d="M334 18 Q338 22 334 26" fill="none" stroke="var(--ink-muted)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <h3>Pemutar video</h3>
+        <p>
+          Sama seperti audio, <code>&lt;video&gt;</code> memakai <code>controls</code> agar pengguna bisa memutar dan menjeda. Sertakan <code>width</code> dan <code>height</code> agar rasio kotak video sudah disiapkan sebelum file selesai dimuat.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh elemen video</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;video controls width="640" height="360" src="media/demo.mp4"&gt;
+  Browser kamu tidak mendukung pemutar video.
+&lt;/video&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="lesson" id="bab-5">
+        <div class="lesson-head">
+          <span class="chapter-num">05</span>
+          <h2>Tabel data</h2>
+        </div>
+        <p>
+          Gunakan <code>&lt;table&gt;</code> khusus untuk data tabular (baris dan kolom), bukan untuk mengatur tata letak halaman. Pisahkan kepala tabel (<code>&lt;thead&gt;</code>), isi data (<code>&lt;tbody&gt;</code>), dan baris ringkasan (<code>&lt;tfoot&gt;</code>), lalu tandai judul kolom dengan <code>&lt;th scope="col"&gt;</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Struktur tabel lengkap dan aksesibel</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;table&gt;
+  &lt;caption&gt;Daftar jadwal belajar mingguan&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope="col"&gt;Hari&lt;/th&gt;
+      &lt;th scope="col"&gt;Materi&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Senin&lt;/td&gt;
+      &lt;td&gt;HTML semantik&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Rabu&lt;/td&gt;
+      &lt;td&gt;Formulir dan validasi&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+  &lt;tfoot&gt;
+    &lt;tr&gt;
+      &lt;th scope="row"&gt;Total sesi&lt;/th&gt;
+      &lt;td&gt;2 sesi&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tfoot&gt;
+&lt;/table&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <caption>Daftar jadwal belajar mingguan</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Hari</th>
+                  <th scope="col">Materi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Senin</td>
+                  <td>HTML semantik</td>
+                </tr>
+                <tr>
+                  <td>Rabu</td>
+                  <td>Formulir dan validasi</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">Total sesi</th>
+                  <td>2 sesi</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+        <p>
+          Bungkus tabel dengan wadah ber-<code>overflow-x: auto</code> di CSS agar tabel lebar tetap bisa digeser ke samping di layar ponsel.
+        </p>
+      </section>
+
+      <!-- 06 -->
+      <section class="lesson" id="bab-6">
+        <div class="lesson-head">
+          <span class="chapter-num">06</span>
+          <h2>Formulir dan input</h2>
+        </div>
+        <p>
+          Formulir (<code>&lt;form&gt;</code>) mengumpulkan masukan dari pengguna. Setiap kolom input wajib memiliki <code>&lt;label for="..."&gt;</code> yang terhubung ke <code>id</code> inputnya. Jangan hanya mengandalkan <code>placeholder</code> karena teksnya hilang saat pengguna mengetik.
+        </p>
+
+        <h3>Input teks dan email dengan label</h3>
+        <p>
+          Atribut <code>required</code> membuat browser menolak pengiriman bila kolom kosong, sedangkan <code>type="email"</code> memeriksa format alamat email sekaligus memunculkan keyboard dengan simbol <code>@</code> di ponsel.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Label + input text dan email</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;label for="nama"&gt;Nama lengkap&lt;/label&gt;
+&lt;input id="nama" name="nama" type="text" required minlength="2"&gt;
+
+&lt;label for="email"&gt;Email&lt;/label&gt;
+&lt;input id="email" name="email" type="email" required&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (bisa diketik)</span>
+          <div class="pv-form">
+            <div class="lab-field">
+              <label for="pvNama">Nama lengkap</label>
+              <input id="pvNama" class="lab-input" type="text" placeholder="Contoh: Budi Santoso">
+            </div>
+            <div class="lab-field">
+              <label for="pvEmail">Email</label>
+              <input id="pvEmail" class="lab-input" type="email" placeholder="budi@contoh.com">
+            </div>
+          </div>
+        </div>
+
+        <h3>Dropdown (select) dan teks beberapa baris (textarea)</h3>
+        <p>
+          Gunakan <code>&lt;select&gt;</code> bersama <code>&lt;option&gt;</code> untuk memilih satu dari daftar yang sudah ditentukan, dan <code>&lt;textarea&gt;</code> untuk masukan panjang seperti catatan atau komentar.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh select dan textarea</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;label for="topik"&gt;Topik&lt;/label&gt;
+&lt;select id="topik" name="topik"&gt;
+  &lt;option value="html"&gt;HTML&lt;/option&gt;
+  &lt;option value="css"&gt;CSS&lt;/option&gt;
+  &lt;option value="js"&gt;JavaScript&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;label for="catatan"&gt;Catatan&lt;/label&gt;
+&lt;textarea id="catatan" name="catatan" rows="3"&gt;&lt;/textarea&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-form">
+            <div class="lab-field">
+              <label for="pvTopik">Topik</label>
+              <select id="pvTopik" class="lab-input">
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+                <option value="js">JavaScript</option>
+              </select>
+            </div>
+            <div class="lab-field">
+              <label for="pvCatatan">Catatan</label>
+              <textarea id="pvCatatan" class="lab-input" rows="2" placeholder="Tulis beberapa baris teks di sini"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <h3>Pilihan radio dan checkbox dengan fieldset</h3>
+        <p>
+          Kelompokkan pilihan <code>radio</code> (memilih satu) dengan atribut <code>name</code> yang sama di dalam <code>&lt;fieldset&gt;</code> dan <code>&lt;legend&gt;</code>. Untuk pilihan ya/tidak atau banyak pilihan sekaligus, pakai <code>checkbox</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh fieldset, radio, dan checkbox</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;fieldset&gt;
+  &lt;legend&gt;Tingkat belajar&lt;/legend&gt;
+  &lt;input id="lvl-pemula" type="radio" name="level" value="pemula" checked&gt;
+  &lt;label for="lvl-pemula"&gt;Pemula&lt;/label&gt;
+  &lt;input id="lvl-menengah" type="radio" name="level" value="menengah"&gt;
+  &lt;label for="lvl-menengah"&gt;Menengah&lt;/label&gt;
+&lt;/fieldset&gt;
+
+&lt;input id="setuju" type="checkbox" name="setuju"&gt;
+&lt;label for="setuju"&gt;Kirim ringkasan latihan&lt;/label&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-form">
+            <fieldset class="pv-fieldset">
+              <legend>Tingkat belajar</legend>
+              <span class="pv-check">
+                <input id="pvPemula" type="radio" name="pvLevel" value="pemula" checked>
+                <label for="pvPemula">Pemula</label>
+              </span>
+              <span class="pv-check">
+                <input id="pvMenengah" type="radio" name="pvLevel" value="menengah">
+                <label for="pvMenengah">Menengah</label>
+              </span>
+            </fieldset>
+            <span class="pv-check">
+              <input id="pvSetuju" type="checkbox">
+              <label for="pvSetuju">Kirim ringkasan latihan</label>
+            </span>
+          </div>
+        </div>
+
+        <h3>Tombol kirim dan tombol biasa</h3>
+        <p>
+          Di dalam <code>&lt;form&gt;</code>, selalu tulis atribut <code>type</code> secara jelas: <code>type="submit"</code> untuk mengirim form, <code>type="reset"</code> untuk mengosongkan input, dan <code>type="button"</code> untuk aksi JavaScript tanpa mengirim form.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membungkus input dan tombol di dalam &lt;form&gt;</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;form action="/kirim" method="post"&gt;
+  &lt;!-- kolom input diletakkan di sini --&gt;
+  &lt;button type="submit"&gt;Kirim&lt;/button&gt;
+  &lt;button type="reset"&gt;Kosongkan&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+        </div>
+
+        <h3>Kata sandi (password)</h3>
+        <p>
+          Tipe <code>password</code> menyembunyikan karakter yang diketik menjadi titik agar tidak terlihat orang di sekitar. Tambahkan <code>minlength</code> untuk panjang minimum dan <code>autocomplete</code> agar pengelola sandi browser bekerja dengan benar.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh input password</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;label for="sandi"&gt;Kata sandi&lt;/label&gt;
+&lt;input id="sandi" name="sandi" type="password" minlength="8" autocomplete="new-password" required&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (karakter disembunyikan)</span>
+          <div class="pv-form">
+            <div class="lab-field">
+              <label for="pvSandi">Kata sandi</label>
+              <input id="pvSandi" class="lab-input" type="password" value="rahasia123" placeholder="Minimal 8 karakter">
+            </div>
+          </div>
+        </div>
+
+        <h3>Kotak pencarian (search)</h3>
+        <p>
+          Secara fungsi mirip <code>text</code>, tetapi <code>type="search"</code> menampilkan tombol hapus cepat di ujung kanan saat diketik dan tombol <code>Cari</code> di keyboard ponsel.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh input search</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;label for="cari"&gt;Cari materi&lt;/label&gt;
+&lt;input id="cari" name="q" type="search" placeholder="Misal: tabel atau form"&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-form">
+            <div class="lab-field">
+              <label for="pvCari">Cari materi</label>
+              <input id="pvCari" class="lab-input" type="search" placeholder="Misal: tabel atau form">
+            </div>
+          </div>
+        </div>
+
+        <h3>Alamat situs (url) dan nomor telepon (tel)</h3>
+        <p>
+          Tipe <code>url</code> memeriksa format alamat lengkap (diawali <code>https://</code>), sedangkan <code>tel</code> memunculkan papan angka telepon di ponsel.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh input url dan tel</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;label for="situs"&gt;Situs portofolio&lt;/label&gt;
+&lt;input id="situs" name="situs" type="url" placeholder="https://contoh.com"&gt;
+
+&lt;label for="telp"&gt;Nomor telepon&lt;/label&gt;
+&lt;input id="telp" name="telp" type="tel" placeholder="0812-3456-7890"&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-form">
+            <div class="lab-field">
+              <label for="pvSitus">Situs portofolio</label>
+              <input id="pvSitus" class="lab-input" type="url" placeholder="https://contoh.com">
+            </div>
+            <div class="lab-field">
+              <label for="pvTelp">Nomor telepon</label>
+              <input id="pvTelp" class="lab-input" type="tel" placeholder="0812-3456-7890">
+            </div>
+          </div>
+        </div>
+
+        <h3>Angka (number)</h3>
+        <p>
+          Membatasi masukan khusus angka dengan batas bawah (<code>min</code>), batas atas (<code>max</code>), dan kelipatan perubahan (<code>step</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh input number</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;label for="jumlah"&gt;Jumlah buku (1 sampai 10)&lt;/label&gt;
+&lt;input id="jumlah" name="jumlah" type="number" min="1" max="10" step="1" value="2"&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-form">
+            <div class="lab-field">
+              <label for="pvJumlah">Jumlah buku (1 sampai 10)</label>
+              <input id="pvJumlah" class="lab-input" type="number" min="1" max="10" step="1" value="2">
+            </div>
+          </div>
+        </div>
+
+        <h3>Penggeser nilai (range)</h3>
+        <p>
+          Cocok saat pengguna memilih perkiraan nilai dalam rentang tertentu (seperti volume atau tingkat kesulitan) tanpa harus mengetik angka persis.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh input range</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;label for="volume"&gt;Volume suara&lt;/label&gt;
+&lt;input id="volume" name="volume" type="range" min="0" max="100" value="60"&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (coba geser)</span>
+          <div class="pv-form">
+            <div class="lab-field">
+              <label for="pvVolume">Volume suara</label>
+              <div class="pv-range-row">
+                <input id="pvVolume" class="pv-range" type="range" min="0" max="100" value="60">
+                <output id="pvVolumeOut" class="pv-range-val" for="pvVolume">60</output>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Tanggal (date) dan waktu (time)</h3>
+        <p>
+          Browser menyediakan pemilih kalender untuk <code>date</code> dan pemilih jam untuk <code>time</code> secara bawaan. Nilai yang dikirim ke server selalu rapi mengikuti format standar (<code>YYYY-MM-DD</code> dan <code>HH:MM</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh input date dan time</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;label for="tanggal"&gt;Tanggal latihan&lt;/label&gt;
+&lt;input id="tanggal" name="tanggal" type="date" value="2026-08-17"&gt;
+
+&lt;label for="jam"&gt;Jam mulai&lt;/label&gt;
+&lt;input id="jam" name="jam" type="time" value="09:00"&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-form">
+            <div class="lab-field">
+              <label for="pvTanggal">Tanggal latihan</label>
+              <input id="pvTanggal" class="lab-input" type="date" value="2026-08-17">
+            </div>
+            <div class="lab-field">
+              <label for="pvJam">Jam mulai</label>
+              <input id="pvJam" class="lab-input" type="time" value="09:00">
+            </div>
+          </div>
+        </div>
+
+        <h3>Unggah berkas (file)</h3>
+        <p>
+          Membuka jendela pemilih berkas dari komputer atau ponsel. Gunakan atribut <code>accept</code> untuk membatasi ekstensi yang diizinkan, dan tambahkan <code>multiple</code> bila pengguna boleh memilih lebih dari satu berkas. Untuk mengirim berkas ke server, <code>&lt;form&gt;</code> wajib memakai <code>enctype="multipart/form-data"</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh input file</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;label for="berkas"&gt;Unggah foto atau PDF&lt;/label&gt;
+&lt;input id="berkas" name="berkas" type="file" accept=".jpg,.png,.pdf"&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-form">
+            <div class="lab-field">
+              <label for="pvBerkas">Unggah foto atau PDF</label>
+              <input id="pvBerkas" class="pv-file" type="file" accept=".jpg,.png,.pdf">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="lesson" id="bab-7">
+        <div class="lesson-head">
+          <span class="chapter-num">07</span>
+          <h2>HTML semantik dan aksesibilitas</h2>
+        </div>
+        <p>
+          Tag semantik menjelaskan <strong>makna</strong> dari sebuah bagian halaman, bukan hanya tampilannya. Ini membuat kode lebih mudah dibaca manusia, membantu SEO, dan memungkinkan pengguna pembaca layar melompat langsung ke navigasi atau isi utama.
+        </p>
+        <div class="compare-grid">
+          <div class="compare-col">
+            <h3>Kurang jelas (non-semantik)</h3>
+            <p>
+              <code>&lt;div class="header"&gt;</code>, <code>&lt;div class="menu"&gt;</code>, <code>&lt;div onclick="..."&gt;</code>. Browser hanya melihatnya sebagai kotak generik.
+            </p>
+          </div>
+          <div class="compare-col">
+            <h3>Jelas (semantik)</h3>
+            <p>
+              <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;aside&gt;</code>, <code>&lt;footer&gt;</code>, dan <code>&lt;button&gt;</code>.
+            </p>
+          </div>
+        </div>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 272" width="640" height="272" role="img" aria-label="Ilustrasi tata letak halaman HTML semantik: header berisi nav di atas, main berisi article dan dua section di kiri, aside di kanan, dan footer di bawah">
+            <rect x="12" y="12" width="616" height="248" rx="8" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
+
+            <!-- header + nav -->
+            <rect x="24" y="24" width="592" height="44" rx="6" fill="var(--code-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="38" y="51" font-size="13" font-family="ui-monospace, monospace" font-weight="600" fill="var(--accent)">&lt;header&gt;</text>
+            <rect x="244" y="31" width="360" height="30" rx="4" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.38" stroke-width="1.2"/>
+            <text x="424" y="50" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" fill="currentColor">&lt;nav&gt; (menu navigasi)</text>
+
+            <!-- main + article + sections -->
+            <rect x="24" y="78" width="420" height="128" rx="6" fill="var(--code-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="38" y="98" font-size="13" font-family="ui-monospace, monospace" font-weight="600" fill="var(--accent)">&lt;main&gt;</text>
+            <rect x="38" y="108" width="392" height="86" rx="5" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.38" stroke-width="1.2"/>
+            <text x="52" y="127" font-size="12" font-family="ui-monospace, monospace" font-weight="600" fill="currentColor">&lt;article&gt;</text>
+            <rect x="52" y="138" width="176" height="44" rx="4" fill="var(--code-bg)" stroke="var(--rule)" stroke-width="1.2"/>
+            <text x="140" y="164" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" fill="currentColor">&lt;section&gt;</text>
+            <rect x="240" y="138" width="176" height="44" rx="4" fill="var(--code-bg)" stroke="var(--rule)" stroke-width="1.2"/>
+            <text x="328" y="164" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" fill="currentColor">&lt;section&gt;</text>
+
+            <!-- aside -->
+            <rect x="456" y="78" width="160" height="128" rx="6" fill="var(--code-bg)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"/>
+            <text x="536" y="138" text-anchor="middle" font-size="13" font-family="ui-monospace, monospace" font-weight="600" fill="currentColor">&lt;aside&gt;</text>
+            <text x="536" y="158" text-anchor="middle" font-size="11" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Tautan terkait</text>
+
+            <!-- footer -->
+            <rect x="24" y="216" width="592" height="32" rx="6" fill="var(--code-bg)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"/>
+            <text x="320" y="236" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="600" fill="currentColor">&lt;footer&gt; (catatan kaki situs)</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Pemetaan wilayah semantik pada satu halaman web. Setiap tag memberi peran jelas bagi browser dan pembaca layar.
+          </figcaption>
+        </figure>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Tata letak halaman sesuai ilustrasi di atas</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;header&gt;
+  &lt;nav aria-label="Menu utama"&gt;...&lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;main&gt;
+  &lt;article&gt;
+    &lt;h1&gt;Judul Artikel&lt;/h1&gt;
+    &lt;section&gt;
+      &lt;h2&gt;Isi Bagian&lt;/h2&gt;
+    &lt;/section&gt;
+  &lt;/article&gt;
+  &lt;aside&gt;Tautan terkait&lt;/aside&gt;
+&lt;/main&gt;
+
+&lt;footer&gt;Catatan kaki situs&lt;/footer&gt;</code></pre>
+        </div>
+
+        <h3>Panel buka-tutup bawaan (details dan summary)</h3>
+        <p>
+          HTML modern juga menyediakan panel akordeon tanpa JavaScript memakai <code>&lt;details&gt;</code> dan <code>&lt;summary&gt;</code> (serta <code>&lt;dialog&gt;</code> untuk modal popup bawaan).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh details dan summary</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;details&gt;
+  &lt;summary&gt;Kenapa perlu memakai HTML semantik?&lt;/summary&gt;
+  &lt;p&gt;Agar kode lebih jelas, ramah pembaca layar, dan mudah dipahami mesin pencari.&lt;/p&gt;
+&lt;/details&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (klik untuk membuka)</span>
+          <details class="pv-details">
+            <summary>Kenapa perlu memakai HTML semantik?</summary>
+            <div class="qa-body">
+              <p>Agar kode lebih jelas, ramah pembaca layar, dan mudah dipahami mesin pencari.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="lesson" id="bab-8">
+        <div class="lesson-head">
+          <span class="chapter-num">08</span>
+          <h2>Atribut global dan metadata (&lt;head&gt;)</h2>
+        </div>
+        <p>
+          Bagian <code>&lt;head&gt;</code> memberi informasi tentang dokumen kepada browser, mesin pencari, dan media sosial. Sementara atribut global dapat dipasang di hampir semua elemen di dalam <code>&lt;body&gt;</code>.
+        </p>
+
+        <h3>Metadata dasar halaman</h3>
+        <p>
+          Empat baris ini wajib ada pada setiap halaman web agar karakter terbaca benar, tampilan responsif di ponsel, dan hasil pencarian menampilkan judul serta ringkasan yang jelas.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Meta inti di dalam &lt;head&gt;</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Judul Unik Halaman&lt;/title&gt;
+&lt;meta name="description" content="Ringkasan singkat isi halaman."&gt;</code></pre>
+        </div>
+
+        <h3>Pratinjau tautan (Open Graph) dan aset eksternal</h3>
+        <p>
+          Tag <code>og:*</code> mengatur kartu pratinjau saat tautan dibagikan di aplikasi pesan atau media sosial. Di bawahnya, tautkan ikon tab, file CSS, dan skrip JavaScript dengan <code>defer</code> agar tidak memblokir tampilan awal.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Open Graph, favicon, CSS, dan script defer</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;meta property="og:title" content="Judul Unik Halaman"&gt;
+&lt;meta property="og:description" content="Ringkasan singkat."&gt;
+
+&lt;link rel="icon" href="favicon.svg" type="image/svg+xml"&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="app.js" defer&gt;&lt;/script&gt;</code></pre>
+        </div>
+
+        <h3>Atribut global (id, class, data-*, hidden)</h3>
+        <p>
+          Keempat atribut berikut sering dipakai bersama CSS dan JavaScript pada elemen apa pun:
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh pemasangan atribut global</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;section id="pengenalan" class="kartu" data-bab="8"&gt;
+  &lt;p&gt;Bagian yang terlihat.&lt;/p&gt;
+  &lt;p hidden&gt;Teks ini disembunyikan secara bawaan.&lt;/p&gt;
+&lt;/section&gt;</code></pre>
+        </div>
+        <ul>
+          <li><code>id</code>: penanda unik (satu nama hanya untuk satu elemen di satu halaman).</li>
+          <li><code>class</code>: penanda kelompok yang bisa dipakai berulang untuk styling CSS.</li>
+          <li><code>hidden</code>: menyembunyikan elemen secara bawaan tanpa perlu menulis CSS tambahan.</li>
+          <li><code>data-*</code>: menyimpan informasi kustom untuk dibaca JavaScript lewat <code>el.dataset</code>.</li>
+          <li><code>defer</code> pada <code>&lt;script&gt;</code>: mengunduh skrip tanpa memblokir tampilan HTML dan menjalankannya setelah HTML selesai dibaca.</li>
+        </ul>
+      </section>
+
+      <!-- 09 -->
+      <section class="lesson" id="bab-9">
+        <div class="lesson-head">
+          <span class="chapter-num">09</span>
+          <h2>Entitas karakter dan praktik baik</h2>
+        </div>
+        <p>
+          Beberapa simbol memiliki arti khusus di dalam HTML (seperti <code>&lt;</code> dan <code>&gt;</code>). Agar simbol tersebut tampil sebagai teks biasa dan tidak dianggap tag oleh browser, tulis menggunakan entitas HTML:
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menulis simbol tag sebagai teks biasa</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;p&gt;Contoh penulisan tag: &amp;lt;h1&amp;gt;Judul&amp;lt;/h1&amp;gt; &amp;copy; 2026&lt;/p&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <p class="pv-p">Contoh penulisan tag: &lt;h1&gt;Judul&lt;/h1&gt; &copy; 2026</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Hasil tampil</th>
+                <th scope="col">Entitas HTML</th>
+                <th scope="col">Kegunaan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>&lt;</td>
+                <td><code>&amp;lt;</code></td>
+                <td>Menampilkan kurung sudut kiri tanpa memulai tag.</td>
+              </tr>
+              <tr>
+                <td>&gt;</td>
+                <td><code>&amp;gt;</code></td>
+                <td>Menampilkan kurung sudut kanan.</td>
+              </tr>
+              <tr>
+                <td>&amp;</td>
+                <td><code>&amp;amp;</code></td>
+                <td>Menampilkan simbol ampersand secara sah.</td>
+              </tr>
+              <tr>
+                <td>&quot;</td>
+                <td><code>&amp;quot;</code></td>
+                <td>Tanda kutip ganda di dalam nilai atribut.</td>
+              </tr>
+              <tr>
+                <td>&copy;</td>
+                <td><code>&amp;copy;</code></td>
+                <td>Simbol hak cipta di footer.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Aturan sederhana agar markup tetap bersih</h3>
+        <ul>
+          <li>Gunakan <code>&lt;button type="button"&gt;</code> untuk aksi, dan <code>&lt;a href="..."&gt;</code> untuk berpindah halaman.</li>
+          <li>Berikan <code>aria-label</code> pada tombol yang hanya berisi ikon, lalu tandai SVG-nya dengan <code>aria-hidden="true"</code>.</li>
+          <li>Jangan memblokir zoom pengguna dengan <code>user-scalable=no</code> atau <code>maximum-scale=1</code> pada tag viewport.</li>
+          <li>Validasi file HTML sesekali di <a href="https://validator.w3.org" target="_blank" rel="noopener noreferrer">validator.w3.org</a> untuk menangkap tag lupa ditutup.</li>
+        </ul>
+      </section>
+
+      <!-- 10 -->
+      <section class="lesson" id="bab-10">
+        <div class="lesson-head">
+          <span class="chapter-num">10</span>
+          <h2>Ringkasan tag (cheat sheet)</h2>
+        </div>
+
+        <div class="table-wrap" id="cheatTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Tag / Atribut</th>
+                <th scope="col">Kegunaan singkat</th>
+                <th scope="col">Kategori</th>
+              </tr>
+            </thead>
+            <tbody id="cheatBody">
+              <tr data-cat="struktur">
+                <td><code>&lt;!DOCTYPE html&gt;</code></td>
+                <td>Menandakan dokumen memakai standar HTML5.</td>
+                <td>Struktur</td>
+              </tr>
+              <tr data-cat="struktur">
+                <td><code>&lt;html lang="id"&gt;</code></td>
+                <td>Elemen akar dokumen sekaligus penanda bahasa.</td>
+                <td>Struktur</td>
+              </tr>
+              <tr data-cat="struktur">
+                <td><code>&lt;head&gt;</code> / <code>&lt;body&gt;</code></td>
+                <td>Memisahkan metadata halaman dari isi yang terlihat.</td>
+                <td>Struktur</td>
+              </tr>
+              <tr data-cat="struktur">
+                <td><code>&lt;meta charset="UTF-8"&gt;</code></td>
+                <td>Encoding karakter agar simbol dan aksara tampil benar.</td>
+                <td>Struktur</td>
+              </tr>
+              <tr data-cat="struktur">
+                <td><code>&lt;script defer&gt;</code></td>
+                <td>Memuat JavaScript tanpa memblokir rendering HTML.</td>
+                <td>Struktur</td>
+              </tr>
+              <tr data-cat="teks">
+                <td><code>&lt;h1&gt;</code> .. <code>&lt;h6&gt;</code></td>
+                <td>Judul dan subjudul berurutan sesuai hierarki isi.</td>
+                <td>Teks &amp; Media</td>
+              </tr>
+              <tr data-cat="teks">
+                <td><code>&lt;p&gt;</code>, <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code></td>
+                <td>Paragraf, teks penting, dan penekanan kalimat.</td>
+                <td>Teks &amp; Media</td>
+              </tr>
+              <tr data-cat="teks">
+                <td><code>&lt;ul&gt;</code>, <code>&lt;ol&gt;</code>, <code>&lt;li&gt;</code></td>
+                <td>Daftar tidak berurutan, berurutan, dan itemnya.</td>
+                <td>Teks &amp; Media</td>
+              </tr>
+              <tr data-cat="teks">
+                <td><code>&lt;a href="..."&gt;</code></td>
+                <td>Tautan ke halaman lain, anchor, email, atau telepon.</td>
+                <td>Teks &amp; Media</td>
+              </tr>
+              <tr data-cat="teks">
+                <td><code>&lt;img src alt width height&gt;</code></td>
+                <td>Menampilkan gambar dengan teks alternatif dan ukuran.</td>
+                <td>Teks &amp; Media</td>
+              </tr>
+              <tr data-cat="teks">
+                <td><code>&lt;figure&gt;</code> / <code>&lt;figcaption&gt;</code></td>
+                <td>Membungkus media beserta keterangan resminya.</td>
+                <td>Teks &amp; Media</td>
+              </tr>
+              <tr data-cat="form">
+                <td><code>&lt;table&gt;</code>, <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code></td>
+                <td>Struktur tabel data baris dan kolom.</td>
+                <td>Form &amp; Tabel</td>
+              </tr>
+              <tr data-cat="form">
+                <td><code>&lt;th scope="col"&gt;</code></td>
+                <td>Sel judul kolom/baris pada tabel data.</td>
+                <td>Form &amp; Tabel</td>
+              </tr>
+              <tr data-cat="form">
+                <td><code>&lt;form&gt;</code></td>
+                <td>Pembungkus input yang dapat dikirim pengguna.</td>
+                <td>Form &amp; Tabel</td>
+              </tr>
+              <tr data-cat="form">
+                <td><code>&lt;label for="id"&gt;</code></td>
+                <td>Label yang terhubung langsung ke kolom input.</td>
+                <td>Form &amp; Tabel</td>
+              </tr>
+              <tr data-cat="form">
+                <td><code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;select&gt;</code></td>
+                <td>Berbagai kontrol masukan data pengguna.</td>
+                <td>Form &amp; Tabel</td>
+              </tr>
+              <tr data-cat="form">
+                <td><code>&lt;button type="submit|button"&gt;</code></td>
+                <td>Tombol native untuk mengirim form atau aksi JS.</td>
+                <td>Form &amp; Tabel</td>
+              </tr>
+              <tr data-cat="semantik">
+                <td><code>&lt;header&gt;</code> / <code>&lt;footer&gt;</code></td>
+                <td>Bagian kepala dan kaki halaman atau artikel.</td>
+                <td>Semantik</td>
+              </tr>
+              <tr data-cat="semantik">
+                <td><code>&lt;nav&gt;</code></td>
+                <td>Kelompok tautan navigasi utama atau daftar isi.</td>
+                <td>Semantik</td>
+              </tr>
+              <tr data-cat="semantik">
+                <td><code>&lt;main&gt;</code></td>
+                <td>Konten inti yang unik pada setiap halaman.</td>
+                <td>Semantik</td>
+              </tr>
+              <tr data-cat="semantik">
+                <td><code>&lt;article&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;aside&gt;</code></td>
+                <td>Konten mandiri, bagian bertema, dan konten samping.</td>
+                <td>Semantik</td>
+              </tr>
+              <tr data-cat="semantik">
+                <td><code>&lt;details&gt;</code> / <code>&lt;summary&gt;</code></td>
+                <td>Panel buka-tutup bawaan tanpa JavaScript.</td>
+                <td>Semantik</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="lesson" id="bab-11">
+        <div class="lesson-head">
+          <span class="chapter-num">11</span>
+          <h2>Masalah yang sering muncul saat baru mulai</h2>
+        </div>
+        <p>
+          Lima kendala berikut paling sering ditemui ketika pertama kali menulis file HTML sendiri.
+        </p>
+
+        <div class="qa-list">
+          <details>
+            <summary>Gambar tidak muncul dan hanya menampilkan ikon rusak</summary>
+            <div class="qa-body">
+              <p>
+                Periksa kembali huruf besar/kecil dan lokasi file pada atribut <code>src</code> (server Linux membedakan <code>Foto.JPG</code> dengan <code>foto.jpg</code>). Pastikan file gambar benar-benar berada di jalur relatif yang kamu tulis.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Tombol di dalam &lt;form&gt; tiba-tiba memuat ulang halaman</summary>
+            <div class="qa-body">
+              <p>
+                Secara bawaan, <code>&lt;button&gt;</code> tanpa atribut <code>type</code> di dalam form dianggap <code>type="submit"</code>. Jika tombol itu hanya untuk aksi JavaScript (bukan mengirim form), selalu tulis <code>&lt;button type="button"&gt;</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Klik pada teks label tidak memfokuskan kotak input</summary>
+            <div class="qa-body">
+              <p>
+                Nilai atribut <code>for</code> pada <code>&lt;label&gt;</code> harus sama persis dengan <code>id</code> pada <code>&lt;input&gt;</code>. Keduanya juga membuat pembaca layar mengumumkan nama kolom dengan benar.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Tampilan CSS terasa aneh atau tidak sesuai ukuran</summary>
+            <div class="qa-body">
+              <p>
+                Pastikan baris paling atas file adalah <code>&lt;!DOCTYPE html&gt;</code> (tanpa itu browser masuk ke <em>quirks mode</em>) dan sertakan <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code> agar tampilan ponsel tidak diperkecil seperti desktop.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Memakai &lt;div onclick&gt; alih-alih &lt;button&gt;</summary>
+            <div class="qa-body">
+              <p>
+                <code>&lt;div&gt;</code> tidak bisa difokus dengan tombol <code>Tab</code>, tidak aktif dengan <code>Enter</code>/<code>Space</code>, dan tidak dikenali sebagai tombol oleh pembaca layar. Gunakan selalu <code>&lt;button type="button"&gt;</code> untuk aksi klik.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Belajar Mandiri. Panduan: HTML. Dapat dibuka langsung secara offline.</span>
+    <span>
+      Referensi resmi:
+      <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener noreferrer">MDN HTML</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme toggle (shared across all Belajar Mandiri pages) */
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+
+      /* 2. Mobile TOC drawer with Escape and focus return */
+      var menuToggle = document.getElementById("menuToggle");
+      var menuClose = document.getElementById("menuClose");
+      var sidebar = document.getElementById("daftarMateri");
+      var backdrop = document.getElementById("drawerBackdrop");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+
+      function openDrawer() {
+        sidebar.classList.add("open");
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuClose.focus();
+      }
+
+      function closeDrawer(returnFocus) {
+        if (!sidebar.classList.contains("open")) return;
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      menuToggle.addEventListener("click", openDrawer);
+      menuClose.addEventListener("click", function () { closeDrawer(true); });
+      backdrop.addEventListener("click", function () { closeDrawer(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer(true);
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          closeDrawer(false);
+        });
+      });
+
+      /* 3. Reading progress bar & active TOC link */
+      var progressBar = document.getElementById("progressBar");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main section.lesson"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (window.scrollY < 160) {
+          setActiveToc("bab-1");
+        }
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (window.scrollY < 160) {
+            setActiveToc("bab-1");
+            return;
+          }
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.getAttribute("id"));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      /* 4. Real copy icon buttons */
+      var copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var block = btn.closest(".code-block");
+          var codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Kode tersalin");
+            btn.setAttribute("title", "Kode tersalin");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", "Salin kode");
+              btn.setAttribute("title", "Salin kode");
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onSuccess();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      /* 5. Live value display for range input preview (Bab 06) */
+      var pvVolume = document.getElementById("pvVolume");
+      var pvVolumeOut = document.getElementById("pvVolumeOut");
+      if (pvVolume && pvVolumeOut) {
+        pvVolume.addEventListener("input", function () {
+          pvVolumeOut.textContent = pvVolume.value;
+        });
+      }
+
+      /* 6. Offline HTML syntax highlighter (lossless DOM tokenization) */
+      function addSpan(parent, cls, value) {
+        if (!value) return;
+        if (!cls) {
+          parent.appendChild(document.createTextNode(value));
+          return;
+        }
+        var span = document.createElement("span");
+        span.className = cls;
+        span.textContent = value;
+        parent.appendChild(span);
+      }
+
+      function highlightTextNode(parent, text) {
+        var re = /&(?:#\d+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g;
+        var last = 0;
+        var m;
+        while ((m = re.exec(text)) !== null) {
+          if (m.index > last) addSpan(parent, null, text.slice(last, m.index));
+          addSpan(parent, "tok-entity", m[0]);
+          last = m.index + m[0].length;
+        }
+        if (last < text.length) addSpan(parent, null, text.slice(last));
+      }
+
+      function highlightOpenTag(parent, raw) {
+        var i = 0;
+        var len = raw.length;
+        addSpan(parent, "tok-punct", "<");
+        i = 1;
+
+        var nameStart = i;
+        while (i < len && /[a-zA-Z0-9:-]/.test(raw[i])) i++;
+        if (i > nameStart) addSpan(parent, "tok-tag", raw.slice(nameStart, i));
+
+        while (i < len) {
+          var ch = raw[i];
+          if (/\s/.test(ch)) {
+            var wsStart = i;
+            while (i < len && /\s/.test(raw[i])) i++;
+            addSpan(parent, null, raw.slice(wsStart, i));
+          } else if (ch === "/" && raw[i + 1] === ">") {
+            addSpan(parent, "tok-punct", "/>");
+            i += 2;
+          } else if (ch === ">") {
+            addSpan(parent, "tok-punct", ">");
+            i += 1;
+          } else if (/[a-zA-Z_:@]/.test(ch)) {
+            var attrStart = i;
+            while (i < len && !/[\s=/>]/.test(raw[i])) i++;
+            addSpan(parent, "tok-attr", raw.slice(attrStart, i));
+
+            var eqWs = i;
+            while (eqWs < len && /\s/.test(raw[eqWs])) eqWs++;
+            if (raw[eqWs] === "=") {
+              if (eqWs > i) addSpan(parent, null, raw.slice(i, eqWs));
+              addSpan(parent, "tok-punct", "=");
+              i = eqWs + 1;
+
+              var valWs = i;
+              while (valWs < len && /\s/.test(raw[valWs])) valWs++;
+              if (valWs > i) addSpan(parent, null, raw.slice(i, valWs));
+              i = valWs;
+
+              if (raw[i] === '"' || raw[i] === "'") {
+                var quote = raw[i];
+                var qEnd = raw.indexOf(quote, i + 1);
+                if (qEnd === -1) qEnd = len - 1;
+                addSpan(parent, "tok-str", raw.slice(i, qEnd + 1));
+                i = qEnd + 1;
+              } else {
+                var uStart = i;
+                while (i < len && !/[\s>]/.test(raw[i])) i++;
+                if (i > uStart) addSpan(parent, "tok-str", raw.slice(uStart, i));
+              }
+            }
+          } else {
+            addSpan(parent, null, ch);
+            i += 1;
+          }
+        }
+      }
+
+      function highlightHtml(src) {
+        var frag = document.createDocumentFragment();
+        var i = 0;
+        var len = src.length;
+
+        while (i < len) {
+          var lt = src.indexOf("<", i);
+          if (lt === -1) {
+            highlightTextNode(frag, src.slice(i));
+            break;
+          }
+          if (lt > i) {
+            highlightTextNode(frag, src.slice(i, lt));
+          }
+          if (src.startsWith("<!--", lt)) {
+            var cEnd = src.indexOf("-->", lt + 4);
+            var endIdx = cEnd === -1 ? len : cEnd + 3;
+            addSpan(frag, "tok-comment", src.slice(lt, endIdx));
+            i = endIdx;
+          } else if (/^<!doctype\b/i.test(src.slice(lt, lt + 12))) {
+            var dEnd = src.indexOf(">", lt);
+            var dStop = dEnd === -1 ? len : dEnd + 1;
+            addSpan(frag, "tok-doctype", src.slice(lt, dStop));
+            i = dStop;
+          } else if (src[lt + 1] === "/" && /[a-zA-Z]/.test(src[lt + 2] || "")) {
+            var clEnd = src.indexOf(">", lt);
+            if (clEnd === -1) {
+              addSpan(frag, null, src.slice(lt));
+              break;
+            }
+            var rawClose = src.slice(lt, clEnd + 1);
+            var mClose = rawClose.match(/^<\/([a-zA-Z0-9:-]+)([\s\S]*?)>$/);
+            if (mClose) {
+              addSpan(frag, "tok-punct", "</");
+              addSpan(frag, "tok-tag", mClose[1]);
+              if (mClose[2]) addSpan(frag, null, mClose[2]);
+              addSpan(frag, "tok-punct", ">");
+            } else {
+              addSpan(frag, null, rawClose);
+            }
+            i = clEnd + 1;
+          } else if (/[a-zA-Z]/.test(src[lt + 1] || "")) {
+            var j = lt + 1;
+            var inQ = null;
+            while (j < len) {
+              var c = src[j];
+              if (inQ) {
+                if (c === inQ) inQ = null;
+              } else if (c === '"' || c === "'") {
+                inQ = c;
+              } else if (c === ">") {
+                break;
+              }
+              j++;
+            }
+            if (j >= len) {
+              addSpan(frag, null, src.slice(lt));
+              break;
+            }
+            highlightOpenTag(frag, src.slice(lt, j + 1));
+            i = j + 1;
+          } else {
+            addSpan(frag, null, "<");
+            i = lt + 1;
+          }
+        }
+        return frag;
+      }
+
+      var codeNodes = document.querySelectorAll(".code-block pre code");
+      codeNodes.forEach(function (codeEl) {
+        var raw = codeEl.textContent;
+        codeEl.textContent = "";
+        codeEl.appendChild(highlightHtml(raw));
+      });
+
+    })();
+  </script>
+</body>
+</html>

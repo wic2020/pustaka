@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan: TypeScript | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #FBF2EE;
+      --accent-soft-ink: #963414;
+      --focus-ring: #B4431E;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --sidebar-w: 248px;
+      --container-w: 1064px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --accent-ink: #161513;
+      --accent-soft: #2E201B;
+      --accent-soft-ink: #F09B7C;
+      --focus-ring: #E87B54;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: var(--code-bg);
+    }
+
+    .btn-ghost:active {
+      background: var(--rule);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--rule);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--control-border);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Shell layout: desktop two-column */
+    .layout {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px var(--page-pad) 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 28px);
+      align-self: start;
+      max-height: calc(100dvh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sidebar-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 10px 5px 12px;
+      min-height: 28px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+    }
+
+    .toc-list a:hover {
+      color: var(--ink);
+    }
+
+    .toc-list a[aria-current="location"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-list a[aria-current="location"] .toc-num {
+      color: var(--accent);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Main editorial column */
+    main {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.14rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    /* Sections */
+    .lesson {
+      padding: 44px 0 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lesson:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lesson-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 1.25rem + 0.7vw, 1.78rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 28px 0 10px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 16px;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      max-width: 66ch;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout note */
+    .note {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 22px 0;
+      font-size: 0.94rem;
+    }
+
+    .note-title {
+      display: block;
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code blocks */
+    .code-block {
+      margin: 18px 0 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px 6px 14px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .copy-btn[data-copied="true"] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] .icon-check {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Comparison grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin: 22px 0;
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .compare-col h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+    }
+
+    .compare-col p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Console and compiler error previews */
+    .preview {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .code-block + .preview {
+      margin-top: -14px;
+    }
+
+    .preview-label {
+      display: block;
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preview > :last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-console {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.58;
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .pv-err {
+      color: var(--accent-soft-ink);
+      font-weight: 600;
+    }
+
+    .pv-muted {
+      color: var(--ink-muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px 10px 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Details troubleshooting */
+    .qa-list {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      min-height: 48px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .qa-body {
+      padding: 0 4px 18px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .qa-body p {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 28px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar {
+        transition: width 80ms linear;
+      }
+      .btn-ghost, .copy-btn {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 28px 20px 64px;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 18px 18px 32px;
+        z-index: 160;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .toc-list a {
+        padding: 10px 10px 10px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.94rem;
+      }
+
+      .layout {
+        padding: 24px var(--page-pad) 56px;
+      }
+
+      .lesson {
+        padding: 34px 0 8px;
+      }
+
+      .compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .code-bar {
+        padding: 6px 10px 6px 12px;
+      }
+
+      .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+
+      footer {
+        padding: 24px var(--page-pad) 40px;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .progress-rail, .copy-btn {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      main {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke materi utama</a>
+
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand">Belajar Mandiri</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="daftarMateri">
+          Materi
+        </button>
+        <button type="button" class="btn-ghost icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <div class="layout" id="atas">
+    <aside class="sidebar" id="daftarMateri" aria-label="Daftar materi panduan">
+      <div class="drawer-header">
+        <strong>Daftar Materi</strong>
+        <button type="button" class="btn-ghost" id="menuClose" aria-label="Tutup daftar materi">
+          Tutup
+        </button>
+      </div>
+      <p class="sidebar-label">Urutan belajar</p>
+      <nav aria-label="Navigasi bab">
+        <ol class="toc-list" id="tocList">
+          <li><a href="#bab-1"><span class="toc-num">01</span><span>Pengenalan TypeScript</span></a></li>
+          <li><a href="#bab-2"><span class="toc-num">02</span><span>Instalasi &amp; tsconfig</span></a></li>
+          <li><a href="#bab-3"><span class="toc-num">03</span><span>Tipe data dasar</span></a></li>
+          <li><a href="#bab-4"><span class="toc-num">04</span><span>Fungsi dan parameter</span></a></li>
+          <li><a href="#bab-5"><span class="toc-num">05</span><span>Object, type, interface</span></a></li>
+          <li><a href="#bab-6"><span class="toc-num">06</span><span>Union dan narrowing</span></a></li>
+          <li><a href="#bab-7"><span class="toc-num">07</span><span>Generics dasar</span></a></li>
+          <li><a href="#bab-8"><span class="toc-num">08</span><span>Utility types</span></a></li>
+          <li><a href="#bab-9"><span class="toc-num">09</span><span>TypeScript &amp; DOM</span></a></li>
+          <li><a href="#bab-10"><span class="toc-num">10</span><span>Async dan fetch bertipe</span></a></li>
+          <li><a href="#bab-11"><span class="toc-num">11</span><span>TypeScript di Express.js</span></a></li>
+          <li><a href="#bab-12"><span class="toc-num">12</span><span>Modul &amp; @types</span></a></li>
+          <li><a href="#bab-13"><span class="toc-num">13</span><span>Ringkasan sintaks</span></a></li>
+          <li><a href="#bab-14"><span class="toc-num">14</span><span>Masalah umum</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="konten-utama">
+      <header class="hero">
+        <h1>Panduan: TypeScript</h1>
+        <p class="hero-lead">
+          Menambahkan pemeriksaan tipe statis di atas JavaScript agar kesalahan ketik properti, nilai <code>null</code>, dan ketidakcocokan data API tertangkap di editor sebelum aplikasi dijalankan.
+        </p>
+      </header>
+
+      <!-- 01 -->
+      <section class="lesson" id="bab-1">
+        <div class="lesson-head">
+          <span class="chapter-num">01</span>
+          <h2>Pengenalan TypeScript</h2>
+        </div>
+        <p>
+          <strong>TypeScript</strong> adalah superset dari JavaScript yang menambahkan <em>static typing</em>. Artinya semua kode JavaScript yang valid tetap bisa dijalankan di TypeScript, tetapi kamu bisa memberi tahu editor bentuk data yang diharapkan. Saat dikompilasi, seluruh anotasi tipe dihapus sehingga hasilnya kembali menjadi JavaScript murni.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 138" width="640" height="138" role="img" aria-label="Alur kompilasi TypeScript: file kode.ts diperiksa tipenya oleh compiler tsc, lalu diubah menjadi JavaScript murni kode.js yang dijalankan di browser atau Node.js">
+            <defs>
+              <marker id="arrow-ts-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+
+            <rect x="16" y="34" width="132" height="64" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="82" y="61" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">app.ts</text>
+            <text x="82" y="80" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">JS + anotasi tipe</text>
+
+            <rect x="186" y="34" width="136" height="64" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="254" y="61" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">tsc (Compiler)</text>
+            <text x="254" y="80" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--accent-soft-ink)">Cek &amp; hapus tipe</text>
+
+            <rect x="360" y="34" width="124" height="64" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="422" y="61" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">app.js</text>
+            <text x="422" y="80" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">JavaScript murni</text>
+
+            <rect x="522" y="34" width="102" height="64" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="573" y="61" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Runtime</text>
+            <text x="573" y="80" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Browser / Node</text>
+
+            <line x1="148" y1="66" x2="183" y2="66" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-ts-1)"/>
+            <line x1="322" y1="66" x2="357" y2="66" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-ts-1)"/>
+            <line x1="484" y1="66" x2="519" y2="66" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-ts-1)"/>
+          </svg>
+          <figcaption class="diagram-caption">
+            TypeScript hanya bekerja saat pengembangan dan proses build. Saat aplikasi berjalan (<em>runtime</em>), browser atau Node.js hanya melihat JavaScript biasa.
+          </figcaption>
+        </figure>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <h3>JavaScript</h3>
+            <p>Cepat untuk eksperimen kecil, tetapi salah ketik seperti <code>user.nmaa</code> baru ketahuan sebagai <code>undefined</code> saat kode sudah dijalankan pengguna.</p>
+          </div>
+          <div class="compare-col">
+            <h3>TypeScript</h3>
+            <p>Editor langsung menggarisbawahi kesalahan tipe, autocomplete lebih akurat, dan refactor proyek besar jauh lebih aman.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="lesson" id="bab-2">
+        <div class="lesson-head">
+          <span class="chapter-num">02</span>
+          <h2>Instalasi dan tsconfig.json</h2>
+        </div>
+        <p>
+          Pasang <code>typescript</code> sebagai <em>dev dependency</em> di dalam proyek Node.js, lalu buat file konfigurasi <code>tsconfig.json</code>.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Install dan inisialisasi TypeScript</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>npm install -D typescript
+npx tsc --init</code></pre>
+        </div>
+
+        <h3>Konfigurasi <code>tsconfig.json</code> minimal yang direkomendasikan</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>tsconfig.json</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "noEmitOnError": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}</code></pre>
+        </div>
+        <p>
+          Selalu aktifkan <code>"strict": true</code> di proyek baru agar pemeriksaan <code>null</code>, <code>undefined</code>, dan parameter tanpa tipe benar-benar ketat. Jalankan kompilasi lewat <code>npx tsc</code> (hasilnya masuk ke folder <code>dist/</code>), atau jalankan langsung saat development dengan <code>npx tsx watch src/server.ts</code> (setelah <code>npm install -D tsx</code>).
+        </p>
+      </section>
+
+      <!-- 03 -->
+      <section class="lesson" id="bab-3">
+        <div class="lesson-head">
+          <span class="chapter-num">03</span>
+          <h2>Tipe data dasar</h2>
+        </div>
+        <p>
+          Tipe ditulis setelah nama variabel memakai tanda titik dua (<code>:</code>). Jika nilai awalnya sudah jelas, TypeScript juga bisa menebaknya secara otomatis (<em>type inference</em>).
+        </p>
+
+        <h3>Primitif dan type inference</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Anotasi eksplisit vs tebakan otomatis</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>let judul: string = "Belajar TS";
+let harga: number = 45000;
+let tersedia: boolean = true;
+
+// Type inference: otomatis dianggap bertipe string
+let kota = "Bandung";
+// kota = 123;  -&gt; Error! Type 'number' is not assignable to type 'string'</code></pre>
+        </div>
+
+        <h3>Array dan Tuple</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Array homogen dan Tuple berurutan tetap</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const tag: string[] = ["typescript", "backend"];
+const skor: Array&lt;number&gt; = [90, 85, 100];
+
+// Tuple: panjang &amp; urutan tipe tiap posisi sudah dikunci
+const koordinat: [number, number] = [-6.9175, 107.6191];</code></pre>
+        </div>
+
+        <h3><code>any</code> vs <code>unknown</code></h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Pakai unknown saat tipe data belum pasti</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>let dataLuar: unknown = "Halo";
+// dataLuar.toUpperCase();  -&gt; Error! wajib dicek dulu
+
+if (typeof dataLuar === "string") {
+  console.log(dataLuar.toUpperCase()); // aman
+}</code></pre>
+        </div>
+        <div class="note">
+          <span class="note-title">Hindari menyalahgunakan <code>any</code></span>
+          <p>
+            <code>any</code> mematikan seluruh pemeriksaan TypeScript untuk variabel tersebut. Jika data berasal dari luar (misalnya hasil <code>JSON.parse</code> atau blok <code>catch</code>), gunakan <code>unknown</code> lalu periksa tipenya sebelum dipakai.
+          </p>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="lesson" id="bab-4">
+        <div class="lesson-head">
+          <span class="chapter-num">04</span>
+          <h2>Fungsi dan parameter</h2>
+        </div>
+        <p>
+          Parameter fungsi wajib diberi tipe saat mode <code>strict</code> aktif. Kamu juga bisa menambahkan tipe nilai kembalian (return type) agar kontrak fungsi jelas.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Parameter wajib, opsional (?), default, dan void</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>function hitungTotal(harga: number, qty: number = 1, diskon?: number): number {
+  const subtotal = harga * qty;
+  return diskon ? subtotal - diskon : subtotal;
+}
+
+function cetakLog(pesan: string): void {
+  console.log(pesan);
+}
+
+// Tipe fungsi sebagai callback
+const saringGenap = (angka: number[], cek: (n: number) =&gt; boolean): number[] =&gt;
+  angka.filter(cek);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Contoh error jika argumen salah tipe saat menjalankan tsc</span>
+          <pre class="pv-console"><span class="pv-err">error TS2345:</span> Argument of type '"50000"' is not assignable to parameter of type 'number'.
+  hitungTotal("50000", 2);</pre>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="lesson" id="bab-5">
+        <div class="lesson-head">
+          <span class="chapter-num">05</span>
+          <h2>Object, type, dan interface</h2>
+        </div>
+        <p>
+          Untuk menggambarkan bentuk objek (seperti data pengguna atau produk dari database), gunakan <code>interface</code> atau <code>type</code>. Tandai properti yang tidak boleh diubah dengan <code>readonly</code> dan properti opsional dengan <code>?</code>.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mendefinisikan bentuk objek dengan interface dan type</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>interface User {
+  readonly id: number;
+  nama: string;
+  email: string;
+  kota?: string; // opsional (string | undefined)
+}
+
+interface Admin extends User {
+  izin: string[];
+}
+
+type BukuDenganWaktu = {
+  judul: string;
+  harga: number;
+} &amp; { createdAt: string };</code></pre>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Aspek</th>
+                <th><code>interface</code></th>
+                <th><code>type</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Bentuk objek &amp; class</td>
+                <td>Cocok dan mudah dibaca</td>
+                <td>Bisa juga dipakai</td>
+              </tr>
+              <tr>
+                <td>Union &amp; literal (<code>"a" | "b"</code>)</td>
+                <td>Tidak bisa</td>
+                <td>Bisa (keunggulan utama <code>type</code>)</td>
+              </tr>
+              <tr>
+                <td>Memperluas definisi</td>
+                <td><code>extends</code></td>
+                <td>Intersection (<code>&amp;</code>)</td>
+              </tr>
+              <tr>
+                <td>Declaration merging</td>
+                <td>Bisa (dipakai Express/library)</td>
+                <td>Tidak bisa</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="lesson" id="bab-6">
+        <div class="lesson-head">
+          <span class="chapter-num">06</span>
+          <h2>Union, literal, dan narrowing</h2>
+        </div>
+        <p>
+          <strong>Union type</strong> (<code>|</code>) mengizinkan satu variabel memiliki beberapa pilihan tipe. <strong>Narrowing</strong> adalah proses mempersempit tipe di dalam blok <code>if</code> atau <code>switch</code> sehingga TypeScript tahu tipe pastinya.
+        </p>
+
+        <h3>Literal union dan type narrowing</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membatasi nilai string dan mempersempit tipe dengan typeof</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>type StatusOrder = "pending" | "lunas" | "batal";
+
+function formatId(id: string | number): string {
+  if (typeof id === "number") {
+    return id.toString().padStart(4, "0"); // di sini id pasti number
+  }
+  return id.toUpperCase(); // di sini id pasti string
+}</code></pre>
+        </div>
+
+        <h3>Discriminated union (sangat berguna untuk state API)</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membedakan hasil sukses dan gagal lewat properti status</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>type Hasil =
+  | { status: "ok"; data: string }
+  | { status: "error"; pesan: string };
+
+function tampilkan(h: Hasil): void {
+  if (h.status === "ok") {
+    console.log(h.data);  // TS tahu h.data pasti ada
+  } else {
+    console.error(h.pesan); // TS tahu h.pesan pasti ada
+  }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="lesson" id="bab-7">
+        <div class="lesson-head">
+          <span class="chapter-num">07</span>
+          <h2>Generics dasar</h2>
+        </div>
+        <p>
+          <strong>Generics</strong> (<code>&lt;T&gt;</code>) adalah "parameter untuk tipe". Alih-alih membuat fungsi terpisah untuk <code>string</code>, <code>number</code>, dan <code>User</code> atau menyerah memakai <code>any</code>, gunakan <code>&lt;T&gt;</code> agar tipe output otomatis mengikuti tipe inputnya.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 132" width="640" height="132" role="img" aria-label="Ilustrasi Generic ApiResponse T: jika T diisi User maka data bertipe User, jika T diisi Buku[] maka data bertipe array Buku">
+            <defs>
+              <marker id="arrow-ts-gen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+
+            <rect x="20" y="34" width="188" height="64" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="114" y="59" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">ApiResponse&lt;T&gt;</text>
+            <text x="114" y="79" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--accent-soft-ink)">{ ok: boolean; data: T }</text>
+
+            <rect x="278" y="14" width="342" height="44" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.3"/>
+            <text x="449" y="40" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="currentColor">ApiResponse&lt;User&gt;  -&gt;  data: User</text>
+
+            <rect x="278" y="74" width="342" height="44" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.3"/>
+            <text x="449" y="100" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="currentColor">ApiResponse&lt;Buku[]&gt; -&gt; data: Buku[]</text>
+
+            <path d="M 208 54 L 244 54 L 244 36 L 275 36" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-ts-gen)"/>
+            <path d="M 208 78 L 244 78 L 244 96 L 275 96" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-ts-gen)"/>
+          </svg>
+          <figcaption class="diagram-caption">
+            Satu cetak biru <code>ApiResponse&lt;T&gt;</code> dapat dipakai ulang untuk semua endpoint REST API dengan keamanan tipe penuh.
+          </figcaption>
+        </figure>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Fungsi dan tipe wrapper generik</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>function ambilPertama&lt;T&gt;(items: T[]): T | undefined {
+  return items[0];
+}
+
+const huruf = ambilPertama(["a", "b"]); // bertipe string | undefined
+const angka = ambilPertama([10, 20]);   // bertipe number | undefined
+
+interface ApiResponse&lt;T&gt; {
+  ok: boolean;
+  data: T;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="lesson" id="bab-8">
+        <div class="lesson-head">
+          <span class="chapter-num">08</span>
+          <h2>Utility types yang sering dipakai</h2>
+        </div>
+        <p>
+          TypeScript menyediakan tipe bantu bawaan untuk menurunkan tipe baru dari tipe yang sudah ada tanpa menulis ulang semua properti.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Utility type</th>
+                <th>Efek</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Partial&lt;T&gt;</code></td>
+                <td>Membuat semua properti menjadi opsional (cocok untuk <code>PUT</code>/<code>PATCH</code>)</td>
+              </tr>
+              <tr>
+                <td><code>Required&lt;T&gt;</code></td>
+                <td>Membuat semua properti menjadi wajib diisi</td>
+              </tr>
+              <tr>
+                <td><code>Pick&lt;T, K&gt;</code></td>
+                <td>Memilih beberapa properti tertentu saja dari <code>T</code></td>
+              </tr>
+              <tr>
+                <td><code>Omit&lt;T, K&gt;</code></td>
+                <td>Menghapus properti tertentu (misalnya membuang <code>passwordHash</code>)</td>
+              </tr>
+              <tr>
+                <td><code>Record&lt;K, V&gt;</code></td>
+                <td>Membuat tipe objek dictionary dengan kunci <code>K</code> dan nilai <code>V</code></td>
+              </tr>
+              <tr>
+                <td><code>Readonly&lt;T&gt;</code></td>
+                <td>Mengunci semua properti agar tidak bisa diubah ulang</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh praktis menurunkan tipe dari interface User</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>interface User {
+  id: number;
+  nama: string;
+  email: string;
+  passwordHash: string;
+}
+
+type UserPublik = Omit&lt;User, "passwordHash"&gt;;
+type UpdateProfil = Partial&lt;Pick&lt;User, "nama" | "email"&gt;&gt;;
+type LabelPeran = Record&lt;"user" | "admin", string&gt;;</code></pre>
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="lesson" id="bab-9">
+        <div class="lesson-head">
+          <span class="chapter-num">09</span>
+          <h2>TypeScript dengan DOM (Frontend)</h2>
+        </div>
+        <p>
+          Saat mengambil elemen HTML memakai <code>querySelector</code>, TypeScript selalu menganggap hasilnya bisa <code>null</code>. Berikan tipe elemen lewat generics lalu periksa keberadaannya sebelum dipakai.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Memilih input dan menangani submit form secara aman</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const form = document.querySelector&lt;HTMLFormElement&gt;("#loginForm");
+const inputEmail = document.querySelector&lt;HTMLInputElement&gt;("#email");
+
+if (form &amp;&amp; inputEmail) {
+  form.addEventListener("submit", (event: SubmitEvent) =&gt; {
+    event.preventDefault();
+    console.log(inputEmail.value.trim());
+  });
+}</code></pre>
+        </div>
+        <p>
+          Hindari memaksa tipe memakai operator tanda seru (<code>!</code>) atau <code>as HTMLInputElement</code> tanpa pemeriksaan, karena jika ID salah ketik di HTML maka kode tetap akan error saat dijalankan.
+        </p>
+      </section>
+
+      <!-- 10 -->
+      <section class="lesson" id="bab-10">
+        <div class="lesson-head">
+          <span class="chapter-num">10</span>
+          <h2>Async, Promise, dan fetch bertipe</h2>
+        </div>
+        <p>
+          Setiap fungsi <code>async</code> selalu mengembalikan <code>Promise&lt;T&gt;</code>. Saat mengambil data JSON lewat <code>fetch()</code>, periksa <code>res.ok</code> dan ingat bahwa TypeScript tidak memeriksa isi JSON asli saat runtime.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membungkus fetch API dengan return type Promise&lt;Buku[]&gt;</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>interface Buku {
+  id: number;
+  judul: string;
+}
+
+async function ambilBuku(): Promise&lt;Buku[]&gt; {
+  const res = await fetch("/api/buku");
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  return (await res.json()) as Buku[];
+}</code></pre>
+        </div>
+        <p>
+          Untuk memvalidasi bentuk JSON asli dari server atau dari input user saat runtime, kombinasikan TypeScript dengan library skema seperti <code>zod</code> sehingga tipe statis dan validasi runtime berasal dari satu sumber yang sama.
+        </p>
+      </section>
+
+      <!-- 11 -->
+      <section class="lesson" id="bab-11">
+        <div class="lesson-head">
+          <span class="chapter-num">11</span>
+          <h2>TypeScript di Express.js (Backend)</h2>
+        </div>
+        <p>
+          Untuk memakai TypeScript bersama Express.js, pasang definisi tipe dari DefinitelyTyped terlebih dahulu: <code>npm install -D @types/express @types/node</code>.
+        </p>
+
+        <h3>Memberi tipe pada route handler</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>src/server.ts</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import express, { type Request, type Response } from "express";
+
+interface BukuBody {
+  judul: string;
+  harga: number;
+}
+
+const app = express();
+app.use(express.json());
+
+app.post("/api/buku", (req: Request&lt;{}, {}, BukuBody&gt;, res: Response) =&gt; {
+  const { judul, harga } = req.body;
+  res.status(201).json({ judul, harga });
+});</code></pre>
+        </div>
+
+        <h3>Menambahkan <code>req.user</code> lewat declaration merging</h3>
+        <p>
+          Jika middleware JWT menempelkan <code>req.user</code>, buat file <code>src/types/express.d.ts</code> agar TypeScript mengenali properti tersebut di seluruh route.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>src/types/express.d.ts</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>declare global {
+  namespace Express {
+    interface Request {
+      user?: {
+        sub: number;
+        role: "user" | "admin";
+      };
+    }
+  }
+}
+
+export {};</code></pre>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="lesson" id="bab-12">
+        <div class="lesson-head">
+          <span class="chapter-num">12</span>
+          <h2>Modul, import type, dan @types/*</h2>
+        </div>
+        <p>
+          Saat mengimpor tipe saja (tanpa nilai runtime), tambahkan kata kunci <code>type</code> supaya compiler langsung menghapus baris impor tersebut dari output JavaScript.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Memisahkan impor tipe dan memasang paket @types</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>// Pada module NodeNext, impor file lokal tetap memakai ekstensi .js
+import type { User } from "./types/user.js";
+
+// Memasang definisi tipe untuk library JavaScript lama
+npm install -D @types/node @types/express @types/bcrypt @types/jsonwebtoken</code></pre>
+        </div>
+        <p>
+          Beberapa library modern seperti <code>mysql2</code> dan <code>zod</code> sudah membawa file tipe <code>.d.ts</code> sendiri sehingga tidak memerlukan instalasi paket <code>@types/*</code> terpisah.
+        </p>
+      </section>
+
+      <!-- 13 -->
+      <section class="lesson" id="bab-13">
+        <div class="lesson-head">
+          <span class="chapter-num">13</span>
+          <h2>Ringkasan sintaks</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sintaks</th>
+                <th>Fungsi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>let x: string = "a"</code></td>
+                <td>Anotasi tipe primitif (<code>string</code>, <code>number</code>, <code>boolean</code>)</td>
+              </tr>
+              <tr>
+                <td><code>string[]</code> / <code>Array&lt;string&gt;</code></td>
+                <td>Array yang seluruh elemennya bertipe <code>string</code></td>
+              </tr>
+              <tr>
+                <td><code>[number, string]</code></td>
+                <td>Tuple dengan urutan dan panjang elemen tetap</td>
+              </tr>
+              <tr>
+                <td><code>unknown</code></td>
+                <td>Tipe aman untuk data yang belum diketahui (wajib dicek dulu)</td>
+              </tr>
+              <tr>
+                <td><code>fn(a: number, b?: string): void</code></td>
+                <td>Parameter wajib, opsional, dan return kosong</td>
+              </tr>
+              <tr>
+                <td><code>interface User { id: number }</code></td>
+                <td>Definisi kontrak bentuk objek</td>
+              </tr>
+              <tr>
+                <td><code>type Status = "ok" | "gagal"</code></td>
+                <td>Literal union type untuk membatasi nilai</td>
+              </tr>
+              <tr>
+                <td><code>readonly id: number</code></td>
+                <td>Properti yang tidak boleh diubah ulang</td>
+              </tr>
+              <tr>
+                <td><code>A &amp; B</code></td>
+                <td>Intersection: menggabungkan semua properti tipe A dan B</td>
+              </tr>
+              <tr>
+                <td><code>typeof x === "string"</code></td>
+                <td>Type narrowing untuk mempersempit union type</td>
+              </tr>
+              <tr>
+                <td><code>function f&lt;T&gt;(x: T): T</code></td>
+                <td>Generics: tipe output mengikuti tipe input</td>
+              </tr>
+              <tr>
+                <td><code>Partial&lt;T&gt;</code> / <code>Required&lt;T&gt;</code></td>
+                <td>Ubah seluruh properti menjadi opsional / wajib</td>
+              </tr>
+              <tr>
+                <td><code>Pick&lt;T, K&gt;</code> / <code>Omit&lt;T, K&gt;</code></td>
+                <td>Pilih / buang beberapa properti dari tipe <code>T</code></td>
+              </tr>
+              <tr>
+                <td><code>Record&lt;K, V&gt;</code></td>
+                <td>Tipe objek dictionary kunci <code>K</code> bernilai <code>V</code></td>
+              </tr>
+              <tr>
+                <td><code>Readonly&lt;T&gt;</code></td>
+                <td>Membuat seluruh properti menjadi tidak bisa diubah</td>
+              </tr>
+              <tr>
+                <td><code>Promise&lt;T&gt;</code></td>
+                <td>Tipe nilai balik untuk fungsi <code>async</code></td>
+              </tr>
+              <tr>
+                <td><code>querySelector&lt;HTMLInputElement&gt;()</code></td>
+                <td>Mengambil elemen DOM dengan tipe spesifik</td>
+              </tr>
+              <tr>
+                <td><code>import type { User } from "./u.js"</code></td>
+                <td>Impor tipe saja (hilang saat dikompilasi ke JS)</td>
+              </tr>
+              <tr>
+                <td><code>npx tsc --noEmit</code></td>
+                <td>Cek seluruh error tipe tanpa membuat file output (cocok di CI)</td>
+              </tr>
+              <tr>
+                <td><code>npx tsx watch src/server.ts</code></td>
+                <td>Menjalankan file TypeScript langsung saat development</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="lesson" id="bab-14">
+        <div class="lesson-head">
+          <span class="chapter-num">14</span>
+          <h2>Masalah umum</h2>
+        </div>
+        <div class="qa-list">
+          <details>
+            <summary>Error: Object is possibly 'null' atau 'undefined'</summary>
+            <div class="qa-body">
+              <p>
+                Terjadi saat mode <code>strict</code> aktif (misalnya hasil <code>querySelector</code> atau <code>array.find()</code>). Tambahkan pengecekan <code>if (!el) return;</code> atau gunakan optional chaining (<code>el?.textContent</code>) sebelum mengakses propertinya.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error: Property 'x' does not exist on type '...'</summary>
+            <div class="qa-body">
+              <p>
+                Periksa apakah ada salah ketik nama properti atau properti tersebut belum ditambahkan ke <code>interface</code>/<code>type</code>. Jika properti tidak selalu ada, tandai dengan tanda tanya (<code>x?: string</code>).
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error: Could not find a declaration file for module 'express'</summary>
+            <div class="qa-body">
+              <p>
+                Paket tersebut ditulis dalam JavaScript tanpa file tipe bawaan. Pasang definisi tipenya dari DefinitelyTyped dengan perintah <code>npm install -D @types/express</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error: Property 'user' does not exist on type 'Request'</summary>
+            <div class="qa-body">
+              <p>
+                Tambahkan file deklarasi <code>src/types/express.d.ts</code> seperti pada Bab 11 untuk memperluas <code>Express.Request</code>, dan pastikan folder <code>src</code> tercakup di bagian <code>"include"</code> pada <code>tsconfig.json</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error: Type 'unknown' is not assignable to type 'string'</summary>
+            <div class="qa-body">
+              <p>
+                Pada mode <code>strict</code>, variabel <code>err</code> di blok <code>catch</code> bertipe <code>unknown</code>. Periksa dulu memakai <code>if (err instanceof Error)</code> sebelum membaca <code>err.message</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error impor file lokal pada module NodeNext</summary>
+            <div class="qa-body">
+              <p>
+                Saat memakai <code>"module": "NodeNext"</code> di <code>tsconfig.json</code>, tulis ekstensi <code>.js</code> pada impor relatif (misalnya <code>import { pool } from "./db.js"</code>) meskipun file aslinya bernama <code>db.ts</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Lupa menjalankan pengecekan tipe di pipeline CI</summary>
+            <div class="qa-body">
+              <p>
+                Tambahkan langkah <code>npx tsc --noEmit</code> di file <code>.github/workflows/ci.yml</code> sebelum <code>npm test</code> agar pull request dengan error TypeScript otomatis ditolak.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Belajar Mandiri. Panduan: TypeScript. Dapat dibuka langsung secara offline.</span>
+    <span>
+      Referensi resmi:
+      <a href="https://www.typescriptlang.org/docs/" target="_blank" rel="noopener noreferrer">Dokumentasi TypeScript</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme toggle (shared across all Belajar Mandiri pages) */
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+
+      /* 2. Mobile TOC drawer with Escape and focus return */
+      var menuToggle = document.getElementById("menuToggle");
+      var menuClose = document.getElementById("menuClose");
+      var sidebar = document.getElementById("daftarMateri");
+      var backdrop = document.getElementById("drawerBackdrop");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+
+      function openDrawer() {
+        sidebar.classList.add("open");
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuClose.focus();
+      }
+
+      function closeDrawer(returnFocus) {
+        if (!sidebar.classList.contains("open")) return;
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      menuToggle.addEventListener("click", openDrawer);
+      menuClose.addEventListener("click", function () { closeDrawer(true); });
+      backdrop.addEventListener("click", function () { closeDrawer(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer(true);
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          closeDrawer(false);
+        });
+      });
+
+      /* 3. Reading progress bar & active TOC link */
+      var progressBar = document.getElementById("progressBar");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main section.lesson"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (window.scrollY < 160) {
+          setActiveToc("bab-1");
+        }
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (window.scrollY < 160) {
+            setActiveToc("bab-1");
+            return;
+          }
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.getAttribute("id"));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      /* 4. Real copy icon buttons */
+      var copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var block = btn.closest(".code-block");
+          var codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Kode tersalin");
+            btn.setAttribute("title", "Kode tersalin");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", "Salin kode");
+              btn.setAttribute("title", "Salin kode");
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onSuccess();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+    })();
+  </script>
+</body>
+</html>

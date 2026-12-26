@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan: Express.js | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #FBF2EE;
+      --accent-soft-ink: #963414;
+      --focus-ring: #B4431E;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --sidebar-w: 248px;
+      --container-w: 1064px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --accent-ink: #161513;
+      --accent-soft: #2E201B;
+      --accent-soft-ink: #F09B7C;
+      --focus-ring: #E87B54;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: var(--code-bg);
+    }
+
+    .btn-ghost:active {
+      background: var(--rule);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--rule);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--control-border);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Shell layout: desktop two-column */
+    .layout {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px var(--page-pad) 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 28px);
+      align-self: start;
+      max-height: calc(100dvh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sidebar-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 10px 5px 12px;
+      min-height: 28px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+    }
+
+    .toc-list a:hover {
+      color: var(--ink);
+    }
+
+    .toc-list a[aria-current="location"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-list a[aria-current="location"] .toc-num {
+      color: var(--accent);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Main editorial column */
+    main {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.14rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    /* Sections */
+    .lesson {
+      padding: 44px 0 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lesson:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lesson-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 1.25rem + 0.7vw, 1.78rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 28px 0 10px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 16px;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      max-width: 66ch;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout note */
+    .note {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 22px 0;
+      font-size: 0.94rem;
+    }
+
+    .note-title {
+      display: block;
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code blocks */
+    .code-block {
+      margin: 18px 0 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px 6px 14px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .copy-btn[data-copied="true"] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] .icon-check {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Comparison grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin: 22px 0;
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .compare-col h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+    }
+
+    .compare-col p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Rendered response and console previews */
+    .preview {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .code-block + .preview {
+      margin-top: -14px;
+    }
+
+    .preview-label {
+      display: block;
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preview > :last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-http-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--rule);
+      border-bottom: 0;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .pv-http-req {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .pv-method {
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .pv-status {
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .pv-status-ok {
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+    }
+
+    .pv-json {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.56;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    .pv-console {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.58;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    .pv-console-line {
+      display: block;
+    }
+
+    .pv-console-prompt {
+      color: var(--accent);
+      margin-right: 6px;
+      user-select: none;
+    }
+
+    .pv-console-muted {
+      color: var(--ink-muted);
+    }
+
+    .pv-tree {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px 10px 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Details troubleshooting */
+    .qa-list {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      min-height: 48px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .qa-body {
+      padding: 0 4px 18px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .qa-body p {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 28px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar {
+        transition: width 80ms linear;
+      }
+      .topbar-brand, .btn-ghost, .copy-btn {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+    }
+
+    @media (max-width: 920px) {
+      :root {
+        --page-pad: 20px;
+      }
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 28px var(--page-pad) 64px;
+      }
+
+      main {
+        max-width: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 18px 18px 32px;
+        z-index: 160;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .toc-list a {
+        padding: 10px 10px 10px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.98rem;
+      }
+
+      .layout {
+        padding: 24px var(--page-pad) 56px;
+      }
+
+      .lesson {
+        padding: 34px 0 8px;
+      }
+
+      .compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .code-bar {
+        padding: 6px 10px 6px 12px;
+      }
+
+      .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+
+      footer {
+        padding: 24px var(--page-pad) 40px;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .progress-rail, .copy-btn {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      main {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke materi utama</a>
+
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand">Belajar Mandiri</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="daftarMateri">
+          Materi
+        </button>
+        <button type="button" class="btn-ghost icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <div class="layout" id="atas">
+    <aside class="sidebar" id="daftarMateri" aria-label="Daftar materi panduan">
+      <div class="drawer-header">
+        <strong>Daftar Materi</strong>
+        <button type="button" class="btn-ghost" id="menuClose" aria-label="Tutup daftar materi">
+          Tutup
+        </button>
+      </div>
+      <p class="sidebar-label">Urutan belajar</p>
+      <nav aria-label="Navigasi bab">
+        <ol class="toc-list" id="tocList">
+          <li><a href="#bab-1"><span class="toc-num">01</span><span>Pengenalan Express.js</span></a></li>
+          <li><a href="#bab-2"><span class="toc-num">02</span><span>Instalasi dan server</span></a></li>
+          <li><a href="#bab-3"><span class="toc-num">03</span><span>Routing dasar</span></a></li>
+          <li><a href="#bab-4"><span class="toc-num">04</span><span>Params, query, body</span></a></li>
+          <li><a href="#bab-5"><span class="toc-num">05</span><span>Middleware</span></a></li>
+          <li><a href="#bab-6"><span class="toc-num">06</span><span>Express Router</span></a></li>
+          <li><a href="#bab-7"><span class="toc-num">07</span><span>Validasi dan JSON</span></a></li>
+          <li><a href="#bab-8"><span class="toc-num">08</span><span>Menangani error</span></a></li>
+          <li><a href="#bab-9"><span class="toc-num">09</span><span>Koneksi ke MySQL</span></a></li>
+          <li><a href="#bab-10"><span class="toc-num">10</span><span>CORS dan file statis</span></a></li>
+          <li><a href="#bab-11"><span class="toc-num">11</span><span>Ringkasan sintaks</span></a></li>
+          <li><a href="#bab-12"><span class="toc-num">12</span><span>Masalah umum</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="konten-utama">
+      <header class="hero">
+        <h1>Panduan: Express.js</h1>
+        <p class="hero-lead">
+          Framework web minimalis di atas Node.js untuk membangun REST API dengan cepat dan rapi. Setiap bab dipecah per konsep, dilengkapi contoh kode ringkas, ilustrasi alur, dan pratinjau respons HTTP.
+        </p>
+      </header>
+
+      <!-- 01 -->
+      <section class="lesson" id="bab-1">
+        <div class="lesson-head">
+          <span class="chapter-num">01</span>
+          <h2>Pengenalan Express.js</h2>
+        </div>
+        <p>
+          <strong>Express.js</strong> adalah framework backend untuk Node.js yang menyederhanakan pembuatan server web dan API. Kalau modul bawaan <code>http</code> di Node.js mengharuskan kamu memecah URL, method HTTP, dan body JSON secara manual, Express langsung menyediakan routing, middleware, dan helper respons seperti <code>res.json()</code>.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 156" width="640" height="156" role="img" aria-label="Alur request dan response di Express.js: Client mengirim HTTP Request, melewati Middleware dan Route Handler, mengambil data dari MySQL, lalu mengembalikan JSON Response">
+            <defs>
+              <marker id="arrow-exp-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+              <marker id="arrow-exp-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--control-border)"/>
+              </marker>
+            </defs>
+
+            <!-- Client -->
+            <rect x="16" y="42" width="110" height="62" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="71" y="69" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Client</text>
+            <text x="71" y="88" text-anchor="middle" font-size="10.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Browser / fetch</text>
+
+            <!-- Middleware -->
+            <rect x="174" y="42" width="122" height="62" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="235" y="69" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Middleware</text>
+            <text x="235" y="88" text-anchor="middle" font-size="10.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">JSON / Log / CORS</text>
+
+            <!-- Route Handler -->
+            <rect x="344" y="42" width="132" height="62" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+            <text x="410" y="69" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">Route Handler</text>
+            <text x="410" y="88" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--accent-soft-ink)">app.get("/api")</text>
+
+            <!-- MySQL -->
+            <rect x="524" y="42" width="100" height="62" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="574" y="69" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">MySQL</text>
+            <text x="574" y="88" text-anchor="middle" font-size="10.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Database</text>
+
+            <!-- Forward arrows (Request) -->
+            <line x1="126" y1="62" x2="171" y2="62" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-exp-1)"/>
+            <line x1="296" y1="62" x2="341" y2="62" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-exp-1)"/>
+            <line x1="476" y1="62" x2="521" y2="62" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-exp-1)"/>
+            <text x="149" y="54" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="var(--accent)">req</text>
+
+            <!-- Return arrow (Data) -->
+            <line x1="524" y1="86" x2="479" y2="86" stroke="var(--control-border)" stroke-width="1.4" marker-end="url(#arrow-exp-muted)"/>
+            <text x="500" y="100" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">rows</text>
+
+            <!-- Return response path -->
+            <path d="M 410 104 L 410 132 L 71 132 L 71 107" fill="none" stroke="var(--control-border)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-exp-muted)"/>
+            <text x="240" y="126" text-anchor="middle" font-size="10" font-family="ui-monospace, monospace" fill="var(--ink-muted)">HTTP Response (status + JSON)</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Setiap request masuk melewati middleware dulu sebelum ditangani oleh route handler dan dikirim balik sebagai respons JSON.
+          </figcaption>
+        </figure>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <h3>Modul <code>http</code> bawaan</h3>
+            <p>Cukup untuk server sangat kecil, tetapi routing <code>if (req.url === ...)</code>, pembacaan body JSON, dan penanganan error cepat menumpuk panjang.</p>
+          </div>
+          <div class="compare-col">
+            <h3>Express.js</h3>
+            <p>Deklaratif dan terstruktur: satu baris per endpoint (<code>app.get</code>, <code>app.post</code>), parsing JSON otomatis, dan ekosistem middleware siap pakai.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="lesson" id="bab-2">
+        <div class="lesson-head">
+          <span class="chapter-num">02</span>
+          <h2>Instalasi dan server pertama</h2>
+        </div>
+        <p>
+          Pastikan Node.js sudah terpasang (versi 20 atau lebih baru disarankan agar fitur <code>--watch</code> dan <code>--env-file</code> bawaan tersedia). Buat folder proyek baru lalu pasang <code>express</code>.
+        </p>
+
+        <h3>Menyiapkan proyek</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Buat folder dan install Express</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>mkdir belajar-express
+cd belajar-express
+npm init -y
+npm pkg set type=module
+npm install express</code></pre>
+        </div>
+        <p>
+          Perintah <code>npm pkg set type=module</code> mengaktifkan sintaks ES Modules (<code>import</code> dan <code>export</code>) di <code>package.json</code>, sama seperti yang kamu pelajari di panduan JavaScript modern.
+        </p>
+
+        <h3>Membuat file <code>server.js</code></h3>
+        <p>
+          Tulis kode berikut untuk menyalakan server di port <code>3000</code> dan membalas request ke alamat akar (<code>/</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>server.js</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import express from "express";
+
+const app = express();
+const PORT = 3000;
+
+app.get("/", (req, res) =&gt; {
+  res.json({ pesan: "Server Express berjalan" });
+});
+
+app.listen(PORT, () =&gt; {
+  console.log(`Server aktif di http://localhost:${PORT}`);
+});</code></pre>
+        </div>
+
+        <h3>Menjalankan server dengan auto-reload</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Jalankan di terminal</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>node --watch server.js</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di terminal</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Server aktif di http://localhost:3000</span>
+            <span class="pv-console-line"><span class="pv-console-muted">(Server otomatis dimulai ulang setiap kali file disimpan)</span></span>
+          </div>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Saat membuka http://localhost:3000 di browser</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">GET</span><span>/</span></span>
+            <span class="pv-status pv-status-ok">200 OK</span>
+          </div>
+          <pre class="pv-json"><code>{
+  "pesan": "Server Express berjalan"
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="lesson" id="bab-3">
+        <div class="lesson-head">
+          <span class="chapter-num">03</span>
+          <h2>Routing dasar (CRUD)</h2>
+        </div>
+        <p>
+          <strong>Routing</strong> menentukan bagaimana server menjawab kombinasi <em>HTTP method</em> dan <em>path URL</em>. Pada REST API, empat method utama memetakan operasi CRUD ke data. Contoh di bawah memakai array sementara <code>buku</code> agar mudah diuji sebelum dihubungkan ke MySQL.
+        </p>
+
+        <h3>Data awal dan <code>GET</code> (membaca data)</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mengambil daftar semua buku</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>app.use(express.json());
+
+const daftarBuku = [
+  { id: 1, judul: "Dasar Node.js", penulis: "Raka" },
+  { id: 2, judul: "Panduan SQL", penulis: "Sinta" }
+];
+
+app.get("/api/buku", (req, res) =&gt; {
+  res.json(daftarBuku);
+});</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Pratinjau respons HTTP</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">GET</span><span>/api/buku</span></span>
+            <span class="pv-status pv-status-ok">200 OK</span>
+          </div>
+          <pre class="pv-json"><code>[
+  { "id": 1, "judul": "Dasar Node.js", "penulis": "Raka" },
+  { "id": 2, "judul": "Panduan SQL", "penulis": "Sinta" }
+]</code></pre>
+        </div>
+
+        <h3><code>POST</code> (menambah data baru)</h3>
+        <p>
+          Gunakan status <code>201 Created</code> saat berhasil membuat data baru. Middleware <code>express.json()</code> di atas wajib aktif agar <code>req.body</code> terbaca.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menambahkan satu buku</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>app.post("/api/buku", (req, res) =&gt; {
+  const bukuBaru = {
+    id: daftarBuku.length + 1,
+    judul: req.body.judul,
+    penulis: req.body.penulis
+  };
+  daftarBuku.push(bukuBaru);
+  res.status(201).json(bukuBaru);
+});</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Pratinjau respons HTTP setelah kirim JSON { "judul": "Express Ringkas", "penulis": "Dina" }</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">POST</span><span>/api/buku</span></span>
+            <span class="pv-status">201 Created</span>
+          </div>
+          <pre class="pv-json"><code>{ "id": 3, "judul": "Express Ringkas", "penulis": "Dina" }</code></pre>
+        </div>
+
+        <h3><code>PUT</code> dan <code>DELETE</code> (mengubah &amp; menghapus)</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mengubah judul buku berdasarkan id</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>app.put("/api/buku/:id", (req, res) =&gt; {
+  const id = Number(req.params.id);
+  const buku = daftarBuku.find((b) =&gt; b.id === id);
+  if (!buku) return res.status(404).json({ error: "Buku tidak ditemukan" });
+
+  buku.judul = req.body.judul ?? buku.judul;
+  res.json(buku);
+});
+
+app.delete("/api/buku/:id", (req, res) =&gt; {
+  const id = Number(req.params.id);
+  const index = daftarBuku.findIndex((b) =&gt; b.id === id);
+  if (index === -1) return res.status(404).json({ error: "Buku tidak ditemukan" });
+
+  daftarBuku.splice(index, 1);
+  res.status(204).end();
+});</code></pre>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Arti singkat</th>
+                <th>Kapan dipakai</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>200</code></td>
+                <td>OK</td>
+                <td><code>GET</code> atau <code>PUT</code> berhasil mengembalikan data</td>
+              </tr>
+              <tr>
+                <td><code>201</code></td>
+                <td>Created</td>
+                <td><code>POST</code> berhasil membuat data baru</td>
+              </tr>
+              <tr>
+                <td><code>204</code></td>
+                <td>No Content</td>
+                <td><code>DELETE</code> berhasil tanpa mengirim isi JSON</td>
+              </tr>
+              <tr>
+                <td><code>400</code></td>
+                <td>Bad Request</td>
+                <td>Input dari client tidak lengkap atau tidak valid</td>
+              </tr>
+              <tr>
+                <td><code>401</code></td>
+                <td>Unauthorized</td>
+                <td>Belum login atau token / API key tidak valid</td>
+              </tr>
+              <tr>
+                <td><code>404</code></td>
+                <td>Not Found</td>
+                <td>Endpoint atau data dengan ID tersebut tidak ada</td>
+              </tr>
+              <tr>
+                <td><code>500</code></td>
+                <td>Internal Server Error</td>
+                <td>Kesalahan tak terduga di server atau database</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="lesson" id="bab-4">
+        <div class="lesson-head">
+          <span class="chapter-num">04</span>
+          <h2>Params, query, dan JSON body</h2>
+        </div>
+        <p>
+          Client dapat mengirim data ke server Express lewat tiga tempat berbeda pada objek <code>req</code>. Pilih sesuai kegunaannya agar URL API tetap rapi dan mudah ditebak.
+        </p>
+
+        <h3>1. Route params (<code>req.params</code>)</h3>
+        <p>
+          Dipakai untuk mengidentifikasi satu data spesifik lewat bagian path URL yang diawali titik dua (<code>:id</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membaca parameter dari path URL</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>app.get("/api/buku/:id", (req, res) =&gt; {
+  res.json({ idDiminta: req.params.id, tipe: typeof req.params.id });
+});</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Nilai req.params selalu bertipe string, konversi dengan Number() jika butuh angka</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">GET</span><span>/api/buku/2</span></span>
+            <span class="pv-status pv-status-ok">200 OK</span>
+          </div>
+          <pre class="pv-json"><code>{ "idDiminta": "2", "tipe": "string" }</code></pre>
+        </div>
+
+        <h3>2. Query string (<code>req.query</code>)</h3>
+        <p>
+          Dipakai untuk filter, pencarian, pengurutan, atau pagination di bagian URL setelah tanda tanya (<code>?</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membaca parameter pencarian opsional</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>app.get("/api/cari", (req, res) =&gt; {
+  const { q = "", limit = "10" } = req.query;
+  res.json({ kataKunci: q, batas: Number(limit) });
+});</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Pratinjau respons HTTP</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">GET</span><span>/api/cari?q=mysql&amp;limit=5</span></span>
+            <span class="pv-status pv-status-ok">200 OK</span>
+          </div>
+          <pre class="pv-json"><code>{ "kataKunci": "mysql", "batas": 5 }</code></pre>
+        </div>
+
+        <h3>3. Request body (<code>req.body</code>)</h3>
+        <p>
+          Dipakai saat mengirim payload JSON pada <code>POST</code> atau <code>PUT</code>. Pastikan middleware <code>express.json()</code> dipasang di bagian atas sebelum route.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membaca JSON dari body request</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>app.use(express.json());
+
+app.post("/api/kontak", (req, res) =&gt; {
+  const { nama, email } = req.body;
+  res.status(201).json({ diterima: true, nama, email });
+});</code></pre>
+        </div>
+
+        <div class="note">
+          <span class="note-title">Peringatan</span>
+          <p>
+            Jika kamu lupa menulis <code>app.use(express.json())</code>, nilai <code>req.body</code> akan menjadi <code>undefined</code>. Pastikan juga client mengirim header <code>Content-Type: application/json</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="lesson" id="bab-5">
+        <div class="lesson-head">
+          <span class="chapter-num">05</span>
+          <h2>Middleware</h2>
+        </div>
+        <p>
+          <strong>Middleware</strong> adalah fungsi yang berjalan di tengah perjalanan antara request masuk dan respons keluar. Fungsi ini menerima tiga argumen: <code>(req, res, next)</code>. Panggil <code>next()</code> agar request diteruskan ke langkah berikutnya, atau langsung kirim respons untuk menghentikannya.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 168" width="640" height="168" role="img" aria-label="Pipa middleware berurutan: logger memanggil next ke express.json, lalu ke route handler, atau cekApiKey mengembalikan 401 jika tidak valid">
+            <defs>
+              <marker id="arrow-mw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+              <marker id="arrow-mw-stop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--control-border)"/>
+              </marker>
+            </defs>
+
+            <!-- Step 1: logger -->
+            <rect x="20" y="26" width="128" height="58" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="84" y="51" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">1. logger</text>
+            <text x="84" y="70" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Catat method &amp; URL</text>
+
+            <!-- Step 2: express.json -->
+            <rect x="186" y="26" width="128" height="58" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="250" y="51" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">2. express.json</text>
+            <text x="250" y="70" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Isi req.body</text>
+
+            <!-- Step 3: cekApiKey -->
+            <rect x="352" y="26" width="128" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="416" y="51" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">3. cekApiKey</text>
+            <text x="416" y="70" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--accent-soft-ink)">Cek header izin</text>
+
+            <!-- Step 4: Handler -->
+            <rect x="518" y="26" width="102" height="58" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="569" y="51" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Handler</text>
+            <text x="569" y="70" text-anchor="middle" font-size="10" font-family="ui-monospace, monospace" fill="var(--ink-muted)">200 JSON</text>
+
+            <!-- Arrows next() -->
+            <line x1="148" y1="55" x2="183" y2="55" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-mw)"/>
+            <text x="166" y="47" text-anchor="middle" font-size="9" font-family="ui-monospace, monospace" fill="var(--accent)">next()</text>
+
+            <line x1="314" y1="55" x2="349" y2="55" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-mw)"/>
+            <text x="332" y="47" text-anchor="middle" font-size="9" font-family="ui-monospace, monospace" fill="var(--accent)">next()</text>
+
+            <line x1="480" y1="55" x2="515" y2="55" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-mw)"/>
+            <text x="498" y="47" text-anchor="middle" font-size="9" font-family="ui-monospace, monospace" fill="var(--accent)">ok</text>
+
+            <!-- Early return from cekApiKey -->
+            <line x1="416" y1="84" x2="416" y2="113" stroke="var(--control-border)" stroke-width="1.5" marker-end="url(#arrow-mw-stop)"/>
+            <rect x="336" y="116" width="160" height="36" rx="5" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <text x="416" y="138" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="currentColor">Stop: res.status(401)</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Middleware dijalankan berurutan sesuai posisi <code>app.use()</code>. Jika gagal validasi, hentikan langsung dengan <code>return res.status(401)...</code> tanpa memanggil <code>next()</code>.
+          </figcaption>
+        </figure>
+
+        <h3>Middleware global: logger</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mencatat setiap request yang masuk</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>app.use((req, res, next) =&gt; {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  next();
+});</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Contoh log di terminal</span>
+          <div class="pv-console">
+            <span class="pv-console-line">[2026-12-26T04:10:02.115Z] GET /api/buku</span>
+            <span class="pv-console-line">[2026-12-26T04:10:08.490Z] POST /api/buku</span>
+          </div>
+        </div>
+
+        <h3>Middleware khusus satu route</h3>
+        <p>
+          Kamu juga bisa memasang middleware hanya pada endpoint tertentu dengan menaruhnya sebelum handler utama.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membatasi akses endpoint dengan API key sederhana</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>function cekApiKey(req, res, next) {
+  if (req.headers["x-api-key"] !== "rahasia-lokal") {
+    return res.status(401).json({ error: "API key tidak valid" });
+  }
+  next();
+}
+
+app.get("/api/admin/laporan", cekApiKey, (req, res) =&gt; {
+  res.json({ totalBuku: 42 });
+});</code></pre>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="lesson" id="bab-6">
+        <div class="lesson-head">
+          <span class="chapter-num">06</span>
+          <h2>Memisahkan rute dengan Router</h2>
+        </div>
+        <p>
+          Begitu aplikasi memiliki banyak resource (<code>buku</code>, <code>users</code>, <code>orders</code>), menumpuk semua route di <code>server.js</code> membuat file sulit dibaca. Pisahkan setiap fitur memakai <code>express.Router()</code>.
+        </p>
+
+        <div class="preview">
+          <span class="preview-label">Contoh struktur folder proyek kecil</span>
+          <pre class="pv-tree"><code>belajar-express/
+  src/
+    db.js                  # pool koneksi MySQL
+    routes/
+      buku.routes.js       # daftar endpoint /api/buku
+    server.js              # entry point Express
+  .env                     # rahasia DB &amp; PORT (jangan di-commit)
+  package.json</code></pre>
+        </div>
+
+        <h3>File route terpisah: <code>src/routes/buku.routes.js</code></h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>src/routes/buku.routes.js</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import { Router } from "express";
+
+const router = Router();
+
+router.get("/", (req, res) =&gt; {
+  res.json([{ id: 1, judul: "Dasar Node.js" }]);
+});
+
+router.get("/:id", (req, res) =&gt; {
+  res.json({ id: Number(req.params.id), judul: "Dasar Node.js" });
+});
+
+export default router;</code></pre>
+        </div>
+
+        <h3>Memasang router di <code>src/server.js</code></h3>
+        <p>
+          Semua path di dalam <code>buku.routes.js</code> otomatis mendapat awalan <code>/api/buku</code>. Jadi <code>router.get("/:id")</code> menjadi <code>GET /api/buku/:id</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>src/server.js</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import express from "express";
+import bukuRouter from "./routes/buku.routes.js";
+
+const app = express();
+app.use(express.json());
+app.use("/api/buku", bukuRouter);
+
+app.listen(3000);</code></pre>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="lesson" id="bab-7">
+        <div class="lesson-head">
+          <span class="chapter-num">07</span>
+          <h2>Validasi input dan format JSON</h2>
+        </div>
+        <p>
+          Jangan pernah menganggap data dari client selalu benar. Selalu periksa field wajib dan tipe datanya sebelum menyentuh database, lalu kembalikan status <code>400</code> dengan pesan error yang jelas dan konsisten.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Validasi sederhana di route POST</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>app.post("/api/buku", (req, res) =&gt; {
+  const { judul, harga } = req.body ?? {};
+
+  if (!judul || typeof judul !== "string" || judul.trim() === "") {
+    return res.status(400).json({ error: "Judul buku wajib diisi" });
+  }
+  if (typeof harga !== "number" || harga &lt; 0) {
+    return res.status(400).json({ error: "Harga harus berupa angka positif" });
+  }
+
+  res.status(201).json({
+    data: { judul: judul.trim(), harga }
+  });
+});</code></pre>
+        </div>
+
+        <div class="preview">
+          <span class="preview-label">Contoh respons ketika client mengirim { "harga": -5000 }</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">POST</span><span>/api/buku</span></span>
+            <span class="pv-status">400 Bad Request</span>
+          </div>
+          <pre class="pv-json"><code>{
+  "error": "Judul buku wajib diisi"
+}</code></pre>
+        </div>
+        <p>
+          Untuk proyek yang lebih besar, kamu bisa memakai library validasi skema seperti <code>zod</code> agar aturan validasi tetap rapi tanpa banyak blok <code>if</code> berulang.
+        </p>
+      </section>
+
+      <!-- 08 -->
+      <section class="lesson" id="bab-8">
+        <div class="lesson-head">
+          <span class="chapter-num">08</span>
+          <h2>Menangani error dan 404</h2>
+        </div>
+        <p>
+          Di Express, dua middleware paling bawah berfungsi sebagai jaring pengaman: satu untuk alamat yang tidak ditemukan (<code>404</code>), dan satu lagi khusus error dengan <strong>empat parameter</strong> <code>(err, req, res, next)</code>.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Handler 404 dan error terpusat (taruh paling bawah)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>// Contoh route async yang meneruskan error ke handler terpusat
+app.get("/api/tes-error", async (req, res, next) =&gt; {
+  try {
+    throw new Error("Koneksi ke layanan gagal");
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 1. Jika tidak ada route yang cocok -&gt; 404
+app.use((req, res) =&gt; {
+  res.status(404).json({ error: `Route ${req.originalUrl} tidak ada` });
+});
+
+// 2. Error handler wajib punya 4 parameter: (err, req, res, next)
+app.use((err, req, res, next) =&gt; {
+  console.error(err.message);
+  res.status(err.status || 500).json({
+    error: "Terjadi kesalahan di server"
+  });
+});</code></pre>
+        </div>
+
+        <div class="preview">
+          <span class="preview-label">Pratinjau respons ketika membuka endpoint tidak terdaftar</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">GET</span><span>/api/tidak-ada</span></span>
+            <span class="pv-status">404 Not Found</span>
+          </div>
+          <pre class="pv-json"><code>{
+  "error": "Route /api/tidak-ada tidak ada"
+}</code></pre>
+        </div>
+        <p>
+          Catatan: di Express 5, promise yang ditolak di dalam handler <code>async</code> otomatis diteruskan ke error handler. Namun menulis <code>try/catch</code> lalu <code>next(err)</code> tetap aman dan bekerja baik di Express 4 maupun Express 5. Hindari mengirim stack trace mentah ke client di lingkungan produksi.
+        </p>
+      </section>
+
+      <!-- 09 -->
+      <section class="lesson" id="bab-9">
+        <div class="lesson-head">
+          <span class="chapter-num">09</span>
+          <h2>Menghubungkan ke MySQL</h2>
+        </div>
+        <p>
+          Di bab ini kita menggabungkan Express dengan <code>mysql2/promise</code> seperti pada panduan MySQL. Simpan kredensial database di file <code>.env</code> (jangan pernah ditulis langsung di kode lalu di-push ke GitHub).
+        </p>
+
+        <h3>1. File <code>src/db.js</code></h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Install: npm install mysql2</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import mysql from "mysql2/promise";
+
+export const pool = mysql.createPool({
+  host: process.env.DB_HOST || "localhost",
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME || "toko_buku",
+  connectionLimit: 10
+});</code></pre>
+        </div>
+
+        <h3>2. Route <code>GET</code> dan <code>POST</code> memakai query berparameter</h3>
+        <p>
+          Gunakan tanda tanya (<code>?</code>) untuk semua input dari user agar aman dari serangan SQL Injection.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membaca dan menambah data ke tabel users</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import { pool } from "./db.js";
+
+app.get("/api/users", async (req, res, next) =&gt; {
+  try {
+    const [rows] = await pool.execute(
+      "SELECT id, nama, email, kota FROM users ORDER BY id"
+    );
+    res.json({ data: rows });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.post("/api/users", async (req, res, next) =&gt; {
+  try {
+    const { nama, email, kota = null } = req.body ?? {};
+    if (!nama || !email) {
+      return res.status(400).json({ error: "Nama dan email wajib diisi" });
+    }
+    const [result] = await pool.execute(
+      "INSERT INTO users (nama, email, kota) VALUES (?, ?, ?)",
+      [nama, email, kota]
+    );
+    res.status(201).json({ id: result.insertId, nama, email, kota });
+  } catch (err) {
+    next(err);
+  }
+});</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menjalankan server sambil memuat file .env</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>node --env-file=.env --watch src/server.js</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Pratinjau respons GET /api/users dari MySQL</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">GET</span><span>/api/users</span></span>
+            <span class="pv-status pv-status-ok">200 OK</span>
+          </div>
+          <pre class="pv-json"><code>{
+  "data": [
+    { "id": 1, "nama": "Raka", "email": "raka@contoh.com", "kota": "Bandung" },
+    { "id": 2, "nama": "Sinta", "email": "sinta@contoh.com", "kota": "Jakarta" }
+  ]
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="lesson" id="bab-10">
+        <div class="lesson-head">
+          <span class="chapter-num">10</span>
+          <h2>CORS dan file statis</h2>
+        </div>
+        <p>
+          Saat frontend berjalan di alamat berbeda (misalnya <code>http://localhost:5173</code>) lalu memanggil API di <code>http://localhost:3000</code>, browser memblokir respons kecuali server mengirim izin <strong>CORS</strong> (<em>Cross-Origin Resource Sharing</em>).
+        </p>
+
+        <h3>Mengaktifkan CORS</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Install: npm install cors</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import cors from "cors";
+
+app.use(cors({
+  origin: "http://localhost:5173"
+}));</code></pre>
+        </div>
+        <p>
+          Di produksi, ganti <code>origin</code> dengan domain frontend aslimu (bukan <code>*</code> jika API memakai cookie atau kredensial).
+        </p>
+
+        <h3>Menyajikan file statis (HTML, CSS, gambar)</h3>
+        <p>
+          Jika kamu ingin server Express ikut menyajikan halaman web dari folder <code>public/</code>, gunakan middleware bawaan <code>express.static()</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menyajikan isi folder public/</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>app.use(express.static("public"));</code></pre>
+        </div>
+        <p>
+          File <code>public/style.css</code> otomatis dapat diakses lewat <code>http://localhost:3000/style.css</code> tanpa membuat route manual.
+        </p>
+      </section>
+
+      <!-- 11 -->
+      <section class="lesson" id="bab-11">
+        <div class="lesson-head">
+          <span class="chapter-num">11</span>
+          <h2>Ringkasan sintaks</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sintaks</th>
+                <th>Fungsi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>const app = express()</code></td>
+                <td>Membuat instance aplikasi Express</td>
+              </tr>
+              <tr>
+                <td><code>app.listen(3000, cb)</code></td>
+                <td>Menjalankan server pada port tertentu</td>
+              </tr>
+              <tr>
+                <td><code>app.use(express.json())</code></td>
+                <td>Mengubah body JSON request menjadi <code>req.body</code></td>
+              </tr>
+              <tr>
+                <td><code>app.use(express.static("public"))</code></td>
+                <td>Menyajikan file HTML/CSS/gambar dari folder <code>public</code></td>
+              </tr>
+              <tr>
+                <td><code>app.use(cors({ origin }))</code></td>
+                <td>Mengizinkan request browser dari domain/port lain</td>
+              </tr>
+              <tr>
+                <td><code>app.get("/path", handler)</code></td>
+                <td>Menangani request <code>GET</code> (baca data)</td>
+              </tr>
+              <tr>
+                <td><code>app.post("/path", handler)</code></td>
+                <td>Menangani request <code>POST</code> (buat data)</td>
+              </tr>
+              <tr>
+                <td><code>app.put("/path/:id", handler)</code></td>
+                <td>Menangani request <code>PUT</code> (ubah data)</td>
+              </tr>
+              <tr>
+                <td><code>app.delete("/path/:id", handler)</code></td>
+                <td>Menangani request <code>DELETE</code> (hapus data)</td>
+              </tr>
+              <tr>
+                <td><code>req.params</code></td>
+                <td>Nilai dinamis di path URL (misalnya <code>:id</code>)</td>
+              </tr>
+              <tr>
+                <td><code>req.query</code></td>
+                <td>Pasangan kunci-nilai setelah <code>?</code> di URL</td>
+              </tr>
+              <tr>
+                <td><code>req.body</code></td>
+                <td>Isi payload JSON yang dikirim client</td>
+              </tr>
+              <tr>
+                <td><code>req.headers</code></td>
+                <td>Header HTTP masuk (misalnya token / API key)</td>
+              </tr>
+              <tr>
+                <td><code>res.status(code)</code></td>
+                <td>Mengatur kode status HTTP respons</td>
+              </tr>
+              <tr>
+                <td><code>res.json(obj)</code></td>
+                <td>Mengirim respons berformat JSON</td>
+              </tr>
+              <tr>
+                <td><code>res.status(204).end()</code></td>
+                <td>Mengakhiri respons sukses tanpa isi body</td>
+              </tr>
+              <tr>
+                <td><code>const router = Router()</code></td>
+                <td>Membuat grup route modular untuk dipasang lewat <code>app.use()</code></td>
+              </tr>
+              <tr>
+                <td><code>(err, req, res, next) =&gt; {}</code></td>
+                <td>Middleware penangkap error terpusat (wajib 4 parameter)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="lesson" id="bab-12">
+        <div class="lesson-head">
+          <span class="chapter-num">12</span>
+          <h2>Masalah umum</h2>
+        </div>
+        <div class="qa-list">
+          <details>
+            <summary>Muncul pesan "Cannot GET /api/..." di browser</summary>
+            <div class="qa-body">
+              <p>
+                Periksa apakah path dan method HTTP sudah cocok persis (huruf kecil/besar dan garis miring awal). Ingat juga bahwa browser hanya mengirim request <code>GET</code> saat kamu mengetik URL; endpoint <code>POST</code> harus diuji lewat curl, Postman, Thunder Client, atau <code>fetch()</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Nilai req.body selalu undefined</summary>
+            <div class="qa-body">
+              <p>
+                Pastikan baris <code>app.use(express.json())</code> ditulis <strong>sebelum</strong> route atau router yang membutuhkannya, dan client menyertakan header <code>Content-Type: application/json</code> beserta JSON yang valid.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>SyntaxError: Cannot use import statement outside a module</summary>
+            <div class="qa-body">
+              <p>
+                Tambahkan <code>"type": "module"</code> di <code>package.json</code> (atau jalankan <code>npm pkg set type=module</code>), dan pastikan impor file lokal menyertakan ekstensi <code>.js</code> seperti <code>import { pool } from "./db.js"</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error: listen EADDRINUSE: address already in use :::3000</summary>
+            <div class="qa-body">
+              <p>
+                Port <code>3000</code> masih dipakai proses Node.js sebelumnya. Hentikan proses lama di terminal dengan <code>Ctrl+C</code>, atau jalankan sementara di port lain lewat <code>PORT=3001</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Request dari frontend diblokir oleh kebijakan CORS</summary>
+            <div class="qa-body">
+              <p>
+                Browser menolak membaca respons dari origin berbeda (misalnya port <code>5173</code> memanggil port <code>3000</code>). Pasang paket <code>cors</code> dan daftarkan <code>app.use(cors({ origin: "http://localhost:5173" }))</code> sebelum route API.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error: Cannot set headers after they are sent to the client</summary>
+            <div class="qa-body">
+              <p>
+                Artinya kode kamu mengirim respons lebih dari satu kali untuk request yang sama. Biasakan menulis <code>return</code> di depan setiap respons dini, misalnya <code>return res.status(400).json(...)</code>, agar eksekusi langsung berhenti.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Belajar Mandiri. Panduan: Express.js. Dapat dibuka langsung secara offline.</span>
+    <span>
+      Referensi resmi:
+      <a href="https://expressjs.com/" target="_blank" rel="noopener noreferrer">Dokumentasi Express.js</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme toggle (shared across all Belajar Mandiri pages) */
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+
+      /* 2. Mobile TOC drawer with Escape and focus return */
+      var menuToggle = document.getElementById("menuToggle");
+      var menuClose = document.getElementById("menuClose");
+      var sidebar = document.getElementById("daftarMateri");
+      var backdrop = document.getElementById("drawerBackdrop");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+
+      function openDrawer() {
+        sidebar.classList.add("open");
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuClose.focus();
+      }
+
+      function closeDrawer(returnFocus) {
+        if (!sidebar.classList.contains("open")) return;
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      menuToggle.addEventListener("click", openDrawer);
+      menuClose.addEventListener("click", function () { closeDrawer(true); });
+      backdrop.addEventListener("click", function () { closeDrawer(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer(true);
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          closeDrawer(false);
+        });
+      });
+
+      /* 3. Reading progress bar & active TOC link */
+      var progressBar = document.getElementById("progressBar");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main section.lesson"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (window.scrollY < 160) {
+          setActiveToc("bab-1");
+        }
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (window.scrollY < 160) {
+            setActiveToc("bab-1");
+            return;
+          }
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.getAttribute("id"));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      /* 4. Real copy icon buttons */
+      var copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var block = btn.closest(".code-block");
+          var codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Kode tersalin");
+            btn.setAttribute("title", "Kode tersalin");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", "Salin kode");
+              btn.setAttribute("title", "Salin kode");
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onSuccess();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+    })();
+  </script>
+</body>
+</html>

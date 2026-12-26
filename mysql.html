@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan: MySQL | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #FBF2EE;
+      --accent-soft-ink: #963414;
+      --focus-ring: #B4431E;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --sidebar-w: 248px;
+      --container-w: 1064px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --accent-ink: #161513;
+      --accent-soft: #2E201B;
+      --accent-soft-ink: #F09B7C;
+      --focus-ring: #E87B54;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: var(--code-bg);
+    }
+
+    .btn-ghost:active {
+      background: var(--rule);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--rule);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--control-border);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Shell layout: desktop two-column */
+    .layout {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px var(--page-pad) 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 28px);
+      align-self: start;
+      max-height: calc(100dvh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sidebar-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 10px 5px 12px;
+      min-height: 28px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+    }
+
+    .toc-list a:hover {
+      color: var(--ink);
+    }
+
+    .toc-list a[aria-current="location"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-list a[aria-current="location"] .toc-num {
+      color: var(--accent);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Main editorial column */
+    main {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.14rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    /* Sections */
+    .lesson {
+      padding: 44px 0 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lesson:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lesson-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 1.25rem + 0.7vw, 1.78rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 28px 0 10px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 16px;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      max-width: 66ch;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout note */
+    .note {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 22px 0;
+      font-size: 0.94rem;
+    }
+
+    .note-title {
+      display: block;
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code blocks */
+    .code-block {
+      margin: 18px 0 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px 6px 14px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .copy-btn[data-copied="true"] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] .icon-check {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Comparison grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin: 22px 0;
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .compare-col h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+    }
+
+    .compare-col p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Rendered query result previews */
+    .preview {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .code-block + .preview {
+      margin-top: -14px;
+    }
+
+    .preview-label {
+      display: block;
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preview > :last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-table-wrap {
+      overflow-x: auto;
+    }
+
+    .pv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      text-align: left;
+    }
+
+    .pv-table th {
+      padding: 7px 12px 7px 8px;
+      background: var(--code-bg);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.78rem;
+      border: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    .pv-table td {
+      padding: 7px 12px 7px 8px;
+      border: 1px solid var(--rule);
+      vertical-align: top;
+      white-space: nowrap;
+    }
+
+    .pv-null {
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .pv-note-line {
+      margin: 8px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .pv-console {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.58;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    .pv-console-line {
+      display: block;
+    }
+
+    .pv-console-prompt {
+      color: var(--accent);
+      margin-right: 6px;
+      user-select: none;
+    }
+
+    .pv-console-muted {
+      color: var(--ink-muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px 10px 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Details troubleshooting */
+    .qa-list {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      min-height: 48px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .qa-body {
+      padding: 0 4px 18px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .qa-body p {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 28px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar {
+        transition: width 80ms linear;
+      }
+      .topbar-brand, .btn-ghost, .copy-btn {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+    }
+
+    @media (max-width: 920px) {
+      :root {
+        --page-pad: 20px;
+      }
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 28px var(--page-pad) 64px;
+      }
+
+      main {
+        max-width: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 18px 18px 32px;
+        z-index: 160;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .toc-list a {
+        padding: 10px 10px 10px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.98rem;
+      }
+
+      .layout {
+        padding: 24px var(--page-pad) 56px;
+      }
+
+      .lesson {
+        padding: 34px 0 8px;
+      }
+
+      .compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .code-bar {
+        padding: 6px 10px 6px 12px;
+      }
+
+      .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+
+      footer {
+        padding: 24px var(--page-pad) 40px;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .progress-rail, .copy-btn {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      main {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke materi utama</a>
+
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand">Belajar Mandiri</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="daftarMateri">
+          Materi
+        </button>
+        <button type="button" class="btn-ghost icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <div class="layout" id="atas">
+    <aside class="sidebar" id="daftarMateri" aria-label="Daftar materi panduan">
+      <div class="drawer-header">
+        <strong>Daftar Materi</strong>
+        <button type="button" class="btn-ghost" id="menuClose" aria-label="Tutup daftar materi">
+          Tutup
+        </button>
+      </div>
+      <p class="sidebar-label">Urutan belajar</p>
+      <nav aria-label="Navigasi bab">
+        <ol class="toc-list" id="tocList">
+          <li><a href="#bab-1"><span class="toc-num">01</span><span>Pengenalan MySQL</span></a></li>
+          <li><a href="#bab-2"><span class="toc-num">02</span><span>Database dan tabel</span></a></li>
+          <li><a href="#bab-3"><span class="toc-num">03</span><span>Menambah data (INSERT)</span></a></li>
+          <li><a href="#bab-4"><span class="toc-num">04</span><span>Membaca data (SELECT)</span></a></li>
+          <li><a href="#bab-5"><span class="toc-num">05</span><span>Ubah dan hapus data</span></a></li>
+          <li><a href="#bab-6"><span class="toc-num">06</span><span>Relasi dan Foreign Key</span></a></li>
+          <li><a href="#bab-7"><span class="toc-num">07</span><span>Menggabungkan tabel (JOIN)</span></a></li>
+          <li><a href="#bab-8"><span class="toc-num">08</span><span>Agregasi dan GROUP BY</span></a></li>
+          <li><a href="#bab-9"><span class="toc-num">09</span><span>Indeks dan performa</span></a></li>
+          <li><a href="#bab-10"><span class="toc-num">10</span><span>MySQL dengan Node.js</span></a></li>
+          <li><a href="#bab-11"><span class="toc-num">11</span><span>Ringkasan perintah</span></a></li>
+          <li><a href="#bab-12"><span class="toc-num">12</span><span>Masalah umum</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="konten-utama">
+      <section class="hero">
+        <h1>Panduan: MySQL</h1>
+        <p class="hero-lead">
+          Panduan belajar database relasional dengan MySQL dari dasar hingga siap dipakai bersama Node.js: mulai dari struktur tabel, operasi CRUD, relasi antar tabel, JOIN, agregasi data, indeks dasar, hingga pencegahan SQL Injection.
+        </p>
+      </section>
+
+      <!-- 01 -->
+      <section class="lesson" id="bab-1">
+        <div class="lesson-head">
+          <span class="chapter-num">01</span>
+          <h2>Apa itu MySQL dan database relasional</h2>
+        </div>
+        <p>
+          <strong>MySQL</strong> adalah sistem manajemen database relasional (<em>RDBMS</em>) yang menyimpan data aplikasi secara permanen di server dalam bentuk tabel berisi baris dan kolom. Kamu berkomunikasi dengan MySQL memakai bahasa query bernama <strong>SQL</strong> (<em>Structured Query Language</em>).
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 198" width="640" height="198" role="img" aria-label="Ilustrasi hierarki MySQL: satu database toko_buku berisi tabel users, tabel tiap kolom id nama email, dan setiap baris mewakili satu data">
+            <!-- Outer database box -->
+            <rect x="20" y="14" width="600" height="170" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.6"/>
+            <text x="38" y="37" font-size="12.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent)">DATABASE: toko_buku</text>
+
+            <!-- Table box -->
+            <rect x="38" y="52" width="564" height="114" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="54" y="72" font-size="11.5" font-family="ui-monospace, monospace" font-weight="600" fill="currentColor">TABLE: users</text>
+
+            <!-- Header row (columns) -->
+            <rect x="54" y="82" width="110" height="24" fill="var(--code-bg)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="109" y="98" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">id (PK)</text>
+            <rect x="164" y="82" width="160" height="24" fill="var(--code-bg)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="244" y="98" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">nama</text>
+            <rect x="324" y="82" width="262" height="24" fill="var(--code-bg)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="455" y="98" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">email</text>
+
+            <!-- Row 1 -->
+            <rect x="54" y="106" width="110" height="24" fill="var(--accent-soft)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="109" y="122" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="var(--accent-soft-ink)">1</text>
+            <rect x="164" y="106" width="160" height="24" fill="var(--accent-soft)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="244" y="122" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="var(--accent-soft-ink)">Raka</text>
+            <rect x="324" y="106" width="262" height="24" fill="var(--accent-soft)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="455" y="122" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="var(--accent-soft-ink)">raka@contoh.com</text>
+
+            <!-- Row 2 -->
+            <rect x="54" y="130" width="110" height="24" fill="var(--surface)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="109" y="146" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="currentColor">2</text>
+            <rect x="164" y="130" width="160" height="24" fill="var(--surface)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="244" y="146" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="currentColor">Sinta</text>
+            <rect x="324" y="130" width="262" height="24" fill="var(--surface)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="455" y="146" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="currentColor">sinta@contoh.com</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Satu <strong>database</strong> menampung banyak <strong>tabel</strong>. Kolom mendefinisikan jenis data, sedangkan satu baris (disorot) menyimpan satu catatan lengkap.
+          </figcaption>
+        </figure>
+
+        <h3>Masuk ke MySQL lewat terminal</h3>
+        <p>
+          Setelah MySQL terpasang (bisa lewat installer resmi, Laragon, XAMPP, atau Docker), buka terminal lalu masuk memakai perintah berikut. Setiap perintah SQL di dalam prompt MySQL wajib diakhiri titik koma (<code>;</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Login ke server MySQL lokal</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>mysql -u root -p</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Contoh tampilan terminal setelah masuk</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">Enter password:</span><span class="pv-console-muted">(ketik password, karakter disembunyikan)</span></span>
+            <span class="pv-console-line"><span class="pv-console-muted">Welcome to the MySQL monitor.</span></span>
+            <span class="pv-console-line"><span class="pv-console-prompt">mysql&gt;</span>SHOW DATABASES;</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="lesson" id="bab-2">
+        <div class="lesson-head">
+          <span class="chapter-num">02</span>
+          <h2>Membuat database dan tabel</h2>
+        </div>
+        <p>
+          Semua contoh pada panduan ini memakai database latihan bernama <code>toko_buku</code>. Biasakan memakai encoding <code>utf8mb4</code> agar simbol dan karakter internasional tersimpan tanpa rusak.
+        </p>
+
+        <h3>Membuat dan memilih database</h3>
+        <p>
+          Setelah membuat database, jalankan <code>USE</code> agar perintah berikutnya tahu database mana yang sedang aktif.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membuat database lalu mengaktifkannya</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>CREATE DATABASE IF NOT EXISTS toko_buku
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE toko_buku;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di terminal</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">mysql&gt;</span>Query OK, 1 row affected</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">mysql&gt;</span>Database changed</span>
+          </div>
+        </div>
+
+        <h3>Membuat tabel dengan CREATE TABLE</h3>
+        <p>
+          Tentukan nama kolom, tipe data, dan aturan (<em>constraint</em>) seperti <code>NOT NULL</code> (wajib diisi), <code>UNIQUE</code> (tidak boleh kembar), dan <code>PRIMARY KEY AUTO_INCREMENT</code> (nomor identitas otomatis naik).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membuat tabel users</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  kota VARCHAR(80),
+  dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Melihat struktur kolom dengan DESCRIBE users;</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Null</th>
+                  <th scope="col">Key</th>
+                  <th scope="col">Extra</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>id</td>
+                  <td>int</td>
+                  <td>NO</td>
+                  <td>PRI</td>
+                  <td>auto_increment</td>
+                </tr>
+                <tr>
+                  <td>nama</td>
+                  <td>varchar(100)</td>
+                  <td>NO</td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td>email</td>
+                  <td>varchar(150)</td>
+                  <td>NO</td>
+                  <td>UNI</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td>kota</td>
+                  <td>varchar(80)</td>
+                  <td>YES</td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td>dibuat_pada</td>
+                  <td>timestamp</td>
+                  <td>YES</td>
+                  <td></td>
+                  <td>DEFAULT_GENERATED</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>Tipe data MySQL yang paling sering dipakai</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Tipe data</th>
+                <th scope="col">Kegunaan</th>
+                <th scope="col">Contoh</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>INT</code> / <code>BIGINT</code></td>
+                <td>Bilangan bulat untuk ID, stok, atau jumlah.</td>
+                <td><code>1</code>, <code>250</code></td>
+              </tr>
+              <tr>
+                <td><code>DECIMAL(12, 2)</code></td>
+                <td>Angka desimal akurat (wajib untuk harga/uang, hindari <code>FLOAT</code>).</td>
+                <td><code>75000.00</code></td>
+              </tr>
+              <tr>
+                <td><code>VARCHAR(n)</code></td>
+                <td>Teks pendek dengan batas panjang <code>n</code> karakter.</td>
+                <td>Nama, email, judul buku.</td>
+              </tr>
+              <tr>
+                <td><code>TEXT</code></td>
+                <td>Teks panjang tanpa batas pendek.</td>
+                <td>Artikel, deskripsi produk.</td>
+              </tr>
+              <tr>
+                <td><code>BOOLEAN</code></td>
+                <td>Di MySQL disimpan sebagai <code>TINYINT(1)</code> (<code>0</code> = salah, <code>1</code> = benar).</td>
+                <td><code>TRUE</code> / <code>FALSE</code></td>
+              </tr>
+              <tr>
+                <td><code>DATE</code> / <code>TIMESTAMP</code></td>
+                <td>Tanggal saja atau tanggal beserta jam pembuatan data.</td>
+                <td><code>2026-08-17</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Mengubah struktur tabel (ALTER TABLE)</h3>
+        <p>
+          Jika tabel sudah berisi data dan kamu perlu menambah kolom baru tanpa menghapus tabel, gunakan <code>ALTER TABLE</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menambah kolom baru pada tabel users</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>ALTER TABLE users
+  ADD COLUMN aktif TINYINT(1) NOT NULL DEFAULT 1;</code></pre>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="lesson" id="bab-3">
+        <div class="lesson-head">
+          <span class="chapter-num">03</span>
+          <h2>Menambah data (INSERT)</h2>
+        </div>
+        <p>
+          Sebutkan nama kolom secara eksplisit di dalam <code>INSERT INTO</code> agar query tetap aman meskipun urutan kolom di tabel berubah suatu saat. Kolom <code>id</code> (<code>AUTO_INCREMENT</code>) dan <code>dibuat_pada</code> (<code>DEFAULT</code>) tidak perlu diisi manual.
+        </p>
+
+        <h3>Menambah satu baris data</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>INSERT satu baris ke tabel users</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>INSERT INTO users (nama, email, kota)
+VALUES ('Raka', 'raka@contoh.com', 'Bandung');</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di terminal</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">mysql&gt;</span>Query OK, 1 row affected</span></div>
+        </div>
+
+        <h3>Menambah banyak baris sekaligus</h3>
+        <p>
+          Pisahkan setiap kelompok nilai dengan koma agar lebih cepat dibanding menjalankan banyak perintah <code>INSERT</code> satu per satu.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>INSERT beberapa baris dalam satu perintah</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>INSERT INTO users (nama, email, kota)
+VALUES
+  ('Sinta', 'sinta@contoh.com', 'Jakarta'),
+  ('Dina',  'dina@contoh.com',  'Bandung'),
+  ('Budi',  'budi@contoh.com',  NULL);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Isi tabel users saat ini</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead>
+                <tr>
+                  <th scope="col">id</th>
+                  <th scope="col">nama</th>
+                  <th scope="col">email</th>
+                  <th scope="col">kota</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>Raka</td><td>raka@contoh.com</td><td>Bandung</td></tr>
+                <tr><td>2</td><td>Sinta</td><td>sinta@contoh.com</td><td>Jakarta</td></tr>
+                <tr><td>3</td><td>Dina</td><td>dina@contoh.com</td><td>Bandung</td></tr>
+                <tr><td>4</td><td>Budi</td><td>budi@contoh.com</td><td class="pv-null">NULL</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="lesson" id="bab-4">
+        <div class="lesson-head">
+          <span class="chapter-num">04</span>
+          <h2>Membaca dan menyaring data (SELECT)</h2>
+        </div>
+        <p>
+          Perintah <code>SELECT</code> mengambil data dari tabel tanpa mengubah isinya. Untuk aplikasi produksi, biasakan menyebut kolom yang dibutuhkan saja daripada <code>SELECT *</code> agar lalu lintas data tetap hemat.
+        </p>
+
+        <h3>Memilih kolom tertentu</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mengambil kolom nama dan kota saja</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>SELECT nama, kota
+FROM users;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil query</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead>
+                <tr><th scope="col">nama</th><th scope="col">kota</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Raka</td><td>Bandung</td></tr>
+                <tr><td>Sinta</td><td>Jakarta</td></tr>
+                <tr><td>Dina</td><td>Bandung</td></tr>
+                <tr><td>Budi</td><td class="pv-null">NULL</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>Menyaring baris dengan WHERE</h3>
+        <p>
+          Gunakan <code>WHERE</code> untuk mengambil baris yang memenuhi syarat tertentu saja. Operator yang tersedia antara lain <code>=</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>AND</code>, <code>OR</code>, dan <code>IN (...)</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mengambil pengguna yang tinggal di Bandung</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>SELECT id, nama, kota
+FROM users
+WHERE kota = 'Bandung';</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil query</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead>
+                <tr><th scope="col">id</th><th scope="col">nama</th><th scope="col">kota</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>Raka</td><td>Bandung</td></tr>
+                <tr><td>3</td><td>Dina</td><td>Bandung</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>Pencarian pola (LIKE) dan cek nilai kosong (IS NULL)</h3>
+        <p>
+          Pada <code>LIKE</code>, tanda persen (<code>%</code>) mewakili karakter apa pun dalam jumlah bebas. Untuk mengecek kolom kosong (<code>NULL</code>), wajib pakai <code>IS NULL</code> atau <code>IS NOT NULL</code> (bukan <code>= NULL</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mencari nama berakhiran 'a' dan kota yang kosong</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>SELECT nama FROM users WHERE nama LIKE '%a';
+SELECT nama FROM users WHERE kota IS NULL;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil query kedua (kota IS NULL)</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead><tr><th scope="col">nama</th></tr></thead>
+              <tbody><tr><td>Budi</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>Mengurutkan dan membatasi jumlah baris (ORDER BY, LIMIT)</h3>
+        <p>
+          <code>ORDER BY</code> mengurutkan dari kecil ke besar (<code>ASC</code>, bawaan) atau besar ke kecil (<code>DESC</code>). Pasangkan dengan <code>LIMIT</code> untuk membatasi baris yang tampil, misalnya saat membuat halaman (<em>pagination</em>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Urutkan nama A-Z dan ambil 2 baris pertama</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>SELECT id, nama
+FROM users
+ORDER BY nama ASC
+LIMIT 2 OFFSET 0;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil query</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead><tr><th scope="col">id</th><th scope="col">nama</th></tr></thead>
+              <tbody>
+                <tr><td>4</td><td>Budi</td></tr>
+                <tr><td>3</td><td>Dina</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="lesson" id="bab-5">
+        <div class="lesson-head">
+          <span class="chapter-num">05</span>
+          <h2>Mengubah dan menghapus data (UPDATE, DELETE)</h2>
+        </div>
+        <p>
+          Berbeda dari <code>SELECT</code>, dua perintah ini langsung memodifikasi isi tabel secara permanen. Biasakan menguji syarat <code>WHERE</code> memakai <code>SELECT</code> terlebih dahulu sebelum menjalankan <code>UPDATE</code> atau <code>DELETE</code>.
+        </p>
+
+        <h3>Mengubah data dengan UPDATE</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mengisi kota untuk pengguna dengan id = 4</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>UPDATE users
+SET kota = 'Surabaya'
+WHERE id = 4;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di terminal</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">mysql&gt;</span>Query OK, 1 row affected (Rows matched: 1  Changed: 1)</span></div>
+        </div>
+
+        <h3>Menghapus data dengan DELETE</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menghapus satu baris berdasarkan id</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>DELETE FROM users
+WHERE id = 4;</code></pre>
+        </div>
+
+        <div class="note">
+          <span class="note-title">Jangan pernah lupa klausa WHERE</span>
+          <p>
+            Menjalankan <code>UPDATE users SET kota = 'Surabaya';</code> tanpa <code>WHERE</code> akan menimpa kota <strong>seluruh pengguna</strong>. Begitu juga <code>DELETE FROM users;</code> tanpa <code>WHERE</code> akan mengosongkan isi seluruh tabel.
+          </p>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <h3>DELETE FROM tabel</h3>
+            <p>
+              Menghapus baris satu per satu (bisa memakai <code>WHERE</code>) dan tidak mereset nilai <code>AUTO_INCREMENT</code>.
+            </p>
+          </div>
+          <div class="compare-col">
+            <h3>TRUNCATE TABLE tabel</h3>
+            <p>
+              Mengosongkan seluruh isi tabel seketika sekaligus mereset <code>AUTO_INCREMENT</code> ke <code>1</code> (tidak bisa memakai <code>WHERE</code>).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="lesson" id="bab-6">
+        <div class="lesson-head">
+          <span class="chapter-num">06</span>
+          <h2>Relasi tabel dan Foreign Key</h2>
+        </div>
+        <p>
+          Kekuatan utama database relasional adalah memecah data agar tidak berulang-ulang (<em>normalisasi</em>). Misalnya, satu pengguna di tabel <code>users</code> dapat memiliki banyak pesanan di tabel <code>orders</code>. Keduanya dihubungkan memakai <strong>Primary Key</strong> (<code>id</code>) dan <strong>Foreign Key</strong> (<code>user_id</code>).
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 194" width="640" height="194" role="img" aria-label="Diagram relasi satu ke banyak antara tabel users dengan primary key id dan tabel orders dengan foreign key user_id">
+            <!-- Table users -->
+            <rect x="28" y="24" width="234" height="142" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.5"/>
+            <rect x="28" y="24" width="234" height="32" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.5"/>
+            <text x="145" y="45" text-anchor="middle" font-size="13" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">users</text>
+
+            <rect x="38" y="66" width="214" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"/>
+            <text x="48" y="84" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">PK  id</text>
+            <text x="242" y="84" text-anchor="end" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">INT</text>
+
+            <text x="48" y="118" font-size="11.5" font-family="ui-monospace, monospace" fill="currentColor">    nama</text>
+            <text x="242" y="118" text-anchor="end" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">VARCHAR</text>
+            <text x="48" y="146" font-size="11.5" font-family="ui-monospace, monospace" fill="currentColor">    email</text>
+            <text x="242" y="146" text-anchor="end" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">VARCHAR</text>
+
+            <!-- Relationship connector (1 : N) -->
+            <line x1="262" y1="80" x2="318" y2="80" stroke="var(--accent)" stroke-width="2"/>
+            <line x1="318" y1="80" x2="318" y2="108" stroke="var(--accent)" stroke-width="2"/>
+            <line x1="318" y1="108" x2="378" y2="108" stroke="var(--accent)" stroke-width="2"/>
+            <!-- 1 tick -->
+            <line x1="274" y1="71" x2="274" y2="89" stroke="var(--accent)" stroke-width="2"/>
+            <text x="290" y="68" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent)">1</text>
+            <!-- N crow's foot -->
+            <line x1="364" y1="108" x2="378" y2="99" stroke="var(--accent)" stroke-width="2"/>
+            <line x1="364" y1="108" x2="378" y2="117" stroke="var(--accent)" stroke-width="2"/>
+            <text x="350" y="98" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent)">N</text>
+
+            <!-- Table orders -->
+            <rect x="378" y="24" width="234" height="142" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.5"/>
+            <rect x="378" y="24" width="234" height="32" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.5"/>
+            <text x="495" y="45" text-anchor="middle" font-size="13" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">orders</text>
+
+            <text x="398" y="83" font-size="11.5" font-family="ui-monospace, monospace" font-weight="600" fill="currentColor">PK  id</text>
+            <text x="602" y="83" text-anchor="end" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">INT</text>
+
+            <rect x="388" y="94" width="214" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"/>
+            <text x="398" y="112" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">FK  user_id</text>
+            <text x="602" y="112" text-anchor="end" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">INT</text>
+
+            <text x="398" y="146" font-size="11.5" font-family="ui-monospace, monospace" fill="currentColor">    total</text>
+            <text x="602" y="146" text-anchor="end" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">DECIMAL</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Relasi <strong>one-to-many (1:N)</strong>: satu baris di <code>users</code> dapat dirujuk oleh banyak baris di <code>orders</code> lewat kolom <code>user_id</code>.
+          </figcaption>
+        </figure>
+
+        <h3>Membuat tabel orders dengan Foreign Key</h3>
+        <p>
+          Aturan <code>FOREIGN KEY</code> mencegah pesanan tersimpan dengan <code>user_id</code> yang tidak ada di tabel <code>users</code>. Opsi <code>ON DELETE RESTRICT</code> (bawaan) menolak penghapusan user yang masih punya pesanan, sedangkan <code>ON DELETE CASCADE</code> ikut menghapus pesanan terkait.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Tabel orders terhubung ke users.id</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>CREATE TABLE orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  total DECIMAL(12, 2) NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE
+);
+
+INSERT INTO orders (user_id, total) VALUES
+  (1, 120000.00),
+  (1,  45000.00),
+  (2,  80000.00);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Isi tabel orders</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead>
+                <tr><th scope="col">id</th><th scope="col">user_id</th><th scope="col">total</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>1</td><td>120000.00</td></tr>
+                <tr><td>2</td><td>1</td><td>45000.00</td></tr>
+                <tr><td>3</td><td>2</td><td>80000.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="lesson" id="bab-7">
+        <div class="lesson-head">
+          <span class="chapter-num">07</span>
+          <h2>Menggabungkan tabel (JOIN)</h2>
+        </div>
+        <p>
+          Agar hasil query bisa menampilkan <strong>nama pengguna</strong> sekaligus <strong>total pesanan</strong> dalam satu tabel hasil, gabungkan tabel <code>users</code> dan <code>orders</code> menggunakan <code>JOIN</code>.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 162" width="640" height="162" role="img" aria-label="Ilustrasi perbandingan INNER JOIN yang hanya mengambil irisan data cocok di kedua tabel, dan LEFT JOIN yang mengambil seluruh baris tabel kiri beserta data cocok di tabel kanan">
+            <!-- Left: INNER JOIN -->
+            <rect x="20" y="14" width="286" height="134" rx="7" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.3"/>
+            <text x="163" y="36" text-anchor="middle" font-size="12.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent)">INNER JOIN</text>
+            <circle cx="135" cy="84" r="34" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <circle cx="191" cy="84" r="34" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <!-- Intersection highlight -->
+            <path d="M 163 64 A 34 34 0 0 1 163 104 A 34 34 0 0 1 163 64 Z" fill="var(--accent)" opacity="0.88"/>
+            <text x="120" y="88" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="currentColor">u</text>
+            <text x="206" y="88" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="currentColor">o</text>
+            <text x="163" y="136" text-anchor="middle" font-size="11" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Hanya yang punya pasangan cocok</text>
+
+            <!-- Right: LEFT JOIN -->
+            <rect x="334" y="14" width="286" height="134" rx="7" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.3"/>
+            <text x="477" y="36" text-anchor="middle" font-size="12.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent)">LEFT JOIN</text>
+            <circle cx="449" cy="84" r="34" fill="var(--accent)" opacity="0.82" stroke="var(--accent)" stroke-width="1.4"/>
+            <circle cx="505" cy="84" r="34" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <path d="M 477 64 A 34 34 0 0 1 477 104 A 34 34 0 0 1 477 64 Z" fill="var(--accent)" opacity="0.88"/>
+            <text x="434" y="88" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-ink)">u</text>
+            <text x="520" y="88" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="currentColor">o</text>
+            <text x="477" y="136" text-anchor="middle" font-size="11" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Semua baris kiri (kosong jadi NULL)</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Pakai <code>INNER JOIN</code> saat hanya butuh data yang saling cocok. Pakai <code>LEFT JOIN</code> bila seluruh baris dari tabel kiri tetap harus tampil.
+          </figcaption>
+        </figure>
+
+        <h3>INNER JOIN (hanya user yang pernah memesan)</h3>
+        <p>
+          Nama alias singkat (<code>u</code> untuk <code>users</code>, <code>o</code> untuk <code>orders</code>) membuat query jauh lebih ringkas dibaca.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menggabungkan users dan orders dengan INNER JOIN</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>SELECT u.nama, o.total
+FROM users u
+INNER JOIN orders o ON o.user_id = u.id;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil query (Dina tidak muncul karena belum punya pesanan)</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead><tr><th scope="col">nama</th><th scope="col">total</th></tr></thead>
+              <tbody>
+                <tr><td>Raka</td><td>120000.00</td></tr>
+                <tr><td>Raka</td><td>45000.00</td></tr>
+                <tr><td>Sinta</td><td>80000.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>LEFT JOIN (semua user tetap tampil)</h3>
+        <p>
+          Berguna untuk menampilkan daftar seluruh pengguna termasuk yang belum pernah melakukan pesanan sama sekali (nilai <code>total</code> otomatis terisi <code>NULL</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menggabungkan users dan orders dengan LEFT JOIN</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>SELECT u.nama, o.total
+FROM users u
+LEFT JOIN orders o ON o.user_id = u.id;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil query (Dina tetap tampil dengan NULL)</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead><tr><th scope="col">nama</th><th scope="col">total</th></tr></thead>
+              <tbody>
+                <tr><td>Raka</td><td>120000.00</td></tr>
+                <tr><td>Raka</td><td>45000.00</td></tr>
+                <tr><td>Sinta</td><td>80000.00</td></tr>
+                <tr><td>Dina</td><td class="pv-null">NULL</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="lesson" id="bab-8">
+        <div class="lesson-head">
+          <span class="chapter-num">08</span>
+          <h2>Agregasi dan GROUP BY</h2>
+        </div>
+        <p>
+          Fungsi agregasi merangkum banyak baris menjadi satu angka laporan: <code>COUNT()</code> (hitung baris), <code>SUM()</code> (jumlahkan), <code>AVG()</code> (rata-rata), <code>MIN()</code>, dan <code>MAX()</code>.
+        </p>
+
+        <h3>Menghitung ringkasan keseluruhan</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Statistik sederhana dari tabel orders</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>SELECT
+  COUNT(*) AS jumlah_pesanan,
+  SUM(total) AS total_pendapatan
+FROM orders;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil query</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead><tr><th scope="col">jumlah_pesanan</th><th scope="col">total_pendapatan</th></tr></thead>
+              <tbody><tr><td>3</td><td>245000.00</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>Mengelompokkan hasil per pengguna (GROUP BY dan HAVING)</h3>
+        <p>
+          Pakai <code>GROUP BY</code> untuk menghitung ringkasan per kelompok. Untuk menyaring <strong>hasil agregasi</strong> (misalnya hanya user dengan belanja di atas Rp100.000), gunakan <code>HAVING</code>, bukan <code>WHERE</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Total belanja per pengguna dengan HAVING</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>SELECT u.nama, COUNT(o.id) AS jml_order, SUM(o.total) AS total_belanja
+FROM users u
+INNER JOIN orders o ON o.user_id = u.id
+GROUP BY u.id, u.nama
+HAVING total_belanja &gt; 100000;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil query</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead><tr><th scope="col">nama</th><th scope="col">jml_order</th><th scope="col">total_belanja</th></tr></thead>
+              <tbody><tr><td>Raka</td><td>2</td><td>165000.00</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="lesson" id="bab-9">
+        <div class="lesson-head">
+          <span class="chapter-num">09</span>
+          <h2>Indeks dan performa query dasar</h2>
+        </div>
+        <p>
+          Tanpa indeks, MySQL harus membaca satu per satu seluruh baris tabel (<em>full table scan</em>) setiap kali mencari data. <strong>Indeks</strong> bekerja seperti daftar isi di belakang buku agar pencarian jauh lebih cepat pada tabel besar.
+        </p>
+
+        <h3>Membuat indeks pada kolom yang sering dicari</h3>
+        <p>
+          Kolom <code>PRIMARY KEY</code> dan <code>UNIQUE</code> sudah otomatis diindeks oleh MySQL. Tambahkan indeks manual untuk kolom yang sering muncul di <code>WHERE</code>, <code>JOIN</code>, atau <code>ORDER BY</code> (seperti <code>kota</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menambah indeks pada kolom kota</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>CREATE INDEX idx_users_kota ON users (kota);</code></pre>
+        </div>
+
+        <h3>Mengecek pemakaian indeks dengan EXPLAIN</h3>
+        <p>
+          Awali query dengan kata <code>EXPLAIN</code> untuk melihat apakah MySQL benar-benar memanfaatkan indeks atau masih memindai seluruh baris.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Memeriksa rencana eksekusi query</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>EXPLAIN SELECT id, nama FROM users WHERE kota = 'Bandung';</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Kolom penting pada hasil EXPLAIN</span>
+          <div class="pv-table-wrap">
+            <table class="pv-table">
+              <thead><tr><th scope="col">table</th><th scope="col">type</th><th scope="col">key</th><th scope="col">rows</th></tr></thead>
+              <tbody><tr><td>users</td><td>ref</td><td>idx_users_kota</td><td>2</td></tr></tbody>
+            </table>
+          </div>
+          <p class="pv-note-line">Nilai type: "ref" dan key terisi menandakan indeks aktif (hindari "ALL" pada tabel jutaan baris).</p>
+        </div>
+        <p>
+          Jangan memasang indeks di setiap kolom secara asal karena setiap indeks memakan ruang disk dan membuat operasi <code>INSERT</code>/<code>UPDATE</code> sedikit lebih lambat.
+        </p>
+      </section>
+
+      <!-- 10 -->
+      <section class="lesson" id="bab-10">
+        <div class="lesson-head">
+          <span class="chapter-num">10</span>
+          <h2>Menghubungkan MySQL dengan Node.js</h2>
+        </div>
+        <p>
+          Untuk aplikasi fullstack dengan Node.js, paket paling umum adalah <code>mysql2</code> (mendukung <code>async/await</code> dan <em>connection pool</em>). Simpan kredensial database di file <code>.env</code>, jangan ditulis langsung di kode yang diunggah ke GitHub.
+        </p>
+
+        <h3>Membuat connection pool (db.js)</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Instal paket lalu siapkan koneksi di db.js</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>// Terminal: npm install mysql2
+import mysql from "mysql2/promise";
+
+export const db = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  connectionLimit: 10
+});</code></pre>
+        </div>
+
+        <h3>Query aman dengan parameterized query (?)</h3>
+        <p>
+          Gunakan tanda tanya (<code>?</code>) sebagai placeholder dan kirim nilai dari pengguna di dalam array terpisah. Cara ini mencegah serangan <strong>SQL Injection</strong> karena input diperlakukan murni sebagai data, bukan perintah SQL.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>SELECT dan INSERT aman memakai mysql2/promise</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import { db } from "./db.js";
+
+// Baca data aman
+const [rows] = await db.execute(
+  "SELECT id, nama FROM users WHERE kota = ?",
+  [kotaInput]
+);
+
+// Tambah data aman
+const [result] = await db.execute(
+  "INSERT INTO users (nama, email) VALUES (?, ?)",
+  [namaInput, emailInput]
+);
+console.log("ID baru:", result.insertId);</code></pre>
+        </div>
+        <div class="note">
+          <span class="note-title">Hindari menggabungkan teks query memakai template literal</span>
+          <p>
+            Jangan pernah menulis <code>`SELECT * FROM users WHERE email = '${email}'`</code>. Penyerang bisa mengetik karakter kutip untuk mengubah logika query dan membaca atau menghapus isi tabel. Selalu pakai placeholder <code>?</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="lesson" id="bab-11">
+        <div class="lesson-head">
+          <span class="chapter-num">11</span>
+          <h2>Ringkasan perintah (cheat sheet)</h2>
+        </div>
+
+        <div class="table-wrap" id="cheatTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Perintah SQL</th>
+                <th scope="col">Kegunaan singkat</th>
+                <th scope="col">Kategori</th>
+              </tr>
+            </thead>
+            <tbody id="cheatBody">
+              <tr>
+                <td><code>SHOW DATABASES;</code></td>
+                <td>Menampilkan seluruh database yang tersedia.</td>
+                <td>Database</td>
+              </tr>
+              <tr>
+                <td><code>CREATE DATABASE nama;</code></td>
+                <td>Membuat database baru.</td>
+                <td>Database</td>
+              </tr>
+              <tr>
+                <td><code>USE nama;</code></td>
+                <td>Memilih database aktif untuk query berikutnya.</td>
+                <td>Database</td>
+              </tr>
+              <tr>
+                <td><code>SHOW TABLES;</code></td>
+                <td>Menampilkan daftar tabel di database aktif.</td>
+                <td>Struktur</td>
+              </tr>
+              <tr>
+                <td><code>DESCRIBE tabel;</code></td>
+                <td>Melihat kolom, tipe data, dan key dari sebuah tabel.</td>
+                <td>Struktur</td>
+              </tr>
+              <tr>
+                <td><code>CREATE TABLE ...;</code></td>
+                <td>Membuat tabel baru lengkap dengan tipe data dan constraint.</td>
+                <td>Struktur</td>
+              </tr>
+              <tr>
+                <td><code>ALTER TABLE ... ADD ...;</code></td>
+                <td>Menambah atau mengubah kolom pada tabel yang sudah ada.</td>
+                <td>Struktur</td>
+              </tr>
+              <tr>
+                <td><code>INSERT INTO ... VALUES ...;</code></td>
+                <td>Menambahkan satu atau beberapa baris data baru.</td>
+                <td>CRUD</td>
+              </tr>
+              <tr>
+                <td><code>SELECT kolom FROM tabel;</code></td>
+                <td>Membaca data dari satu atau lebih kolom.</td>
+                <td>CRUD</td>
+              </tr>
+              <tr>
+                <td><code>WHERE kondisi</code></td>
+                <td>Menyaring baris sebelum diproses atau dikembalikan.</td>
+                <td>Query</td>
+              </tr>
+              <tr>
+                <td><code>ORDER BY kolom DESC</code></td>
+                <td>Mengurutkan hasil dari terbesar ke terkecil.</td>
+                <td>Query</td>
+              </tr>
+              <tr>
+                <td><code>LIMIT n OFFSET m</code></td>
+                <td>Membatasi jumlah baris (berguna untuk pagination).</td>
+                <td>Query</td>
+              </tr>
+              <tr>
+                <td><code>UPDATE ... SET ... WHERE ...;</code></td>
+                <td>Memperbarui nilai kolom pada baris tertentu.</td>
+                <td>CRUD</td>
+              </tr>
+              <tr>
+                <td><code>DELETE FROM ... WHERE ...;</code></td>
+                <td>Menghapus baris tertentu dari tabel.</td>
+                <td>CRUD</td>
+              </tr>
+              <tr>
+                <td><code>INNER JOIN / LEFT JOIN</code></td>
+                <td>Menggabungkan dua tabel berdasarkan kolom relasi.</td>
+                <td>Relasi</td>
+              </tr>
+              <tr>
+                <td><code>GROUP BY ... HAVING ...</code></td>
+                <td>Mengelompokkan baris lalu menyaring hasil agregasi.</td>
+                <td>Agregasi</td>
+              </tr>
+              <tr>
+                <td><code>CREATE INDEX idx ON t (col);</code></td>
+                <td>Menambah indeks agar pencarian kolom lebih cepat.</td>
+                <td>Performa</td>
+              </tr>
+              <tr>
+                <td><code>EXPLAIN SELECT ...;</code></td>
+                <td>Memeriksa rencana eksekusi dan penggunaan indeks query.</td>
+                <td>Performa</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="lesson" id="bab-12">
+        <div class="lesson-head">
+          <span class="chapter-num">12</span>
+          <h2>Masalah yang sering muncul saat baru mulai</h2>
+        </div>
+        <p>
+          Enam kendala berikut paling sering ditemui ketika pertama kali bekerja dengan MySQL.
+        </p>
+
+        <div class="qa-list">
+          <details>
+            <summary>Hasil WHERE kolom = NULL selalu kosong</summary>
+            <div class="qa-body">
+              <p>
+                Di SQL, nilai <code>NULL</code> artinya "tidak diketahui" sehingga tidak bisa dibandingkan memakai tanda <code>=</code> atau <code>!=</code>. Gunakan selalu <code>WHERE kolom IS NULL</code> atau <code>WHERE kolom IS NOT NULL</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error: No database selected</summary>
+            <div class="qa-body">
+              <p>
+                Kamu belum memilih database aktif di sesi terminal saat ini. Jalankan <code>USE nama_database;</code> terlebih dahulu sebelum menjalankan perintah <code>CREATE TABLE</code> atau <code>SELECT</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Query tidak berjalan di terminal dan muncul tanda -&gt;</summary>
+            <div class="qa-body">
+              <p>
+                Artinya perintah SQL belum diakhiri titik koma (<code>;</code>). Ketik <code>;</code> lalu tekan <code>Enter</code> untuk mengeksekusinya, atau ketik <code>\c</code> untuk membatalkan baris tersebut.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error: Cannot add or update a child row (foreign key constraint fails)</summary>
+            <div class="qa-body">
+              <p>
+                Nilai <code>user_id</code> yang kamu masukkan ke tabel <code>orders</code> belum ada di kolom <code>id</code> tabel <code>users</code>. Pastikan data induk sudah dibuat terlebih dahulu sebelum menyimpan data anak.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error ONLY_FULL_GROUP_BY saat memakai GROUP BY</summary>
+            <div class="qa-body">
+              <p>
+                Di MySQL versi baru, setiap kolom non-agregasi yang tampil di <code>SELECT</code> wajib dicantumkan di dalam klausa <code>GROUP BY</code> (misalnya <code>GROUP BY u.id, u.nama</code>).
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error: Access denied for user 'root'@'localhost'</summary>
+            <div class="qa-body">
+              <p>
+                Periksa kembali username, password, dan pastikan layanan server MySQL sedang berjalan. Untuk aplikasi Node.js, sebaiknya buat user database khusus dengan izin seperlunya alih-alih memakai akun <code>root</code>.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Belajar Mandiri. Panduan: MySQL. Dapat dibuka langsung secara offline.</span>
+    <span>
+      Referensi resmi:
+      <a href="https://dev.mysql.com/doc/refman/8.4/en/" target="_blank" rel="noopener noreferrer">Dokumentasi MySQL</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme toggle (shared across all Belajar Mandiri pages) */
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+
+      /* 2. Mobile TOC drawer with Escape and focus return */
+      var menuToggle = document.getElementById("menuToggle");
+      var menuClose = document.getElementById("menuClose");
+      var sidebar = document.getElementById("daftarMateri");
+      var backdrop = document.getElementById("drawerBackdrop");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+
+      function openDrawer() {
+        sidebar.classList.add("open");
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuClose.focus();
+      }
+
+      function closeDrawer(returnFocus) {
+        if (!sidebar.classList.contains("open")) return;
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      menuToggle.addEventListener("click", openDrawer);
+      menuClose.addEventListener("click", function () { closeDrawer(true); });
+      backdrop.addEventListener("click", function () { closeDrawer(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer(true);
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          closeDrawer(false);
+        });
+      });
+
+      /* 3. Reading progress bar & active TOC link */
+      var progressBar = document.getElementById("progressBar");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main section.lesson"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (window.scrollY < 160) {
+          setActiveToc("bab-1");
+        }
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (window.scrollY < 160) {
+            setActiveToc("bab-1");
+            return;
+          }
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.getAttribute("id"));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      /* 4. Real copy icon buttons */
+      var copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var block = btn.closest(".code-block");
+          var codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Kode tersalin");
+            btn.setAttribute("title", "Kode tersalin");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", "Salin kode");
+              btn.setAttribute("title", "Salin kode");
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onSuccess();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+    })();
+  </script>
+</body>
+</html>

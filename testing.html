@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan: Testing | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #FBF2EE;
+      --accent-soft-ink: #963414;
+      --focus-ring: #B4431E;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --sidebar-w: 248px;
+      --container-w: 1064px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --accent-ink: #161513;
+      --accent-soft: #2E201B;
+      --accent-soft-ink: #F09B7C;
+      --focus-ring: #E87B54;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: var(--code-bg);
+    }
+
+    .btn-ghost:active {
+      background: var(--rule);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--rule);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--control-border);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Shell layout: desktop two-column */
+    .layout {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px var(--page-pad) 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 28px);
+      align-self: start;
+      max-height: calc(100dvh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sidebar-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 10px 5px 12px;
+      min-height: 28px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+    }
+
+    .toc-list a:hover {
+      color: var(--ink);
+    }
+
+    .toc-list a[aria-current="location"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-list a[aria-current="location"] .toc-num {
+      color: var(--accent);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Main editorial column */
+    main {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.14rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    /* Sections */
+    .lesson {
+      padding: 44px 0 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lesson:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lesson-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 1.25rem + 0.7vw, 1.78rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 28px 0 10px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 16px;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      max-width: 66ch;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout note */
+    .note {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 22px 0;
+      font-size: 0.94rem;
+    }
+
+    .note-title {
+      display: block;
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code blocks */
+    .code-block {
+      margin: 18px 0 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px 6px 14px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .copy-btn[data-copied="true"] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] .icon-check {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Comparison grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin: 22px 0;
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .compare-col h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+    }
+
+    .compare-col p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Terminal preview */
+    .preview {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .code-block + .preview {
+      margin-top: -14px;
+    }
+
+    .preview-label {
+      display: block;
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preview > :last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-console {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.58;
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .pv-ok {
+      color: var(--accent-soft-ink);
+      font-weight: 700;
+    }
+
+    .pv-muted {
+      color: var(--ink-muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px 10px 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Details troubleshooting */
+    .qa-list {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      min-height: 48px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .qa-body {
+      padding: 0 4px 18px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .qa-body p {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 28px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar {
+        transition: width 80ms linear;
+      }
+      .btn-ghost, .copy-btn {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 28px 20px 64px;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 18px 18px 32px;
+        z-index: 160;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .toc-list a {
+        padding: 10px 10px 10px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.94rem;
+      }
+
+      .layout {
+        padding: 24px var(--page-pad) 56px;
+      }
+
+      .lesson {
+        padding: 34px 0 8px;
+      }
+
+      .compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .code-bar {
+        padding: 6px 10px 6px 12px;
+      }
+
+      .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+
+      footer {
+        padding: 24px var(--page-pad) 40px;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .progress-rail, .copy-btn {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      main {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke materi utama</a>
+
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand">Belajar Mandiri</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="daftarMateri">
+          Materi
+        </button>
+        <button type="button" class="btn-ghost icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <div class="layout" id="atas">
+    <aside class="sidebar" id="daftarMateri" aria-label="Daftar materi panduan">
+      <div class="drawer-header">
+        <strong>Daftar Materi</strong>
+        <button type="button" class="btn-ghost" id="menuClose" aria-label="Tutup daftar materi">
+          Tutup
+        </button>
+      </div>
+      <p class="sidebar-label">Urutan belajar</p>
+      <nav aria-label="Navigasi bab">
+        <ol class="toc-list" id="tocList">
+          <li><a href="#bab-1"><span class="toc-num">01</span><span>Pengenalan testing</span></a></li>
+          <li><a href="#bab-2"><span class="toc-num">02</span><span>Jenis pengujian utama</span></a></li>
+          <li><a href="#bab-3"><span class="toc-num">03</span><span>Setup node --test</span></a></li>
+          <li><a href="#bab-4"><span class="toc-num">04</span><span>Unit test dan pola AAA</span></a></li>
+          <li><a href="#bab-5"><span class="toc-num">05</span><span>Fungsi async dan error</span></a></li>
+          <li><a href="#bab-6"><span class="toc-num">06</span><span>Lifecycle hooks</span></a></li>
+          <li><a href="#bab-7"><span class="toc-num">07</span><span>Mocking dan stubbing</span></a></li>
+          <li><a href="#bab-8"><span class="toc-num">08</span><span>API Express &amp; Supertest</span></a></li>
+          <li><a href="#bab-9"><span class="toc-num">09</span><span>Uji auth dan izin</span></a></li>
+          <li><a href="#bab-10"><span class="toc-num">10</span><span>Database khusus tes</span></a></li>
+          <li><a href="#bab-11"><span class="toc-num">11</span><span>Code coverage</span></a></li>
+          <li><a href="#bab-12"><span class="toc-num">12</span><span>Testing di CI/CD</span></a></li>
+          <li><a href="#bab-13"><span class="toc-num">13</span><span>Ringkasan sintaks</span></a></li>
+          <li><a href="#bab-14"><span class="toc-num">14</span><span>Masalah umum</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="konten-utama">
+      <header class="hero">
+        <h1>Panduan: Testing</h1>
+        <p class="hero-lead">
+          Memastikan kode dan REST API tetap berjalan benar setiap kali diubah: unit test dengan <code>node --test</code>, mocking, integration test Express memakai Supertest, uji autentikasi, database khusus testing, hingga code coverage di CI/CD.
+        </p>
+      </header>
+
+      <!-- 01 -->
+      <section class="lesson" id="bab-1">
+        <div class="lesson-head">
+          <span class="chapter-num">01</span>
+          <h2>Pengenalan testing otomatis</h2>
+        </div>
+        <p>
+          <strong>Testing otomatis</strong> adalah menulis kode singkat yang memeriksa apakah fungsi atau endpoint aplikasi menghasilkan output sesuai harapan. Setiap kali kamu melakukan refactor atau menambah fitur baru, satu perintah <code>npm test</code> langsung memberi tahu jika ada bagian lama yang ikut rusak.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 198" width="640" height="198" role="img" aria-label="Piramida testing: Unit Test di dasar paling banyak dan cepat, Integration Test di tengah, dan E2E Test di puncak paling sedikit dan lambat">
+            <!-- E2E (top) -->
+            <polygon points="320,18 252,72 388,72" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="320" y="56" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">E2E Test</text>
+
+            <!-- Integration (middle) -->
+            <polygon points="244,78 396,78 446,126 194,126" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="320" y="106" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Integration Test</text>
+
+            <!-- Unit (base) -->
+            <polygon points="186,132 454,132 504,180 136,180" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.5"/>
+            <text x="320" y="161" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Unit Test</text>
+
+            <!-- Side annotations -->
+            <text x="530" y="56" font-size="10.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Sedikit &amp; lambat</text>
+            <text x="530" y="160" font-size="10.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Banyak &amp; sangat cepat</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            <strong>Piramida testing</strong>: perbanyak unit test yang cepat di dasar, secukupnya integration test untuk API/database, dan sedikit E2E test untuk alur paling kritis.
+          </figcaption>
+        </figure>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <h3>Testing manual</h3>
+            <p>Klik form atau kirim request Postman satu per satu setiap kali kode berubah. Cepat bosan dan rawan terlewat saat aplikasi membesar.</p>
+          </div>
+          <div class="compare-col">
+            <h3>Testing otomatis</h3>
+            <p>Dijalankan dalam hitungan detik di laptop maupun GitHub Actions sebelum kode digabung ke branch <code>main</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="lesson" id="bab-2">
+        <div class="lesson-head">
+          <span class="chapter-num">02</span>
+          <h2>Jenis pengujian utama</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Jenis</th>
+                <th>Yang diuji</th>
+                <th>Kecepatan</th>
+                <th>Contoh alat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Unit Test</strong></td>
+                <td>Satu fungsi atau logika terisolasi (tanpa DB/jaringan)</td>
+                <td>Sangat cepat (ms)</td>
+                <td><code>node --test</code>, Vitest</td>
+              </tr>
+              <tr>
+                <td><strong>Integration Test</strong></td>
+                <td>Gabungan beberapa bagian (route Express + middleware + DB)</td>
+                <td>Sedang</td>
+                <td><code>node --test</code> + Supertest</td>
+              </tr>
+              <tr>
+                <td><strong>E2E Test</strong></td>
+                <td>Alur penuh pengguna di browser sungguhan (login -&gt; checkout)</td>
+                <td>Lebih lambat</td>
+                <td>Playwright, Cypress</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Untuk pemula backend Node.js dan Express, kuasai dulu <strong>Unit Test</strong> dan <strong>Integration Test API</strong> memakai runner bawaan <code>node --test</code>.
+        </p>
+      </section>
+
+      <!-- 03 -->
+      <section class="lesson" id="bab-3">
+        <div class="lesson-head">
+          <span class="chapter-num">03</span>
+          <h2>Setup node --test (tanpa instalasi)</h2>
+        </div>
+        <p>
+          Node.js 20+ sudah menyediakan test runner dan modul assertion bawaan (<code>node:test</code> dan <code>node:assert/strict</code>). Kamu cukup mendaftarkan skrip <code>test</code> di <code>package.json</code>.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Tambahkan skrip test di package.json</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>{
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  }
+}</code></pre>
+        </div>
+
+        <div class="preview">
+          <span class="preview-label">Pola penamaan file yang otomatis dikenali oleh node --test</span>
+          <pre class="pv-console">proyek-tokobuku/
+  src/
+    harga.js
+  test/
+    harga.test.js    <span class="pv-muted"># diakhiri .test.js</span>
+  package.json</pre>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="lesson" id="bab-4">
+        <div class="lesson-head">
+          <span class="chapter-num">04</span>
+          <h2>Unit test dan pola AAA</h2>
+        </div>
+        <p>
+          Struktur tes yang paling mudah dibaca mengikuti pola <strong>AAA</strong>: <em>Arrange</em> (siapkan data), <em>Act</em> (jalankan fungsi), dan <em>Assert</em> (bandingkan hasilnya).
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 118" width="640" height="118" role="img" aria-label="Pola AAA dalam unit test: Arrange menyiapkan input, Act memanggil fungsi, dan Assert memeriksa hasil sesuai harapan">
+            <defs>
+              <marker id="arrow-tst-aaa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+
+            <rect x="20" y="28" width="172" height="62" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="106" y="54" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">1. Arrange</text>
+            <text x="106" y="73" text-anchor="middle" font-size="10.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Siapkan input &amp; data</text>
+
+            <rect x="234" y="28" width="172" height="62" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="320" y="54" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">2. Act</text>
+            <text x="320" y="73" text-anchor="middle" font-size="10.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Panggil fungsi target</text>
+
+            <rect x="448" y="28" width="172" height="62" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="534" y="54" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">3. Assert</text>
+            <text x="534" y="73" text-anchor="middle" font-size="10.5" font-family="system-ui, sans-serif" fill="var(--accent-soft-ink)">Verifikasi output</text>
+
+            <line x1="192" y1="59" x2="231" y2="59" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-tst-aaa)"/>
+            <line x1="406" y1="59" x2="445" y2="59" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-tst-aaa)"/>
+          </svg>
+        </figure>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>test/harga.test.js</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+
+function hitungDiskon(harga, persen) {
+  if (persen &lt; 0 || persen &gt; 100) throw new RangeError("Persen tidak valid");
+  return harga - (harga * persen) / 100;
+}
+
+describe("hitungDiskon", () =&gt; {
+  test("memotong harga 20% dengan benar", () =&gt; {
+    // Arrange
+    const hargaAwal = 100000;
+    // Act
+    const hasil = hitungDiskon(hargaAwal, 20);
+    // Assert
+    assert.equal(hasil, 80000);
+  });
+
+  test("melempar RangeError jika persen di atas 100", () =&gt; {
+    assert.throws(() =&gt; hitungDiskon(50000, 120), RangeError);
+  });
+});</code></pre>
+        </div>
+
+        <div class="preview">
+          <span class="preview-label">Output perintah npm test</span>
+          <pre class="pv-console"><span class="pv-ok">pass</span> memotong harga 20% dengan benar (0.8ms)
+<span class="pv-ok">pass</span> melempar RangeError jika persen di atas 100 (0.4ms)
+<span class="pv-muted"># tests 2 | pass 2 | fail 0</span></pre>
+        </div>
+        <p>
+          Gunakan <code>assert.deepEqual(objA, objB)</code> saat membandingkan isi dua objek atau array, karena <code>assert.equal()</code> membandingkan referensi memorinya.
+        </p>
+      </section>
+
+      <!-- 05 -->
+      <section class="lesson" id="bab-5">
+        <div class="lesson-head">
+          <span class="chapter-num">05</span>
+          <h2>Menguji fungsi async dan error</h2>
+        </div>
+        <p>
+          Untuk fungsi yang mengembalikan <code>Promise</code>, jadikan callback tes sebagai <code>async</code> lalu gunakan <code>await assert.rejects()</code> saat menguji kasus gagal.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menguji fungsi async sukses dan reject</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import { test } from "node:test";
+import assert from "node:assert/strict";
+
+async function cariBuku(id) {
+  if (id &lt;= 0) throw new Error("ID harus positif");
+  return { id, judul: "Panduan Testing" };
+}
+
+test("cariBuku menolak id nol atau negatif", async () =&gt; {
+  await assert.rejects(
+    async () =&gt; cariBuku(0),
+    { message: "ID harus positif" }
+  );
+});</code></pre>
+        </div>
+        <p>
+          Jangan lupa kata kunci <code>await</code> di depan <code>assert.rejects()</code>; tanpa <code>await</code>, tes bisa selesai lebih dulu sebelum error sempat diperiksa.
+        </p>
+      </section>
+
+      <!-- 06 -->
+      <section class="lesson" id="bab-6">
+        <div class="lesson-head">
+          <span class="chapter-num">06</span>
+          <h2>Lifecycle hooks dan isolasi tes</h2>
+        </div>
+        <p>
+          Setiap tes harus bisa berjalan sendiri tanpa bergantung pada urutan tes sebelumnya. Gunakan hook <code>beforeEach</code> untuk mereset data sebelum tiap tes, serta <code>after</code> untuk menutup resource seperti pool database.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mereset array sebelum setiap kasus uji</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import { describe, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+
+describe("keranjang belanja", () =&gt; {
+  let keranjang;
+
+  beforeEach(() =&gt; {
+    keranjang = [];
+  });
+
+  test("bisa menambah satu item", () =&gt; {
+    keranjang.push("Buku JS");
+    assert.equal(keranjang.length, 1);
+  });
+
+  test("dimulai kosong di tes berikutnya", () =&gt; {
+    assert.equal(keranjang.length, 0);
+  });
+});</code></pre>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="lesson" id="bab-7">
+        <div class="lesson-head">
+          <span class="chapter-num">07</span>
+          <h2>Mocking dan stubbing</h2>
+        </div>
+        <p>
+          Saat menguji kode yang memanggil layanan luar (mengirim email, payment gateway, atau API pihak ketiga), ganti dependensi tersebut dengan fungsi tiruan (<em>mock</em>) agar tes tetap cepat, gratis, dan tidak tergantung koneksi internet.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Memakai mock.fn() bawaan node:test</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import { test, mock } from "node:test";
+import assert from "node:assert/strict";
+
+async function daftarkanUser(email, kirimEmail) {
+  await kirimEmail(email, "Selamat datang!");
+  return { ok: true, email };
+}
+
+test("memanggil kirimEmail tepat satu kali", async () =&gt; {
+  const emailMock = mock.fn(async () =&gt; true);
+
+  await daftarkanUser("raka@contoh.com", emailMock);
+
+  assert.equal(emailMock.mock.callCount(), 1);
+  assert.deepEqual(emailMock.mock.calls[0].arguments, [
+    "raka@contoh.com",
+    "Selamat datang!"
+  ]);
+});</code></pre>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="lesson" id="bab-8">
+        <div class="lesson-head">
+          <span class="chapter-num">08</span>
+          <h2>Integration test API Express</h2>
+        </div>
+        <p>
+          Agar endpoint Express bisa diuji tanpa menyalakan port tetap (yang rawan bentrok <code>EADDRINUSE</code>), pisahkan pembuatan <code>app</code> di <code>src/app.js</code> dari <code>app.listen()</code> di <code>src/server.js</code>. Lalu uji memakai <code>supertest</code>.
+        </p>
+
+        <h3>1. Pisahkan <code>src/app.js</code></h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>src/app.js (tanpa app.listen)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import express from "express";
+
+export const app = express();
+app.use(express.json());
+
+app.get("/health", (req, res) =&gt; {
+  res.json({ ok: true });
+});
+
+app.post("/api/buku", (req, res) =&gt; {
+  if (!req.body?.judul) {
+    return res.status(400).json({ error: "Judul wajib diisi" });
+  }
+  res.status(201).json({ judul: req.body.judul });
+});</code></pre>
+        </div>
+
+        <h3>2. Uji endpoint memakai <code>supertest</code></h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Install: npm install -D supertest</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import { test } from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+import { app } from "../src/app.js";
+
+test("GET /health mengembalikan 200 ok", async () =&gt; {
+  const res = await request(app).get("/health");
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { ok: true });
+});
+
+test("POST /api/buku menolak payload tanpa judul", async () =&gt; {
+  const res = await request(app).post("/api/buku").send({});
+  assert.equal(res.status, 400);
+});</code></pre>
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="lesson" id="bab-9">
+        <div class="lesson-head">
+          <span class="chapter-num">09</span>
+          <h2>Menguji autentikasi dan otorisasi</h2>
+        </div>
+        <p>
+          Untuk endpoint privat, jangan hanya menguji jalur sukses. Uji tiga skenario negatif yang paling sering bocor di aplikasi nyata: tanpa token (<code>401</code>), salah role (<code>403</code>), dan mengakses data milik user lain (IDOR -> <code>404</code>).
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Skenario uji endpoint yang dilindungi JWT</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>test("DELETE /api/buku/1 menolak request tanpa token", async () =&gt; {
+  const res = await request(app).delete("/api/buku/1");
+  assert.equal(res.status, 401);
+});
+
+test("DELETE /api/buku/1 menolak user biasa", async () =&gt; {
+  const res = await request(app)
+    .delete("/api/buku/1")
+    .set("Authorization", `Bearer ${tokenUserBiasa}`);
+  assert.equal(res.status, 403);
+});</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="lesson" id="bab-10">
+        <div class="lesson-head">
+          <span class="chapter-num">10</span>
+          <h2>Database khusus testing</h2>
+        </div>
+        <p>
+          Jangan pernah menjalankan tes integrasi ke database development atau produksi. Buat database terpisah bernama <code>toko_buku_test</code>, bersihkan tabel di <code>beforeEach</code>, dan wajib tutup koneksi pool di <code>after</code>.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menyiapkan dan menutup koneksi DB pada tes integrasi</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import { beforeEach, after } from "node:test";
+import { pool } from "../src/db.js";
+
+if (!process.env.DB_NAME?.endsWith("_test")) {
+  throw new Error("DB_NAME wajib diakhiri _test saat menjalankan tes!");
+}
+
+beforeEach(async () =&gt; {
+  await pool.execute("DELETE FROM orders");
+  await pool.execute("DELETE FROM users");
+});
+
+after(async () =&gt; {
+  await pool.end();
+});</code></pre>
+        </div>
+        <div class="note">
+          <span class="note-title">Pengaman wajib</span>
+          <p>
+            Pengecekan <code>endsWith("_test")</code> di atas mencegah kecelakaan besar apabila file <code>.env</code> yang dimuat ternyata masih menunjuk ke database asli.
+          </p>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="lesson" id="bab-11">
+        <div class="lesson-head">
+          <span class="chapter-num">11</span>
+          <h2>Code coverage</h2>
+        </div>
+        <p>
+          <em>Code coverage</em> menunjukkan berapa persen baris kode dan cabang <code>if/else</code> yang benar-benar dilewati saat tes dijalankan.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menjalankan laporan coverage bawaan Node.js</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>node --test --experimental-test-coverage</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Contoh ringkasan tabel coverage di terminal</span>
+          <pre class="pv-console">file          | line % | branch % | funcs %
+src/harga.js  | 100.00 |   100.00 |  100.00
+src/app.js    |  88.50 |    75.00 |  100.00
+all files     |  92.10 |    83.33 |  100.00</pre>
+        </div>
+        <p>
+          Angka coverage tinggi tidak menjamin aplikasi bebas bug jika asersi (<code>assert</code>) di dalamnya lemah. Gunakan coverage untuk menemukan cabang kode kritis (seperti validasi atau error handler) yang belum pernah diuji.
+        </p>
+      </section>
+
+      <!-- 12 -->
+      <section class="lesson" id="bab-12">
+        <div class="lesson-head">
+          <span class="chapter-num">12</span>
+          <h2>Menjalankan testing di CI/CD</h2>
+        </div>
+        <p>
+          Di GitHub Actions, kamu bisa menyalakan container MySQL sementara lewat bagian <code>services:</code> agar tes integrasi API + database langsung berjalan otomatis di setiap Pull Request.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Potongan .github/workflows/ci.yml dengan service MySQL</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: test_password
+          MYSQL_DATABASE: toko_buku_test
+        ports:
+          - 3306:3306
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USER: root
+      DB_PASSWORD: test_password
+      DB_NAME: toko_buku_test
+      JWT_SECRET: ci_test_secret_minimal_32_karakter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+      - run: npm ci
+      - run: npm test</code></pre>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="lesson" id="bab-13">
+        <div class="lesson-head">
+          <span class="chapter-num">13</span>
+          <h2>Ringkasan sintaks dan API</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sintaks / perintah</th>
+                <th>Fungsi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>node --test</code></td>
+                <td>Menjalankan semua file <code>*.test.js</code> memakai runner bawaan</td>
+              </tr>
+              <tr>
+                <td><code>node --test --watch</code></td>
+                <td>Menjalankan ulang tes otomatis saat file disimpan</td>
+              </tr>
+              <tr>
+                <td><code>describe("grup", () =&gt; {})</code></td>
+                <td>Mengelompokkan beberapa kasus uji yang berkaitan</td>
+              </tr>
+              <tr>
+                <td><code>test("nama kasus", () =&gt; {})</code></td>
+                <td>Mendefinisikan satu skenario uji</td>
+              </tr>
+              <tr>
+                <td><code>test.only(...)</code> / <code>test.skip(...)</code></td>
+                <td>Fokus menjalankan satu tes / melewati tes sementara</td>
+              </tr>
+              <tr>
+                <td><code>assert.equal(a, b)</code></td>
+                <td>Memastikan dua nilai primitif sama persis (<code>===</code>)</td>
+              </tr>
+              <tr>
+                <td><code>assert.deepEqual(a, b)</code></td>
+                <td>Membandingkan seluruh isi objek atau array</td>
+              </tr>
+              <tr>
+                <td><code>assert.ok(kondisi)</code></td>
+                <td>Memastikan ekspresi bernilai <em>truthy</em></td>
+              </tr>
+              <tr>
+                <td><code>assert.throws(fn, TipeError)</code></td>
+                <td>Memastikan fungsi sinkron melempar error</td>
+              </tr>
+              <tr>
+                <td><code>await assert.rejects(fn, err)</code></td>
+                <td>Memastikan fungsi <code>async</code> menolak Promise dengan error</td>
+              </tr>
+              <tr>
+                <td><code>before()</code> / <code>after()</code></td>
+                <td>Jalan sekali sebelum / sesudah seluruh tes dalam grup</td>
+              </tr>
+              <tr>
+                <td><code>beforeEach()</code> / <code>afterEach()</code></td>
+                <td>Jalan sebelum / sesudah setiap kasus uji (isolasi state)</td>
+              </tr>
+              <tr>
+                <td><code>mock.fn(impl)</code></td>
+                <td>Membuat fungsi tiruan untuk memantau panggilan &amp; argumen</td>
+              </tr>
+              <tr>
+                <td><code>fn.mock.callCount()</code></td>
+                <td>Mengetahui berapa kali mock function dipanggil</td>
+              </tr>
+              <tr>
+                <td><code>request(app).get("/path")</code></td>
+                <td>Mengirim request HTTP uji ke Express lewat Supertest</td>
+              </tr>
+              <tr>
+                <td><code>.post("/path").send(data)</code></td>
+                <td>Mengirim body JSON pada request uji Supertest</td>
+              </tr>
+              <tr>
+                <td><code>.set("Authorization", "Bearer ...")</code></td>
+                <td>Menambahkan header HTTP (misalnya JWT) saat uji API</td>
+              </tr>
+              <tr>
+                <td><code>await pool.end()</code></td>
+                <td>Menutup koneksi MySQL di hook <code>after()</code> agar proses keluar</td>
+              </tr>
+              <tr>
+                <td><code>--experimental-test-coverage</code></td>
+                <td>Menampilkan laporan persentase coverage baris/cabang</td>
+              </tr>
+              <tr>
+                <td><code>Arrange / Act / Assert</code></td>
+                <td>Pola 3 tahap menulis tes yang bersih dan mudah dibaca</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="lesson" id="bab-14">
+        <div class="lesson-head">
+          <span class="chapter-num">14</span>
+          <h2>Masalah umum</h2>
+        </div>
+        <div class="qa-list">
+          <details>
+            <summary>Tes selesai tapi terminal menggantung dan tidak mau keluar</summary>
+            <div class="qa-body">
+              <p>
+                Biasanya ada koneksi yang masih terbuka (seperti pool MySQL atau server <code>app.listen()</code>). Pastikan tes mengimpor <code>app</code> tanpa <code>listen()</code> dan menutup pool dengan <code>await pool.end()</code> di dalam hook <code>after()</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>assert.equal gagal saat membandingkan dua objek yang isinya sama</summary>
+            <div class="qa-body">
+              <p>
+                Di JavaScript, <code>{ a: 1 } === { a: 1 }</code> bernilai <code>false</code> karena berbeda referensi memori. Gunakan <code>assert.deepEqual(hasil, harapan)</code> untuk objek dan array.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error EADDRINUSE saat menjalankan integration test Express</summary>
+            <div class="qa-body">
+              <p>
+                File tes mengimpor file yang memanggil <code>app.listen(3000)</code>. Pisahkan definisi Express ke <code>src/app.js</code> (export <code>app</code> saja) dan biarkan <code>src/server.js</code> yang memanggil <code>app.listen()</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Tes lulus saat dijalankan sendiri, tetapi gagal saat dijalankan bersama</summary>
+            <div class="qa-body">
+              <p>
+                Artinya ada data atau state yang bocor dari tes sebelumnya. Bersihkan state/tabel database di <code>beforeEach()</code> agar setiap tes dimulai dari kondisi bersih yang sama.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>assert.rejects selalu lulus padahal fungsi tidak melempar error</summary>
+            <div class="qa-body">
+              <p>
+                Periksa apakah kamu lupa menulis kata kunci <code>await</code> di depan <code>assert.rejects()</code> dan memastikan fungsi tes ditandai <code>async</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Tes integrasi tidak sengaja menghapus data development</summary>
+            <div class="qa-body">
+              <p>
+                Tambahkan penjaga <code>if (!process.env.DB_NAME?.endsWith("_test")) throw new Error(...)</code> di setup tes dan gunakan file <code>.env.test</code> khusus untuk perintah testing.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Lupa menghapus test.only sebelum commit ke GitHub</summary>
+            <div class="qa-body">
+              <p>
+                <code>test.only</code> membuat runner hanya menjalankan satu tes tersebut dan melewatkan seluruh tes lain. Selalu periksa diff dengan <code>git diff</code> sebelum commit atau push.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Belajar Mandiri. Panduan: Testing. Dapat dibuka langsung secara offline.</span>
+    <span>
+      Referensi resmi:
+      <a href="https://nodejs.org/api/test.html" target="_blank" rel="noopener noreferrer">Dokumentasi Node.js Test Runner</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme toggle (shared across all Belajar Mandiri pages) */
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+
+      /* 2. Mobile TOC drawer with Escape and focus return */
+      var menuToggle = document.getElementById("menuToggle");
+      var menuClose = document.getElementById("menuClose");
+      var sidebar = document.getElementById("daftarMateri");
+      var backdrop = document.getElementById("drawerBackdrop");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+
+      function openDrawer() {
+        sidebar.classList.add("open");
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuClose.focus();
+      }
+
+      function closeDrawer(returnFocus) {
+        if (!sidebar.classList.contains("open")) return;
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      menuToggle.addEventListener("click", openDrawer);
+      menuClose.addEventListener("click", function () { closeDrawer(true); });
+      backdrop.addEventListener("click", function () { closeDrawer(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer(true);
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          closeDrawer(false);
+        });
+      });
+
+      /* 3. Reading progress bar & active TOC link */
+      var progressBar = document.getElementById("progressBar");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main section.lesson"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (window.scrollY < 160) {
+          setActiveToc("bab-1");
+        }
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (window.scrollY < 160) {
+            setActiveToc("bab-1");
+            return;
+          }
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.getAttribute("id"));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      /* 4. Real copy icon buttons */
+      var copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var block = btn.closest(".code-block");
+          var codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Kode tersalin");
+            btn.setAttribute("title", "Kode tersalin");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", "Salin kode");
+              btn.setAttribute("title", "Salin kode");
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onSuccess();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+    })();
+  </script>
+</body>
+</html>

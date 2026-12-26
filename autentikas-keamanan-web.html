@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan: Autentikasi dan Keamanan Web | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #FBF2EE;
+      --accent-soft-ink: #963414;
+      --focus-ring: #B4431E;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --sidebar-w: 248px;
+      --container-w: 1064px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --accent-ink: #161513;
+      --accent-soft: #2E201B;
+      --accent-soft-ink: #F09B7C;
+      --focus-ring: #E87B54;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: var(--code-bg);
+    }
+
+    .btn-ghost:active {
+      background: var(--rule);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--rule);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--control-border);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Shell layout: desktop two-column */
+    .layout {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px var(--page-pad) 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 28px);
+      align-self: start;
+      max-height: calc(100dvh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sidebar-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 10px 5px 12px;
+      min-height: 28px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+    }
+
+    .toc-list a:hover {
+      color: var(--ink);
+    }
+
+    .toc-list a[aria-current="location"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-list a[aria-current="location"] .toc-num {
+      color: var(--accent);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Main editorial column */
+    main {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.14rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    /* Sections */
+    .lesson {
+      padding: 44px 0 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lesson:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lesson-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 1.25rem + 0.7vw, 1.78rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 28px 0 10px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 16px;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      max-width: 66ch;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout note */
+    .note {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 22px 0;
+      font-size: 0.94rem;
+    }
+
+    .note-title {
+      display: block;
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code blocks */
+    .code-block {
+      margin: 18px 0 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px 6px 14px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .copy-btn[data-copied="true"] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] .icon-check {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Comparison grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin: 22px 0;
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .compare-col h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+    }
+
+    .compare-col p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Rendered response and console previews */
+    .preview {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .code-block + .preview {
+      margin-top: -14px;
+    }
+
+    .preview-label {
+      display: block;
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preview > :last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-http-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--rule);
+      border-bottom: 0;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .pv-http-req {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .pv-method {
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .pv-status {
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .pv-status-ok {
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+    }
+
+    .pv-json {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.56;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    .pv-console {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.58;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    .pv-console-line {
+      display: block;
+    }
+
+    .pv-console-prompt {
+      color: var(--accent);
+      margin-right: 6px;
+      user-select: none;
+    }
+
+    .pv-console-muted {
+      color: var(--ink-muted);
+    }
+
+    .pv-token-line {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .tok-head {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tok-pay {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .tok-sig {
+      color: var(--ink-muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px 10px 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Details troubleshooting */
+    .qa-list {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      min-height: 48px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .qa-body {
+      padding: 0 4px 18px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .qa-body p {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 28px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar {
+        transition: width 80ms linear;
+      }
+      .topbar-brand, .btn-ghost, .copy-btn {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+    }
+
+    @media (max-width: 920px) {
+      :root {
+        --page-pad: 20px;
+      }
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 28px var(--page-pad) 64px;
+      }
+
+      main {
+        max-width: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 18px 18px 32px;
+        z-index: 160;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .toc-list a {
+        padding: 10px 10px 10px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.98rem;
+      }
+
+      .layout {
+        padding: 24px var(--page-pad) 56px;
+      }
+
+      .lesson {
+        padding: 34px 0 8px;
+      }
+
+      .compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .code-bar {
+        padding: 6px 10px 6px 12px;
+      }
+
+      .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+
+      footer {
+        padding: 24px var(--page-pad) 40px;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .progress-rail, .copy-btn {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      main {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke materi utama</a>
+
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand">Belajar Mandiri</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="daftarMateri">
+          Materi
+        </button>
+        <button type="button" class="btn-ghost icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <div class="layout" id="atas">
+    <aside class="sidebar" id="daftarMateri" aria-label="Daftar materi panduan">
+      <div class="drawer-header">
+        <strong>Daftar Materi</strong>
+        <button type="button" class="btn-ghost" id="menuClose" aria-label="Tutup daftar materi">
+          Tutup
+        </button>
+      </div>
+      <p class="sidebar-label">Urutan belajar</p>
+      <nav aria-label="Navigasi bab">
+        <ol class="toc-list" id="tocList">
+          <li><a href="#bab-1"><span class="toc-num">01</span><span>Autentikasi vs otorisasi</span></a></li>
+          <li><a href="#bab-2"><span class="toc-num">02</span><span>Hashing password</span></a></li>
+          <li><a href="#bab-3"><span class="toc-num">03</span><span>Register dan login</span></a></li>
+          <li><a href="#bab-4"><span class="toc-num">04</span><span>Mengenal JWT</span></a></li>
+          <li><a href="#bab-5"><span class="toc-num">05</span><span>Proteksi route</span></a></li>
+          <li><a href="#bab-6"><span class="toc-num">06</span><span>Otorisasi peran</span></a></li>
+          <li><a href="#bab-7"><span class="toc-num">07</span><span>Cek kepemilikan (IDOR)</span></a></li>
+          <li><a href="#bab-8"><span class="toc-num">08</span><span>Cookie yang aman</span></a></li>
+          <li><a href="#bab-9"><span class="toc-num">09</span><span>Proteksi CSRF</span></a></li>
+          <li><a href="#bab-10"><span class="toc-num">10</span><span>Refresh token &amp; logout</span></a></li>
+          <li><a href="#bab-11"><span class="toc-num">11</span><span>Lupa password &amp; email</span></a></li>
+          <li><a href="#bab-12"><span class="toc-num">12</span><span>SQL Injection &amp; XSS</span></a></li>
+          <li><a href="#bab-13"><span class="toc-num">13</span><span>Keamanan upload file</span></a></li>
+          <li><a href="#bab-14"><span class="toc-num">14</span><span>Helmet dan rate limit</span></a></li>
+          <li><a href="#bab-15"><span class="toc-num">15</span><span>Logging yang aman</span></a></li>
+          <li><a href="#bab-16"><span class="toc-num">16</span><span>Secret dan .env</span></a></li>
+          <li><a href="#bab-17"><span class="toc-num">17</span><span>Ringkasan sintaks</span></a></li>
+          <li><a href="#bab-18"><span class="toc-num">18</span><span>Masalah umum</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="konten-utama">
+      <header class="hero">
+        <h1>Panduan: Autentikasi dan Keamanan Web</h1>
+        <p class="hero-lead">
+          Mengamankan aplikasi Express.js dan MySQL untuk pemakaian nyata: hashing password, JWT dan refresh token, proteksi IDOR/CSRF, reset password, upload file aman, header keamanan, rate limit, dan logging tanpa membocorkan rahasia.
+        </p>
+      </header>
+
+      <!-- 01 -->
+      <section class="lesson" id="bab-1">
+        <div class="lesson-head">
+          <span class="chapter-num">01</span>
+          <h2>Autentikasi vs otorisasi</h2>
+        </div>
+        <p>
+          Kedua istilah ini sering tertukar saat membangun fitur login. Pisahkan keduanya sejak awal agar kode dan status code HTTP di API kamu tepat sasaran.
+        </p>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <h3>Autentikasi (<em>Authentication</em>)</h3>
+            <p>Memastikan <strong>siapa kamu</strong>, misalnya lewat email dan password. Jika gagal atau belum login, server mengembalikan <code>401 Unauthorized</code>.</p>
+          </div>
+          <div class="compare-col">
+            <h3>Otorisasi (<em>Authorization</em>)</h3>
+            <p>Memastikan <strong>apa yang boleh kamu lakukan</strong>, misalnya hanya <code>admin</code> yang boleh menghapus buku. Jika ditolak, server mengembalikan <code>403 Forbidden</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="lesson" id="bab-2">
+        <div class="lesson-head">
+          <span class="chapter-num">02</span>
+          <h2>Menyimpan password dengan bcrypt</h2>
+        </div>
+        <p>
+          Jangan pernah menyimpan password asli (teks polos) di database. Jika tabel <code>users</code> bocor, seluruh akun pengguna ikut terungkap. Gunakan algoritma <strong>hash satu arah</strong> khusus password seperti <code>bcrypt</code> yang otomatis menambahkan <em>salt</em> acak dan sengaja dibuat lambat agar tahan serangan tebakan massal (<em>brute force</em>).
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 128" width="640" height="128" role="img" aria-label="Proses hashing bcrypt: password asli digabung dengan salt acak melalui 10 putaran cost factor menghasilkan hash unik yang disimpan ke MySQL">
+            <defs>
+              <marker id="arrow-sec-hash" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+
+            <rect x="16" y="34" width="136" height="60" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="84" y="60" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Password asli</text>
+            <text x="84" y="79" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">"rahasia123"</text>
+
+            <rect x="198" y="34" width="166" height="60" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="281" y="60" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">bcrypt + salt acak</text>
+            <text x="281" y="79" text-anchor="middle" font-size="10.5" font-family="system-ui, sans-serif" fill="var(--accent-soft-ink)">10 putaran (cost = 10)</text>
+
+            <rect x="410" y="34" width="214" height="60" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="517" y="60" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Simpan ke MySQL</text>
+            <text x="517" y="79" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">$2b$10$N9qo8uLOickgx...</text>
+
+            <line x1="152" y1="64" x2="195" y2="64" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-sec-hash)"/>
+            <line x1="364" y1="64" x2="407" y2="64" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-sec-hash)"/>
+          </svg>
+          <figcaption class="diagram-caption">
+            Hash bersifat satu arah: tidak bisa dikembalikan menjadi password asli. Saat login, cukup cocokkan ulang memakai <code>bcrypt.compare()</code>.
+          </figcaption>
+        </figure>
+
+        <h3>Membuat dan memverifikasi hash</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Install: npm install bcrypt</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import bcrypt from "bcrypt";
+
+const hash = await bcrypt.hash("rahasia123", 10);
+console.log(hash);
+
+const cocok = await bcrypt.compare("rahasia123", hash);
+console.log("Cocok:", cocok);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Contoh output di terminal</span>
+          <div class="pv-console">
+            <span class="pv-console-line">$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi</span>
+            <span class="pv-console-line">Cocok: true</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="lesson" id="bab-3">
+        <div class="lesson-head">
+          <span class="chapter-num">03</span>
+          <h2>Register dan login di Express</h2>
+        </div>
+        <p>
+          Saat register, hash password sebelum menyimpan ke MySQL dan pastikan kolom <code>password_hash</code> bertipe minimal <code>VARCHAR(255)</code>. Saat login, jangan kirim pesan berbeda untuk "email tidak ada" dan "password salah" agar penyerang tidak bisa menebak akun mana yang terdaftar.
+        </p>
+
+        <h3>Endpoint <code>POST /api/register</code></h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menyimpan user baru dengan password ter-hash</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>app.post("/api/register", async (req, res, next) =&gt; {
+  try {
+    const { nama, email, password } = req.body ?? {};
+    if (!nama || !email || !password || password.length &lt; 8) {
+      return res.status(400).json({ error: "Data tidak valid (password min. 8 karakter)" });
+    }
+
+    const hash = await bcrypt.hash(password, 10);
+    const [result] = await pool.execute(
+      "INSERT INTO users (nama, email, password_hash, role) VALUES (?, ?, ?, 'user')",
+      [nama, email, hash]
+    );
+    res.status(201).json({ id: result.insertId, nama, email });
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ error: "Email sudah terdaftar" });
+    }
+    next(err);
+  }
+});</code></pre>
+        </div>
+
+        <h3>Endpoint <code>POST /api/login</code></h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Memverifikasi email dan password</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import jwt from "jsonwebtoken";
+
+app.post("/api/login", async (req, res, next) =&gt; {
+  try {
+    const { email, password } = req.body ?? {};
+    const [rows] = await pool.execute(
+      "SELECT id, nama, role, password_hash FROM users WHERE email = ?",
+      [email]
+    );
+    const user = rows[0];
+    const cocok = user ? await bcrypt.compare(password, user.password_hash) : false;
+
+    if (!cocok) {
+      return res.status(401).json({ error: "Email atau password salah" });
+    }
+
+    const token = jwt.sign(
+      { sub: user.id, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
+    );
+    res.json({ token, user: { id: user.id, nama: user.nama, role: user.role } });
+  } catch (err) {
+    next(err);
+  }
+});</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Pratinjau respons jika password salah</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">POST</span><span>/api/login</span></span>
+            <span class="pv-status">401 Unauthorized</span>
+          </div>
+          <pre class="pv-json"><code>{ "error": "Email atau password salah" }</code></pre>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="lesson" id="bab-4">
+        <div class="lesson-head">
+          <span class="chapter-num">04</span>
+          <h2>Mengenal JWT</h2>
+        </div>
+        <p>
+          <strong>JWT</strong> (<em>JSON Web Token</em>) adalah teks bertanda tangan kriptografi yang membuktikan identitas pengguna tanpa perlu menyimpan sesi di memori server. Satu token terdiri dari tiga bagian yang dipisahkan titik (<code>.</code>):
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 132" width="640" height="132" role="img" aria-label="Struktur JWT terdiri dari tiga bagian: Header berisi algoritma, Payload berisi klaim seperti sub dan role, dan Signature untuk verifikasi keaslian memakai secret">
+            <rect x="16" y="20" width="176" height="84" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="104" y="46" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">1. Header</text>
+            <text x="104" y="68" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--accent-soft-ink)">{ "alg": "HS256",</text>
+            <text x="104" y="84" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--accent-soft-ink)">"typ": "JWT" }</text>
+
+            <text x="204" y="68" text-anchor="middle" font-size="22" font-family="ui-monospace, monospace" font-weight="700" fill="var(--ink-muted)">.</text>
+
+            <rect x="216" y="20" width="196" height="84" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="314" y="46" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">2. Payload</text>
+            <text x="314" y="68" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">{ "sub": 1, "role": "user",</text>
+            <text x="314" y="84" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">"exp": 1766725200 }</text>
+
+            <text x="424" y="68" text-anchor="middle" font-size="22" font-family="ui-monospace, monospace" font-weight="700" fill="var(--ink-muted)">.</text>
+
+            <rect x="436" y="20" width="188" height="84" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="530" y="46" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">3. Signature</text>
+            <text x="530" y="68" text-anchor="middle" font-size="10.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Tanda tangan HMAC</text>
+            <text x="530" y="84" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">memakai JWT_SECRET</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Jika seseorang mengubah satu huruf saja di Header atau Payload, Signature tidak akan cocok lagi dan server langsung menolaknya.
+          </figcaption>
+        </figure>
+
+        <div class="preview">
+          <span class="preview-label">Contoh bentuk token JWT utuh</span>
+          <p class="pv-token-line">
+            <span class="tok-head">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</span>.<span class="tok-pay">eyJzdWIiOjEsInJvbGUiOiJ1c2VyIiwiZXhwIjoxNzY2NzI1MjAwfQ</span>.<span class="tok-sig">SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</span>
+          </p>
+        </div>
+
+        <div class="note">
+          <span class="note-title">Penting</span>
+          <p>
+            Payload JWT hanya di-encode dengan Base64URL, <strong>bukan dienkripsi</strong>. Siapa pun yang memegang token bisa membaca isinya. Jangan pernah memasukkan password, nomor KTP, atau rahasia lain ke dalam payload.
+          </p>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="lesson" id="bab-5">
+        <div class="lesson-head">
+          <span class="chapter-num">05</span>
+          <h2>Middleware proteksi route</h2>
+        </div>
+        <p>
+          Setelah login, client mengirim JWT pada header <code>Authorization: Bearer &lt;token&gt;</code>. Buat middleware <code>wajibLogin</code> untuk memverifikasi tanda tangan dan masa berlaku token sebelum masuk ke route privat.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Install: npm install jsonwebtoken</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>function wajibLogin(req, res, next) {
+  const authHeader = req.headers.authorization || "";
+  const [skema, token] = authHeader.split(" ");
+
+  if (skema !== "Bearer" || !token) {
+    return res.status(401).json({ error: "Token login tidak ditemukan" });
+  }
+
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch (err) {
+    return res.status(401).json({ error: "Token tidak valid atau kedaluwarsa" });
+  }
+}
+
+app.get("/api/profil", wajibLogin, (req, res) =&gt; {
+  res.json({ userId: req.user.sub, role: req.user.role });
+});</code></pre>
+        </div>
+
+        <div class="preview">
+          <span class="preview-label">Pratinjau respons jika request tidak membawa header Authorization</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">GET</span><span>/api/profil</span></span>
+            <span class="pv-status">401 Unauthorized</span>
+          </div>
+          <pre class="pv-json"><code>{ "error": "Token login tidak ditemukan" }</code></pre>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="lesson" id="bab-6">
+        <div class="lesson-head">
+          <span class="chapter-num">06</span>
+          <h2>Otorisasi berbasis peran</h2>
+        </div>
+        <p>
+          Setelah <code>wajibLogin</code> mengisi <code>req.user</code>, tambahkan middleware kecil untuk membatasi route berdasarkan peran (<em>Role-Based Access Control</em> / RBAC). Gunakan status <code>403 Forbidden</code> jika pengguna sudah login tetapi tidak punya izin.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Middleware cekRole setelah wajibLogin</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>function cekRole(...peranDiizinkan) {
+  return (req, res, next) =&gt; {
+    if (!req.user || !peranDiizinkan.includes(req.user.role)) {
+      return res.status(403).json({ error: "Akses ditolak untuk peran ini" });
+    }
+    next();
+  };
+}
+
+app.delete("/api/buku/:id", wajibLogin, cekRole("admin"), (req, res) =&gt; {
+  res.json({ terhapus: Number(req.params.id) });
+});</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Pratinjau ketika user dengan role "user" mencoba menghapus buku</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">DELETE</span><span>/api/buku/5</span></span>
+            <span class="pv-status">403 Forbidden</span>
+          </div>
+          <pre class="pv-json"><code>{ "error": "Akses ditolak untuk peran ini" }</code></pre>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="lesson" id="bab-7">
+        <div class="lesson-head">
+          <span class="chapter-num">07</span>
+          <h2>Cek kepemilikan data (IDOR)</h2>
+        </div>
+        <p>
+          <strong>IDOR</strong> (<em>Insecure Direct Object Reference</em>) terjadi saat pengguna yang sudah login bisa membaca, mengubah, atau menghapus data milik pengguna lain hanya dengan mengganti angka ID di URL (misalnya mengubah <code>/api/orders/12</code> menjadi <code>/api/orders/13</code>).
+        </p>
+        <p>
+          Middleware <code>wajibLogin</code> dan <code>cekRole</code> saja tidak cukup. Di setiap query <code>SELECT</code>, <code>UPDATE</code>, atau <code>DELETE</code> untuk data pribadi, selalu sertakan syarat <code>AND user_id = ?</code> yang diambil dari <code>req.user.sub</code> (bukan dari <code>req.body</code>).
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membatasi akses order hanya milik user yang sedang login</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>// RAWAN: siapa pun yang login bisa melihat order orang lain
+// SELECT * FROM orders WHERE id = ?
+
+// AMAN: wajib cocokkan id sekaligus user_id pemiliknya
+app.get("/api/orders/:id", wajibLogin, async (req, res, next) =&gt; {
+  try {
+    const [rows] = await pool.execute(
+      "SELECT id, total, status FROM orders WHERE id = ? AND user_id = ?",
+      [Number(req.params.id), req.user.sub]
+    );
+    if (!rows[0]) {
+      return res.status(404).json({ error: "Data tidak ditemukan" });
+    }
+    res.json(rows[0]);
+  } catch (err) {
+    next(err);
+  }
+});</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Respons saat user A mencoba membuka order milik user B</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">GET</span><span>/api/orders/13</span></span>
+            <span class="pv-status">404 Not Found</span>
+          </div>
+          <pre class="pv-json"><code>{ "error": "Data tidak ditemukan" }</code></pre>
+        </div>
+        <p>
+          Mengembalikan <code>404</code> (bukan <code>403</code>) ikut menyembunyikan informasi apakah ID <code>13</code> memang ada milik pengguna lain.
+        </p>
+      </section>
+
+      <!-- 08 -->
+      <section class="lesson" id="bab-8">
+        <div class="lesson-head">
+          <span class="chapter-num">08</span>
+          <h2>Menyimpan token di cookie aman</h2>
+        </div>
+        <p>
+          Untuk aplikasi web yang berjalan di browser, menyimpan token di <code>localStorage</code> berisiko dicuri jika terjadi celah XSS. Alternatif yang lebih aman adalah mengirim token lewat cookie dengan flag <code>HttpOnly</code> sehingga JavaScript browser tidak bisa membacanya.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Opsi cookie</th>
+                <th>Fungsi keamanan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>httpOnly: true</code></td>
+                <td>Cookie tidak bisa dibaca oleh <code>document.cookie</code> (melindungi dari pencurian via XSS)</td>
+              </tr>
+              <tr>
+                <td><code>secure: true</code></td>
+                <td>Cookie hanya dikirim lewat koneksi HTTPS di produksi</td>
+              </tr>
+              <tr>
+                <td><code>sameSite: "lax"</code></td>
+                <td>Mengurangi risiko serangan CSRF dari situs lain</td>
+              </tr>
+              <tr>
+                <td><code>maxAge</code></td>
+                <td>Membatasi masa berlaku cookie (misalnya 1 jam)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Set dan hapus cookie di Express</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>res.cookie("token", token, {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  maxAge: 60 * 60 * 1000 // 1 jam
+});
+
+// Saat logout:
+res.clearCookie("token");</code></pre>
+        </div>
+        <p>
+          Jika frontend berada di origin berbeda, aktifkan <code>credentials: true</code> di middleware <code>cors</code> (dengan <code>origin</code> spesifik, bukan <code>*</code>) dan kirim <code>credentials: "include"</code> pada <code>fetch()</code>.
+        </p>
+      </section>
+
+      <!-- 09 -->
+      <section class="lesson" id="bab-9">
+        <div class="lesson-head">
+          <span class="chapter-num">09</span>
+          <h2>Dasar proteksi CSRF</h2>
+        </div>
+        <p>
+          <strong>CSRF</strong> (<em>Cross-Site Request Forgery</em>) terjadi ketika situs jahat membuat browser korban mengirim request otomatis (misalnya <code>POST /api/transfer</code>) beserta cookie sesi yang masih aktif. Serangan ini hanya relevan saat autentikasi memakai <strong>cookie</strong>, bukan header <code>Authorization: Bearer</code> manual.
+        </p>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <h3>Kapan <code>SameSite=Lax</code> cukup</h3>
+            <p>Umumnya memadai untuk aplikasi modern dengan cookie <code>HttpOnly</code> jika semua perubahan data memakai <code>POST</code>/<code>PUT</code>/<code>DELETE</code> (tidak pernah lewat <code>GET</code>) dan situs tidak memiliki subdomain yang tidak tepercaya.</p>
+          </div>
+          <div class="compare-col">
+            <h3>Kapan perlu cek <code>Origin</code> / CSRF token</h3>
+            <p>Tambahkan lapis perlindungan kedua untuk aksi sensitif (ubah password, pembayaran, hapus akun) atau jika frontend dan backend terpisah origin dengan cookie <code>SameSite=None</code>.</p>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Middleware cek header Origin untuk request pengubah data</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const ORIGIN_DIIZINKAN = process.env.APP_ORIGIN || "http://localhost:5173";
+
+function cekOrigin(req, res, next) {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+
+  const origin = req.headers.origin;
+  if (!origin || origin !== ORIGIN_DIIZINKAN) {
+    return res.status(403).json({ error: "Origin request tidak diizinkan" });
+  }
+  next();
+}</code></pre>
+        </div>
+        <p>
+          Untuk aplikasi dengan form HTML klasik lintas halaman, gabungkan pemeriksaan <code>Origin</code> ini dengan <strong>CSRF token</strong> acak yang dikirim lewat header kustom (misalnya <code>X-CSRF-Token</code>) atau input tersembunyi di form.
+        </p>
+      </section>
+
+      <!-- 10 -->
+      <section class="lesson" id="bab-10">
+        <div class="lesson-head">
+          <span class="chapter-num">10</span>
+          <h2>Refresh token dan logout</h2>
+        </div>
+        <p>
+          JWT biasa bersifat <em>stateless</em>: selama <code>expiresIn</code> belum habis, token yang sudah terlanjur dicuri tetap valid walaupun user menekan tombol logout. Solusi standar produksi adalah memakai dua token: <strong>access token</strong> berumur pendek (15 menit) dan <strong>refresh token</strong> acak yang hash-nya disimpan di MySQL agar bisa langsung dicabut.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 144" width="640" height="144" role="img" aria-label="Alur refresh token: login memberi access token 15 menit dan refresh token cookie HttpOnly yang hash-nya disimpan di MySQL; saat access token habis client memanggil /api/refresh; saat logout baris di MySQL dicabut">
+            <defs>
+              <marker id="arrow-ref-tok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+
+            <rect x="16" y="34" width="122" height="68" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="77" y="61" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">1. Login</text>
+            <text x="77" y="80" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Email + password</text>
+
+            <rect x="176" y="34" width="150" height="68" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="251" y="59" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">2. Dua Token</text>
+            <text x="251" y="76" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="var(--accent-soft-ink)">Access JWT (15m)</text>
+            <text x="251" y="91" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="var(--accent-soft-ink)">Refresh (HttpOnly)</text>
+
+            <rect x="364" y="34" width="126" height="68" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="427" y="59" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">3. MySQL</text>
+            <text x="427" y="76" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">SHA-256 hash</text>
+            <text x="427" y="91" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">+ expires_at</text>
+
+            <rect x="524" y="34" width="100" height="68" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="574" y="59" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">4. Logout</text>
+            <text x="574" y="76" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">DELETE /</text>
+            <text x="574" y="91" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">revoke DB</text>
+
+            <line x1="138" y1="68" x2="173" y2="68" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-ref-tok)"/>
+            <line x1="326" y1="68" x2="361" y2="68" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-ref-tok)"/>
+            <line x1="490" y1="68" x2="521" y2="68" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-ref-tok)"/>
+          </svg>
+          <figcaption class="diagram-caption">
+            Saat akun diblokir atau user menekan logout, cukup hapus baris hash refresh token di MySQL sehingga sesi tidak bisa diperpanjang lagi.
+          </figcaption>
+        </figure>
+
+        <h3>Tabel penyimpanan hash refresh token</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Skema SQL refresh_tokens</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>CREATE TABLE refresh_tokens (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);</code></pre>
+        </div>
+
+        <h3>Helper hash dan endpoint logout / refresh</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membuat, memperpanjang, dan mencabut refresh token</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import crypto from "node:crypto";
+
+const hashToken = (token) =&gt;
+  crypto.createHash("sha256").update(token).digest("hex");
+
+// Saat login: simpan hashToken(refreshToken), bukan token mentahnya
+const refreshToken = crypto.randomBytes(32).toString("hex");
+await pool.execute(
+  "INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 7 DAY))",
+  [user.id, hashToken(refreshToken)]
+);
+
+// Saat POST /api/refresh: cek hash masih ada &amp; belum kedaluwarsa, lalu buat accessToken baru (15m)
+const [rows] = await pool.execute(
+  "SELECT user_id FROM refresh_tokens WHERE token_hash = ? AND expires_at &gt; NOW()",
+  [hashToken(req.cookies.refresh_token || "")]
+);
+
+// Saat POST /api/logout: hapus dari DB dan bersihkan cookie
+await pool.execute(
+  "DELETE FROM refresh_tokens WHERE token_hash = ?",
+  [hashToken(req.cookies.refresh_token || "")]
+);
+res.clearCookie("refresh_token");</code></pre>
+        </div>
+        <p>
+          Untuk membaca <code>req.cookies</code> di Express, pasang middleware <code>cookie-parser</code>. Gunakan SHA-256 (bukan <code>bcrypt</code>) untuk refresh token acak 256-bit karena token sudah memiliki entropi tinggi dan pencarian index di MySQL perlu cepat.
+        </p>
+      </section>
+
+      <!-- 11 -->
+      <section class="lesson" id="bab-11">
+        <div class="lesson-head">
+          <span class="chapter-num">11</span>
+          <h2>Lupa password dan verifikasi email</h2>
+        </div>
+        <p>
+          Alur reset password dan verifikasi email memakai pola yang sama: buat token acak sekali pakai, kirim token mentahnya lewat email kepada pengguna, tetapi simpan hanya <strong>hash SHA-256</strong> beserta batas waktu (<code>expires_at</code>) di database.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membuat token reset sekali pakai (berlaku 30 menit)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>app.post("/api/lupa-password", async (req, res, next) =&gt; {
+  try {
+    const [users] = await pool.execute("SELECT id FROM users WHERE email = ?", [req.body.email]);
+    if (users[0]) {
+      const tokenAsli = crypto.randomBytes(32).toString("hex");
+      await pool.execute(
+        "INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))",
+        [users[0].id, hashToken(tokenAsli)]
+      );
+      // Kirim tautan https://domainkamu.com/reset?token=tokenAsli lewat layanan email
+    }
+    res.json({ pesan: "Jika email terdaftar, tautan reset telah dikirim" });
+  } catch (err) {
+    next(err);
+  }
+});</code></pre>
+        </div>
+
+        <p>
+          Saat pengguna mengirim password baru beserta token:
+        </p>
+        <ol>
+          <li>Hash token yang diterima lalu cari di <code>password_resets</code> dengan syarat <code>expires_at &gt; NOW()</code>.</li>
+          <li>Hash password baru memakai <code>bcrypt.hash(passwordBaru, 10)</code> lalu perbarui tabel <code>users</code>.</li>
+          <li><strong>Hapus langsung</strong> baris token reset tersebut agar tidak bisa dipakai ulang, sekaligus hapus semua baris <code>refresh_tokens</code> milik user agar sesi lama otomatis keluar.</li>
+        </ol>
+      </section>
+
+      <!-- 12 -->
+      <section class="lesson" id="bab-12">
+        <div class="lesson-head">
+          <span class="chapter-num">12</span>
+          <h2>Mencegah SQL Injection dan XSS</h2>
+        </div>
+        <p>
+          Dua celah paling umum di aplikasi pemula muncul karena memasukkan input pengguna mentah langsung ke query SQL atau ke dalam HTML browser.
+        </p>
+
+        <h3>1. SQL Injection (Backend)</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Perbandingan query rawan vs aman</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>// RAWAN: jangan menggabung string input langsung
+const sqlBuruk = `SELECT * FROM users WHERE email = '${email}'`;
+
+// AMAN: selalu pakai placeholder (?) di mysql2
+const [rows] = await pool.execute(
+  "SELECT id, nama, email FROM users WHERE email = ?",
+  [email]
+);</code></pre>
+        </div>
+
+        <h3>2. XSS / Cross-Site Scripting (Frontend)</h3>
+        <p>
+          Jika penyerang mengirim teks seperti <code>&lt;script&gt;...&lt;/script&gt;</code> atau <code>&lt;img onerror=...&gt;</code> lalu kamu menampilkannya lewat <code>innerHTML</code>, skrip tersebut akan ikut dieksekusi di browser korban.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Gunakan textContent untuk menampilkan teks dari API</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>// RAWAN jika nama berasal dari input user
+elemen.innerHTML = `&lt;strong&gt;${user.nama}&lt;/strong&gt;`;
+
+// AMAN: browser memperlakukan isi sebagai teks biasa
+elemen.textContent = user.nama;</code></pre>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="lesson" id="bab-13">
+        <div class="lesson-head">
+          <span class="chapter-num">13</span>
+          <h2>Keamanan upload file</h2>
+        </div>
+        <p>
+          Jangan menyimpan file unggahan pengguna memakai nama aslinya (rawan <em>path traversal</em> seperti <code>../../server.js</code> atau menimpa file orang lain), dan jangan percaya ekstensi file saja. Batasi ukuran, periksa tipe MIME yang diizinkan, gunakan nama acak, lalu simpan di luar folder publik yang bisa dieksekusi.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Install: npm install multer</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import crypto from "node:crypto";
+import multer from "multer";
+
+const TIPE_DIIZINKAN = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp"
+};
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: "storage/uploads", // di luar folder public/
+    filename: (req, file, cb) =&gt; {
+      const ext = TIPE_DIIZINKAN[file.mimetype] || ".bin";
+      cb(null, `${crypto.randomUUID()}${ext}`);
+    }
+  }),
+  limits: { fileSize: 2 * 1024 * 1024 }, // maks. 2 MB
+  fileFilter: (req, file, cb) =&gt; {
+    if (!TIPE_DIIZINKAN[file.mimetype]) {
+      return cb(new Error("Hanya gambar JPG, PNG, atau WebP yang diizinkan"));
+    }
+    cb(null, true);
+  }
+});</code></pre>
+        </div>
+        <p>
+          Catatan tambahan: header <code>mimetype</code> tetap berasal dari client. Untuk produksi berisiko tinggi, periksa ulang isi biner awal file (<em>magic bytes</em>) dengan paket seperti <code>file-type</code> dan hindari mengizinkan file SVG dari pengguna karena SVG dapat menyisipkan skrip XSS.
+        </p>
+      </section>
+
+      <!-- 14 -->
+      <section class="lesson" id="bab-14">
+        <div class="lesson-head">
+          <span class="chapter-num">14</span>
+          <h2>Helmet dan rate limiting</h2>
+        </div>
+        <p>
+          Dua middleware siap pakai ini menutup celah dasar di Express dengan hanya beberapa baris konfigurasi.
+        </p>
+
+        <h3>1. <code>helmet</code> (header keamanan HTTP)</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Install: npm install helmet</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import helmet from "helmet";
+
+app.use(helmet());</code></pre>
+        </div>
+        <p>
+          <code>helmet()</code> otomatis menyembunyikan header <code>X-Powered-By: Express</code> dan menambahkan header perlindungan seperti <code>X-Content-Type-Options: nosniff</code> serta <code>Strict-Transport-Security</code>.
+        </p>
+
+        <h3>2. <code>express-rate-limit</code> (mencegah brute force login)</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Install: npm install express-rate-limit</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import rateLimit from "express-rate-limit";
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 menit
+  limit: 10,
+  message: { error: "Terlalu banyak percobaan login, coba lagi nanti" }
+});
+
+app.post("/api/login", loginLimiter, loginHandler);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Pratinjau ketika percobaan melewati batas 10 kali / 15 menit</span>
+          <div class="pv-http-head">
+            <span class="pv-http-req"><span class="pv-method">POST</span><span>/api/login</span></span>
+            <span class="pv-status">429 Too Many Requests</span>
+          </div>
+          <pre class="pv-json"><code>{ "error": "Terlalu banyak percobaan login, coba lagi nanti" }</code></pre>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="lesson" id="bab-15">
+        <div class="lesson-head">
+          <span class="chapter-num">15</span>
+          <h2>Logging yang aman</h2>
+        </div>
+        <p>
+          Log sangat membantu saat melacak percobaan login gagal, perubahan role, atau error server. Namun, kesalahan fatal yang sering terjadi adalah mencetak seluruh <code>req.body</code> atau <code>req.headers</code> sehingga password, cookie, dan token ikut tersimpan permanen di file log.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Helper log keamanan berformat JSON (tanpa rahasia)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>function logKeamanan(event, detail = {}) {
+  console.log(JSON.stringify({
+    waktu: new Date().toISOString(),
+    event,
+    ...detail
+  }));
+}
+
+// Catat hanya informasi non-rahasia (jangan pernah password/token/Authorization)
+logKeamanan("login_gagal", { ip: req.ip, route: req.path });
+logKeamanan("ubah_role", { aktorId: req.user.sub, targetId, roleBaru });</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Contoh output log yang aman dibaca alat monitoring</span>
+          <div class="pv-console">
+            <span class="pv-console-line">{"waktu":"2026-12-26T10:15:02.110Z","event":"login_gagal","ip":"203.0.113.5","route":"/api/login"}</span>
+            <span class="pv-console-line">{"waktu":"2026-12-26T10:18:40.004Z","event":"ubah_role","aktorId":1,"targetId":7,"roleBaru":"editor"}</span>
+          </div>
+        </div>
+        <div class="note">
+          <span class="note-title">Daftar yang wajib disaring dari log</span>
+          <p>
+            Jangan pernah mencatat <code>password</code>, <code>token</code>, <code>refresh_token</code>, <code>JWT_SECRET</code>, <code>Cookie</code>, maupun header <code>Authorization</code>. Untuk proyek produksi lebih besar, pakai logger terstruktur seperti <code>pino</code> dengan fitur <code>redact</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 16 -->
+      <section class="lesson" id="bab-16">
+        <div class="lesson-head">
+          <span class="chapter-num">16</span>
+          <h2>Mengelola secret dan .env</h2>
+        </div>
+        <p>
+          Jangan pernah menulis <code>JWT_SECRET</code> atau password database langsung di kode sumber, apalagi memakai nilai pendek seperti <code>"secret123"</code>. Buat string acak panjang dengan modul bawaan Node.js <code>crypto</code>.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membuat secret acak 64 karakter hex</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Isi contoh file .env (tambahkan .env ke .gitignore)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>PORT=3000
+NODE_ENV=development
+DB_HOST=localhost
+DB_USER=app_user
+DB_PASSWORD=ganti_dengan_password_kuat
+DB_NAME=toko_buku
+JWT_SECRET=hasil_randomBytes_64_karakter_hex</code></pre>
+        </div>
+
+        <p>
+          Jika file <code>.env</code> tidak sengaja ter-push ke GitHub, segera ganti (<em>rotate</em>) seluruh secret dan password di dalamnya. Menghapus file di commit baru saja tidak cukup karena nilainya masih tersimpan di riwayat Git.
+        </p>
+      </section>
+
+      <!-- 17 -->
+      <section class="lesson" id="bab-17">
+        <div class="lesson-head">
+          <span class="chapter-num">17</span>
+          <h2>Ringkasan sintaks dan API</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sintaks / header</th>
+                <th>Fungsi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>bcrypt.hash(pw, 10)</code></td>
+                <td>Membuat hash password satu arah dengan salt acak</td>
+              </tr>
+              <tr>
+                <td><code>bcrypt.compare(pw, hash)</code></td>
+                <td>Membandingkan password login dengan hash tersimpan</td>
+              </tr>
+              <tr>
+                <td><code>jwt.sign(payload, secret, opts)</code></td>
+                <td>Membuat JWT bertanda tangan dengan masa berlaku (<code>expiresIn</code>)</td>
+              </tr>
+              <tr>
+                <td><code>jwt.verify(token, secret)</code></td>
+                <td>Memverifikasi tanda tangan &amp; masa berlaku JWT</td>
+              </tr>
+              <tr>
+                <td><code>Authorization: Bearer &lt;token&gt;</code></td>
+                <td>Format standar header HTTP pengirim JWT</td>
+              </tr>
+              <tr>
+                <td><code>WHERE id = ? AND user_id = ?</code></td>
+                <td>Cek kepemilikan data untuk mencegah celah IDOR</td>
+              </tr>
+              <tr>
+                <td><code>res.cookie(nama, val, opts)</code></td>
+                <td>Menyimpan token di cookie (pakai <code>httpOnly</code>, <code>secure</code>, <code>sameSite</code>)</td>
+              </tr>
+              <tr>
+                <td><code>res.clearCookie(nama)</code></td>
+                <td>Menghapus cookie sesi saat logout</td>
+              </tr>
+              <tr>
+                <td><code>req.headers.origin</code></td>
+                <td>Header asal request untuk memverifikasi proteksi CSRF</td>
+              </tr>
+              <tr>
+                <td><code>crypto.randomBytes(32).toString("hex")</code></td>
+                <td>Membuat secret atau token acak sekali pakai</td>
+              </tr>
+              <tr>
+                <td><code>crypto.createHash("sha256")</code></td>
+                <td>Membuat hash cepat untuk refresh token &amp; token reset di DB</td>
+              </tr>
+              <tr>
+                <td><code>multer({ limits, fileFilter })</code></td>
+                <td>Membatasi ukuran dan tipe MIME upload file</td>
+              </tr>
+              <tr>
+                <td><code>crypto.randomUUID()</code></td>
+                <td>Membuat nama file upload acak yang aman</td>
+              </tr>
+              <tr>
+                <td><code>pool.execute(sql, [params])</code></td>
+                <td>Query MySQL berparameter <code>?</code> untuk mencegah SQL Injection</td>
+              </tr>
+              <tr>
+                <td><code>elemen.textContent = teks</code></td>
+                <td>Menampilkan teks user dengan aman tanpa risiko XSS</td>
+              </tr>
+              <tr>
+                <td><code>app.use(helmet())</code></td>
+                <td>Menambahkan header keamanan HTTP standar</td>
+              </tr>
+              <tr>
+                <td><code>rateLimit({ windowMs, limit })</code></td>
+                <td>Membatasi jumlah request per IP (anti brute force)</td>
+              </tr>
+              <tr>
+                <td><code>401 / 403 / 409 / 429</code></td>
+                <td>Belum login / dilarang / konflik unik / terlalu banyak request</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 18 -->
+      <section class="lesson" id="bab-18">
+        <div class="lesson-head">
+          <span class="chapter-num">18</span>
+          <h2>Masalah umum</h2>
+        </div>
+        <div class="qa-list">
+          <details>
+            <summary>Error: secretOrPrivateKey must have a value</summary>
+            <div class="qa-body">
+              <p>
+                Variabel <code>process.env.JWT_SECRET</code> bernilai <code>undefined</code>. Pastikan file <code>.env</code> sudah dibuat, nama kuncinya sama persis, dan server dijalankan dengan flag <code>--env-file=.env</code> (atau paket <code>dotenv</code>).
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error: jwt expired saat memanggil API</summary>
+            <div class="qa-body">
+              <p>
+                Masa berlaku access token (<code>expiresIn</code>) sudah habis. Client harus memanggil <code>POST /api/refresh</code> memakai refresh token yang masih valid, atau meminta login ulang jika refresh token ikut kedaluwarsa.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Selalu mendapat 401 padahal token sudah dikirim</summary>
+            <div class="qa-body">
+              <p>
+                Periksa penulisan header <code>Authorization</code>: wajib ada awalan <code>Bearer </code> diikuti spasi lalu token (tanpa tanda kutip). Pastikan juga <code>JWT_SECRET</code> yang dipakai saat <code>jwt.sign()</code> sama dengan yang dipakai saat <code>jwt.verify()</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Cookie HttpOnly tidak terkirim saat frontend memanggil fetch()</summary>
+            <div class="qa-body">
+              <p>
+                Jika frontend dan backend beda origin/port, tambahkan <code>credentials: "include"</code> di sisi <code>fetch()</code> dan <code>cors({ origin: "http://localhost:5173", credentials: true })</code> di server Express.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Middleware cekOrigin memblokir request dari Postman atau curl</summary>
+            <div class="qa-body">
+              <p>
+                Alat uji non-browser seperti curl atau Postman tidak selalu mengirim header <code>Origin</code>. Saat menguji lokal, kirim header <code>Origin: http://localhost:5173</code> secara manual pada request <code>POST</code>/<code>PUT</code>/<code>DELETE</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>User masih bisa mengakses API setelah menekan tombol Logout</summary>
+            <div class="qa-body">
+              <p>
+                Menghapus cookie di browser saja belum mencabut sesi di server. Pastikan <code>POST /api/logout</code> ikut menghapus hash <code>refresh_token</code> dari database MySQL dan jaga masa berlaku access token tetap singkat (misalnya 15 menit).
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Bingung memilih status code 401 vs 403</summary>
+            <div class="qa-body">
+              <p>
+                Gunakan <code>401</code> ketika server tidak tahu siapa pengirim request (belum login atau token rusak). Gunakan <code>403</code> ketika pengguna dikenali dengan jelas, tetapi tidak berhak mengakses resource tersebut (misalnya user biasa membuka halaman admin).
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>File .env tidak sengaja ter-commit ke GitHub</summary>
+            <div class="qa-body">
+              <p>
+                Tambahkan <code>.env</code> ke file <code>.gitignore</code>, hapus dari pelacakan Git dengan <code>git rm --cached .env</code>, commit, lalu segera ganti semua nilai password dan <code>JWT_SECRET</code> yang sempat terekspos.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Belajar Mandiri. Panduan: Autentikasi dan Keamanan Web. Dapat dibuka langsung secara offline.</span>
+    <span>
+      Referensi resmi:
+      <a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener noreferrer">OWASP Top 10</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme toggle (shared across all Belajar Mandiri pages) */
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+
+      /* 2. Mobile TOC drawer with Escape and focus return */
+      var menuToggle = document.getElementById("menuToggle");
+      var menuClose = document.getElementById("menuClose");
+      var sidebar = document.getElementById("daftarMateri");
+      var backdrop = document.getElementById("drawerBackdrop");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+
+      function openDrawer() {
+        sidebar.classList.add("open");
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuClose.focus();
+      }
+
+      function closeDrawer(returnFocus) {
+        if (!sidebar.classList.contains("open")) return;
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      menuToggle.addEventListener("click", openDrawer);
+      menuClose.addEventListener("click", function () { closeDrawer(true); });
+      backdrop.addEventListener("click", function () { closeDrawer(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer(true);
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          closeDrawer(false);
+        });
+      });
+
+      /* 3. Reading progress bar & active TOC link */
+      var progressBar = document.getElementById("progressBar");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main section.lesson"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (window.scrollY < 160) {
+          setActiveToc("bab-1");
+        }
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (window.scrollY < 160) {
+            setActiveToc("bab-1");
+            return;
+          }
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.getAttribute("id"));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      /* 4. Real copy icon buttons */
+      var copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var block = btn.closest(".code-block");
+          var codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Kode tersalin");
+            btn.setAttribute("title", "Kode tersalin");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", "Salin kode");
+              btn.setAttribute("title", "Salin kode");
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onSuccess();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+    })();
+  </script>
+</body>
+</html>

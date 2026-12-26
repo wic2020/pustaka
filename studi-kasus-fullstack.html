@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan: Studi Kasus Fullstack | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #FBF2EE;
+      --accent-soft-ink: #963414;
+      --focus-ring: #B4431E;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --sidebar-w: 248px;
+      --container-w: 1064px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --accent-ink: #161513;
+      --accent-soft: #2E201B;
+      --accent-soft-ink: #F09B7C;
+      --focus-ring: #E87B54;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: var(--code-bg);
+    }
+
+    .btn-ghost:active {
+      background: var(--rule);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--rule);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--control-border);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Shell layout: desktop two-column */
+    .layout {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px var(--page-pad) 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 28px);
+      align-self: start;
+      max-height: calc(100dvh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sidebar-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 10px 5px 12px;
+      min-height: 28px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+    }
+
+    .toc-list a:hover {
+      color: var(--ink);
+    }
+
+    .toc-list a[aria-current="location"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-list a[aria-current="location"] .toc-num {
+      color: var(--accent);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Main editorial column */
+    main {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.14rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    /* Sections */
+    .lesson {
+      padding: 44px 0 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lesson:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lesson-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 1.25rem + 0.7vw, 1.78rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 28px 0 10px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 16px;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      max-width: 66ch;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout note */
+    .note {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 22px 0;
+      font-size: 0.94rem;
+    }
+
+    .note-title {
+      display: block;
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code blocks */
+    .code-block {
+      margin: 18px 0 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px 6px 14px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .copy-btn[data-copied="true"] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] .icon-check {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Tree preview */
+    .preview {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .code-block + .preview {
+      margin-top: -14px;
+    }
+
+    .preview-label {
+      display: block;
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preview > :last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-console {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.58;
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .pv-muted {
+      color: var(--ink-muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px 10px 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Details troubleshooting */
+    .qa-list {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      min-height: 48px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .qa-body {
+      padding: 0 4px 18px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .qa-body p {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 28px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar {
+        transition: width 80ms linear;
+      }
+      .btn-ghost, .copy-btn {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 28px 20px 64px;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 18px 18px 32px;
+        z-index: 160;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .toc-list a {
+        padding: 10px 10px 10px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.94rem;
+      }
+
+      .layout {
+        padding: 24px var(--page-pad) 56px;
+      }
+
+      .lesson {
+        padding: 34px 0 8px;
+      }
+
+      .code-bar {
+        padding: 6px 10px 6px 12px;
+      }
+
+      .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+
+      footer {
+        padding: 24px var(--page-pad) 40px;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .progress-rail, .copy-btn {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      main {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke materi utama</a>
+
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand">Belajar Mandiri</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="daftarMateri">
+          Materi
+        </button>
+        <button type="button" class="btn-ghost icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <div class="layout" id="atas">
+    <aside class="sidebar" id="daftarMateri" aria-label="Daftar materi panduan">
+      <div class="drawer-header">
+        <strong>Daftar Materi</strong>
+        <button type="button" class="btn-ghost" id="menuClose" aria-label="Tutup daftar materi">
+          Tutup
+        </button>
+      </div>
+      <p class="sidebar-label">Urutan belajar</p>
+      <nav aria-label="Navigasi bab">
+        <ol class="toc-list" id="tocList">
+          <li><a href="#bab-1"><span class="toc-num">01</span><span>Gambaran CatatanKu</span></a></li>
+          <li><a href="#bab-2"><span class="toc-num">02</span><span>Struktur folder proyek</span></a></li>
+          <li><a href="#bab-3"><span class="toc-num">03</span><span>Skema database MySQL</span></a></li>
+          <li><a href="#bab-4"><span class="toc-num">04</span><span>Setup backend &amp; .env</span></a></li>
+          <li><a href="#bab-5"><span class="toc-num">05</span><span>Auth: register &amp; login</span></a></li>
+          <li><a href="#bab-6"><span class="toc-num">06</span><span>CRUD catatan anti-IDOR</span></a></li>
+          <li><a href="#bab-7"><span class="toc-num">07</span><span>Keamanan &amp; logging</span></a></li>
+          <li><a href="#bab-8"><span class="toc-num">08</span><span>Frontend React (Vite)</span></a></li>
+          <li><a href="#bab-9"><span class="toc-num">09</span><span>Uji otomatis API</span></a></li>
+          <li><a href="#bab-10"><span class="toc-num">10</span><span>Docker Compose produksi</span></a></li>
+          <li><a href="#bab-11"><span class="toc-num">11</span><span>Nginx &amp; HTTPS</span></a></li>
+          <li><a href="#bab-12"><span class="toc-num">12</span><span>CI/CD &amp; backup</span></a></li>
+          <li><a href="#bab-13"><span class="toc-num">13</span><span>Checklist rilis produksi</span></a></li>
+          <li><a href="#bab-14"><span class="toc-num">14</span><span>Masalah umum integrasi</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="konten-utama">
+      <header class="hero">
+        <h1>Panduan: Studi Kasus Fullstack</h1>
+        <p class="hero-lead">
+          Merangkai seluruh materi Belajar Mandiri menjadi satu aplikasi nyata bernama <strong>CatatanKu</strong>: frontend React, REST API Express.js, database MySQL, autentikasi JWT + cookie aman, testing otomatis, Docker Compose, Nginx HTTPS, CI/CD, dan backup terjadwal.
+        </p>
+      </header>
+
+      <!-- 01 -->
+      <section class="lesson" id="bab-1">
+        <div class="lesson-head">
+          <span class="chapter-num">01</span>
+          <h2>Gambaran proyek CatatanKu</h2>
+        </div>
+        <p>
+          <strong>CatatanKu</strong> adalah aplikasi catatan pribadi sederhana dengan fitur MVP yang fokus: pengguna dapat mendaftar akun, masuk, membuat catatan, mengedit, menghapus, dan keluar dengan sesi yang benar-benar dicabut di database.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 166" width="640" height="166" role="img" aria-label="Arsitektur fullstack CatatanKu: Browser mengakses Nginx HTTPS yang menyajikan React statis dan meneruskan /api ke Express, lalu Express terhubung ke MySQL di jaringan internal Docker">
+            <defs>
+              <marker id="arrow-fs-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+
+            <rect x="16" y="48" width="112" height="62" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="72" y="75" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Browser</text>
+            <text x="72" y="94" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">React SPA</text>
+
+            <rect x="166" y="48" width="124" height="62" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="228" y="75" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">Nginx :443</text>
+            <text x="228" y="94" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--accent-soft-ink)">HTTPS + Static</text>
+
+            <rect x="330" y="20" width="136" height="54" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="398" y="44" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">dist/ (React)</text>
+            <text x="398" y="61" text-anchor="middle" font-size="9.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">HTML / CSS / JS</text>
+
+            <rect x="330" y="92" width="136" height="54" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="398" y="116" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Express :3000</text>
+            <text x="398" y="133" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">/api/* + Auth</text>
+
+            <rect x="506" y="92" width="118" height="54" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="565" y="116" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">MySQL :3306</text>
+            <text x="565" y="133" text-anchor="middle" font-size="9.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Named Volume</text>
+
+            <line x1="128" y1="79" x2="163" y2="79" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-fs-1)"/>
+            <path d="M 290 66 L 310 66 L 310 47 L 327 47" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-fs-1)"/>
+            <path d="M 290 92 L 310 92 L 310 119 L 327 119" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-fs-1)"/>
+            <line x1="466" y1="119" x2="503" y2="119" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-fs-1)"/>
+          </svg>
+        </figure>
+      </section>
+
+      <!-- 02 -->
+      <section class="lesson" id="bab-2">
+        <div class="lesson-head">
+          <span class="chapter-num">02</span>
+          <h2>Struktur folder proyek</h2>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Struktur monorepo ringan CatatanKu</span>
+          <pre class="pv-console">catatanku/
+  .github/workflows/ci.yml
+  backend/
+    src/
+      app.js          <span class="pv-muted"># konfigurasi Express &amp; middleware</span>
+      server.js       <span class="pv-muted"># app.listen()</span>
+      db.js           <span class="pv-muted"># pool mysql2/promise</span>
+      auth.js         <span class="pv-muted"># middleware JWT</span>
+      logger.js       <span class="pv-muted"># pino + redact</span>
+      routes/
+        auth.routes.js
+        notes.routes.js
+    test/notes.test.js
+    Dockerfile
+    package.json
+  frontend/
+    src/
+      api.js
+      App.jsx
+    package.json
+  sql/init.sql
+  compose.yaml
+  .env.example
+  .gitignore</pre>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="lesson" id="bab-3">
+        <div class="lesson-head">
+          <span class="chapter-num">03</span>
+          <h2>Skema database MySQL</h2>
+        </div>
+        <p>
+          Tiga tabel utama menopang seluruh fitur: <code>users</code>, <code>notes</code> (dengan index pada <code>user_id</code>), dan <code>refresh_tokens</code> untuk menyimpan hash sesi aktif.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>sql/init.sql</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('user', 'admin') DEFAULT 'user',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS notes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  judul VARCHAR(160) NOT NULL,
+  isi TEXT NOT NULL,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_notes_user_id (user_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);</code></pre>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="lesson" id="bab-4">
+        <div class="lesson-head">
+          <span class="chapter-num">04</span>
+          <h2>Setup backend &amp; .env.example</h2>
+        </div>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>.env.example (salin ke .env, jangan commit .env)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>PORT=3000
+NODE_ENV=development
+APP_ORIGIN=http://localhost:5173
+DB_HOST=127.0.0.1
+DB_USER=catatan_user
+DB_PASSWORD=ganti_password_kuat
+DB_ROOT_PASSWORD=ganti_root_password_kuat
+DB_NAME=catatanku
+JWT_SECRET=ganti_dengan_randomBytes_32_hex</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>backend/src/db.js</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import mysql from "mysql2/promise";
+
+export const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  connectionLimit: 10
+});</code></pre>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="lesson" id="bab-5">
+        <div class="lesson-head">
+          <span class="chapter-num">05</span>
+          <h2>Auth: register, login, logout</h2>
+        </div>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 124" width="640" height="124" role="img" aria-label="Alur autentikasi CatatanKu: Form Login mengirim kredensial ke Express, server menerbitkan JWT 15 menit dan cookie refresh token HttpOnly, lalu setiap request catatan memverifikasi token dan user_id">
+            <defs>
+              <marker id="arrow-fs-auth" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+
+            <rect x="16" y="30" width="132" height="60" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="82" y="56" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">POST /login</text>
+            <text x="82" y="75" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Email &amp; password</text>
+
+            <rect x="184" y="30" width="136" height="60" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="252" y="56" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">bcrypt.compare</text>
+            <text x="252" y="75" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Verifikasi hash DB</text>
+
+            <rect x="356" y="30" width="132" height="60" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="422" y="56" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">JWT + Cookie</text>
+            <text x="422" y="75" text-anchor="middle" font-size="9.5" font-family="system-ui, sans-serif" fill="var(--accent-soft-ink)">15m + HttpOnly 7h</text>
+
+            <rect x="524" y="30" width="100" height="60" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="574" y="56" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">/api/notes</text>
+            <text x="574" y="75" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="var(--ink-muted)">user_id = ?</text>
+
+            <line x1="148" y1="60" x2="181" y2="60" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-fs-auth)"/>
+            <line x1="320" y1="60" x2="353" y2="60" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-fs-auth)"/>
+            <line x1="488" y1="60" x2="521" y2="60" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-fs-auth)"/>
+          </svg>
+        </figure>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>backend/src/routes/auth.routes.js (ringkasan inti)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import crypto from "node:crypto";
+import { Router } from "express";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import { pool } from "../db.js";
+
+const router = Router();
+const hash = (t) =&gt; crypto.createHash("sha256").update(t).digest("hex");
+
+router.post("/login", async (req, res, next) =&gt; {
+  try {
+    const { email, password } = req.body ?? {};
+    const [rows] = await pool.execute(
+      "SELECT id, nama, role, password_hash FROM users WHERE email = ?",
+      [email]
+    );
+    const user = rows[0];
+    const ok = user ? await bcrypt.compare(password, user.password_hash) : false;
+    if (!ok) return res.status(401).json({ error: "Email atau password salah" });
+
+    const accessToken = jwt.sign(
+      { sub: user.id, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "15m" }
+    );
+    const refreshToken = crypto.randomBytes(32).toString("hex");
+    await pool.execute(
+      "INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 7 DAY))",
+      [user.id, hash(refreshToken)]
+    );
+
+    res.cookie("refresh_token", refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000
+    });
+    res.json({ accessToken, user: { id: user.id, nama: user.nama } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;</code></pre>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="lesson" id="bab-6">
+        <div class="lesson-head">
+          <span class="chapter-num">06</span>
+          <h2>CRUD catatan aman (anti-IDOR)</h2>
+        </div>
+        <p>
+          Semua query membaca, mengubah, dan menghapus catatan wajib mengikat <code>user_id = req.user.sub</code> agar pengguna tidak pernah bisa menyentuh catatan milik akun lain.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>backend/src/routes/notes.routes.js</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import { Router } from "express";
+import { pool } from "../db.js";
+import { wajibLogin } from "../auth.js";
+
+const router = Router();
+router.use(wajibLogin);
+
+router.get("/", async (req, res, next) =&gt; {
+  try {
+    const [rows] = await pool.execute(
+      "SELECT id, judul, isi, updated_at FROM notes WHERE user_id = ? ORDER BY updated_at DESC",
+      [req.user.sub]
+    );
+    res.json(rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/", async (req, res, next) =&gt; {
+  try {
+    const { judul, isi } = req.body ?? {};
+    if (!judul?.trim()) return res.status(400).json({ error: "Judul wajib diisi" });
+    const [r] = await pool.execute(
+      "INSERT INTO notes (user_id, judul, isi) VALUES (?, ?, ?)",
+      [req.user.sub, judul.trim(), isi || ""]
+    );
+    res.status(201).json({ id: r.insertId, judul: judul.trim(), isi: isi || "" });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/:id", async (req, res, next) =&gt; {
+  try {
+    const [r] = await pool.execute(
+      "DELETE FROM notes WHERE id = ? AND user_id = ?",
+      [Number(req.params.id), req.user.sub]
+    );
+    if (r.affectedRows === 0) return res.status(404).json({ error: "Catatan tidak ditemukan" });
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;</code></pre>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="lesson" id="bab-7">
+        <div class="lesson-head">
+          <span class="chapter-num">07</span>
+          <h2>Keamanan, health check &amp; logging</h2>
+        </div>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>backend/src/app.js (tanpa app.listen agar siap diuji Supertest)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import express from "express";
+import helmet from "helmet";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import rateLimit from "express-rate-limit";
+import { pool } from "./db.js";
+import { logger } from "./logger.js";
+import authRoutes from "./routes/auth.routes.js";
+import notesRoutes from "./routes/notes.routes.js";
+
+export const app = express();
+
+app.use(helmet());
+app.use(cors({ origin: process.env.APP_ORIGIN, credentials: true }));
+app.use(express.json());
+app.use(cookieParser());
+
+const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10 });
+
+app.get("/health", (req, res) =&gt; res.json({ status: "ok" }));
+app.get("/ready", async (req, res) =&gt; {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ status: "ready" });
+  } catch {
+    res.status(503).json({ status: "not_ready" });
+  }
+});
+
+app.use("/api/auth/login", loginLimit);
+app.use("/api/auth", authRoutes);
+app.use("/api/notes", notesRoutes);
+
+app.use((err, req, res, next) =&gt; {
+  logger.error({ msg: err.message, path: req.path }, "server error");
+  res.status(500).json({ error: "Terjadi kesalahan di server" });
+});</code></pre>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="lesson" id="bab-8">
+        <div class="lesson-head">
+          <span class="chapter-num">08</span>
+          <h2>Frontend React (Vite)</h2>
+        </div>
+        <p>
+          Buat satu helper <code>api.js</code> di frontend agar setiap panggilan <code>fetch()</code> otomatis mengirim header JSON, token Bearer (disimpan di memori state React), dan <code>credentials: "include"</code> untuk cookie refresh token.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>frontend/src/api.js</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const API_BASE = import.meta.env.VITE_API_URL || "/api";
+
+export async function apiFetch(path, { token, ...options } = {}) {
+  const headers = { "Content-Type": "application/json", ...options.headers };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+    credentials: "include"
+  });
+
+  if (res.status === 204) return null;
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="lesson" id="bab-9">
+        <div class="lesson-head">
+          <span class="chapter-num">09</span>
+          <h2>Uji otomatis API (Supertest)</h2>
+        </div>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>backend/test/notes.test.js</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+import { app } from "../src/app.js";
+import { pool } from "../src/db.js";
+
+test("GET /health mengembalikan status ok", async () =&gt; {
+  const res = await request(app).get("/health");
+  assert.equal(res.status, 200);
+  assert.equal(res.body.status, "ok");
+});
+
+test("GET /api/notes menolak request tanpa token", async () =&gt; {
+  const res = await request(app).get("/api/notes");
+  assert.equal(res.status, 401);
+});
+
+after(async () =&gt; {
+  await pool.end();
+});</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="lesson" id="bab-10">
+        <div class="lesson-head">
+          <span class="chapter-num">10</span>
+          <h2>Docker Compose produksi</h2>
+        </div>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>compose.yaml</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 5
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: db
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mysql_data:</code></pre>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="lesson" id="bab-11">
+        <div class="lesson-head">
+          <span class="chapter-num">11</span>
+          <h2>Nginx (SPA React + Proxy API) &amp; HTTPS</h2>
+        </div>
+        <p>
+          Konfigurasi satu domain ini membuat frontend React dan backend Express berada di <strong>origin yang sama</strong> (<code>https://catatanku.domainkamu.com</code>), sehingga bebas masalah CORS dan cookie <code>HttpOnly</code> langsung bekerja mulus.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>/etc/nginx/sites-available/catatanku</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>server {
+    listen 80;
+    server_name catatanku.domainkamu.com;
+
+    root /var/www/catatanku;
+    index index.html;
+
+    # Rute SPA React (hindari 404 saat halaman di-refresh)
+    location / {
+        try_files $uri /index.html;
+    }
+
+    # Teruskan /api ke container Express
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}</code></pre>
+        </div>
+        <p>
+          Setelah aktif dan <code>sudo nginx -t</code> sukses, jalankan <code>sudo certbot --nginx -d catatanku.domainkamu.com</code> untuk mengaktifkan HTTPS otomatis.
+        </p>
+      </section>
+
+      <!-- 12 -->
+      <section class="lesson" id="bab-12">
+        <div class="lesson-head">
+          <span class="chapter-num">12</span>
+          <h2>CI/CD dan backup harian</h2>
+        </div>
+        <ol>
+          <li>Setiap push ke branch atau Pull Request memicu workflow CI: <code>npm ci</code>, <code>node --check</code> / <code>tsc --noEmit</code>, dan <code>npm test</code>.</li>
+          <li>Setelah CI hijau di <code>main</code>, workflow deploy SSH menarik commit terbaru, membangun ulang <code>frontend/dist</code> (atau menarik image GHCR), menjalankan <code>docker compose up -d --build</code>, lalu menguji <code>curl --fail http://127.0.0.1:3000/ready</code>.</li>
+          <li>Skrip <code>cron</code> harian menjalankan <code>mysqldump --single-transaction | gzip</code>, menghapus arsip lebih dari 14 hari, lalu mengirim salinan ke object storage off-site memakai <code>rclone</code>.</li>
+        </ol>
+      </section>
+
+      <!-- 13 -->
+      <section class="lesson" id="bab-13">
+        <div class="lesson-head">
+          <span class="chapter-num">13</span>
+          <h2>Checklist rilis produksi</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Poin verifikasi sebelum rilis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Database</td>
+                <td>Password kuat di <code>.env</code>, named volume <code>mysql_data</code> aktif</td>
+              </tr>
+              <tr>
+                <td>Database</td>
+                <td>Port <code>3306</code> tidak diekspos ke internet publik</td>
+              </tr>
+              <tr>
+                <td>Query SQL</td>
+                <td>Seluruh query memakai placeholder <code>?</code> (anti SQL Injection)</td>
+              </tr>
+              <tr>
+                <td>Otorisasi</td>
+                <td>Data pribadi memakai syarat <code>AND user_id = ?</code> (anti-IDOR)</td>
+              </tr>
+              <tr>
+                <td>Password</td>
+                <td>Disimpan memakai <code>bcrypt.hash(..., 10)</code></td>
+              </tr>
+              <tr>
+                <td>Sesi</td>
+                <td>Access token singkat (15m) + hash refresh token di MySQL</td>
+              </tr>
+              <tr>
+                <td>Cookie</td>
+                <td>Flag <code>httpOnly: true</code>, <code>secure: true</code>, <code>sameSite: "lax"</code></td>
+              </tr>
+              <tr>
+                <td>Header &amp; limit</td>
+                <td><code>helmet()</code> dan <code>rateLimit</code> aktif di endpoint login</td>
+              </tr>
+              <tr>
+                <td>Secret</td>
+                <td><code>.env</code> ada di <code>.gitignore</code> dan <code>JWT_SECRET</code> acak 64 hex</td>
+              </tr>
+              <tr>
+                <td>Frontend</td>
+                <td>Tidak menggunakan <code>innerHTML</code> untuk input user (anti-XSS)</td>
+              </tr>
+              <tr>
+                <td>Testing</td>
+                <td><code>npm test</code> menguji <code>/health</code>, <code>401</code>, validasi, dan anti-IDOR</td>
+              </tr>
+              <tr>
+                <td>Server</td>
+                <td>UFW aktif (hanya <code>OpenSSH</code>, <code>80</code>, <code>443</code>)</td>
+              </tr>
+              <tr>
+                <td>Nginx</td>
+                <td><code>try_files $uri /index.html</code> aktif untuk routing SPA React</td>
+              </tr>
+              <tr>
+                <td>HTTPS</td>
+                <td>Certbot aktif dan <code>certbot renew --dry-run</code> sukses</td>
+              </tr>
+              <tr>
+                <td>CI/CD</td>
+                <td>Deploy hanya berjalan jika workflow CI lulus di <code>main</code></td>
+              </tr>
+              <tr>
+                <td>Monitoring</td>
+                <td>Endpoint <code>/ready</code> dipantau layanan uptime + log Pino ter-redact</td>
+              </tr>
+              <tr>
+                <td>Log Docker</td>
+                <td>Rotasi <code>max-size: "10m"</code> dan <code>max-file: "3"</code> terpasang</td>
+              </tr>
+              <tr>
+                <td>Backup</td>
+                <td>Backup otomatis harian ke off-site dan sudah pernah diuji restore</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="lesson" id="bab-14">
+        <div class="lesson-head">
+          <span class="chapter-num">14</span>
+          <h2>Masalah umum integrasi</h2>
+        </div>
+        <div class="qa-list">
+          <details>
+            <summary>Halaman React menampilkan 404 dari Nginx saat di-refresh di /notes</summary>
+            <div class="qa-body">
+              <p>
+                Nginx mencari file fisik bernama <code>notes</code> di folder web. Tambahkan <code>try_files $uri /index.html;</code> di blok <code>location /</code> agar semua rute SPA diserahkan ke React Router.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Cookie refresh_token tidak tersimpan di browser produksi</summary>
+            <div class="qa-body">
+              <p>
+                Dengan <code>secure: true</code>, browser hanya menyimpan cookie lewat <strong>HTTPS</strong>. Pastikan Certbot sudah aktif, backend dijalankan dengan <code>NODE_ENV=production</code>, dan <code>fetch()</code> menyertakan <code>credentials: "include"</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Container api gagal terhubung ke db dengan error ECONNREFUSED</summary>
+            <div class="qa-body">
+              <p>
+                Pastikan <code>DB_HOST=db</code> (nama service di <code>compose.yaml</code>, bukan <code>127.0.0.1</code> atau <code>localhost</code>) dan <code>depends_on</code> menunggu <code>condition: service_healthy</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Skrip sql/init.sql tidak dijalankan ulang saat diubah</summary>
+            <div class="qa-body">
+              <p>
+                Image resmi MySQL hanya mengeksekusi file di <code>/docker-entrypoint-initdb.d/</code> saat volume database pertama kali kosong. Untuk perubahan tabel berikutnya, jalankan query <code>ALTER TABLE</code> atau file migrasi secara manual.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Request API gagal dengan CORS saat frontend di localhost:5173</summary>
+            <div class="qa-body">
+              <p>
+                Pastikan <code>APP_ORIGIN=http://localhost:5173</code> terpasang di <code>.env</code> lokal dan cocok persis (termasuk skema <code>http</code> dan port) dengan alamat browser kamu.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Perubahan kode frontend tidak muncul di domain produksi</summary>
+            <div class="qa-body">
+              <p>
+                Jalankan ulang <code>npm run build</code> di folder <code>frontend/</code> lalu salin isi <code>frontend/dist/</code> terbaru ke <code>/var/www/catatanku/</code> di server.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Ingin melompat ke bab tertentu untuk pendalaman?</summary>
+            <div class="qa-body">
+              <p>
+                Kembali ke <a href="index.html">Daftar Topik</a> untuk membuka panduan mendalam per topik: HTML, CSS, JavaScript, React, TypeScript, Node.js, MySQL, Express.js, Autentikasi &amp; Keamanan Web, Testing, DevOps &amp; Ubuntu Server, CI/CD, serta Monitoring &amp; Backup.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Belajar Mandiri. Panduan: Studi Kasus Fullstack. Dapat dibuka langsung secara offline.</span>
+    <span><a href="index.html">Kembali ke Daftar Topik</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme toggle (shared across all Belajar Mandiri pages) */
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+
+      /* 2. Mobile TOC drawer with Escape and focus return */
+      var menuToggle = document.getElementById("menuToggle");
+      var menuClose = document.getElementById("menuClose");
+      var sidebar = document.getElementById("daftarMateri");
+      var backdrop = document.getElementById("drawerBackdrop");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+
+      function openDrawer() {
+        sidebar.classList.add("open");
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuClose.focus();
+      }
+
+      function closeDrawer(returnFocus) {
+        if (!sidebar.classList.contains("open")) return;
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      menuToggle.addEventListener("click", openDrawer);
+      menuClose.addEventListener("click", function () { closeDrawer(true); });
+      backdrop.addEventListener("click", function () { closeDrawer(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer(true);
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          closeDrawer(false);
+        });
+      });
+
+      /* 3. Reading progress bar & active TOC link */
+      var progressBar = document.getElementById("progressBar");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main section.lesson"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (window.scrollY < 160) {
+          setActiveToc("bab-1");
+        }
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (window.scrollY < 160) {
+            setActiveToc("bab-1");
+            return;
+          }
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.getAttribute("id"));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      /* 4. Real copy icon buttons */
+      var copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var block = btn.closest(".code-block");
+          var codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Kode tersalin");
+            btn.setAttribute("title", "Kode tersalin");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", "Salin kode");
+              btn.setAttribute("title", "Salin kode");
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onSuccess();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+    })();
+  </script>
+</body>
+</html>

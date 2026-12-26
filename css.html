@@ -1,0 +1,3476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan: CSS | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #FBF2EE;
+      --accent-soft-ink: #963414;
+      --focus-ring: #B4431E;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --sidebar-w: 248px;
+      --container-w: 1064px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --accent-ink: #161513;
+      --accent-soft: #2E201B;
+      --accent-soft-ink: #F09B7C;
+      --focus-ring: #E87B54;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Base interactive affordance layer (R-39) */
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: var(--code-bg);
+    }
+
+    .btn-ghost:active {
+      background: var(--rule);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--rule);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--control-border);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Shell layout: desktop two-column */
+    .layout {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px var(--page-pad) 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 28px);
+      align-self: start;
+      max-height: calc(100dvh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sidebar-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 10px 5px 12px;
+      min-height: 28px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+    }
+
+    .toc-list a:hover {
+      color: var(--ink);
+    }
+
+    .toc-list a[aria-current="location"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-list a[aria-current="location"] .toc-num {
+      color: var(--accent);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Main editorial column */
+    main {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.14rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    /* Sections */
+    .lesson {
+      padding: 44px 0 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lesson:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lesson-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 1.25rem + 0.7vw, 1.78rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 28px 0 10px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 16px;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      max-width: 66ch;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout note */
+    .note {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 22px 0;
+      font-size: 0.94rem;
+    }
+
+    .note-title {
+      display: block;
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code blocks */
+    .code-block {
+      margin: 18px 0 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px 6px 12px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .code-bar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      min-width: 0;
+    }
+
+    .code-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .code-tab {
+      min-height: 24px;
+      padding: 0 9px;
+      background: transparent;
+      color: var(--ink-muted);
+      border: 0;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .code-tab:hover {
+      color: var(--ink);
+      background: var(--code-bg);
+    }
+
+    .code-tab[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .code-caption {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .copy-btn[data-copied="true"] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] .icon-check {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Live rendered result previews paired with code blocks */
+    .preview {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .code-block + .preview {
+      margin-top: -14px;
+    }
+
+    .preview-label {
+      display: block;
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preview > :last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-p {
+      margin: 0 0 8px;
+      font-size: 0.94rem;
+    }
+
+    .pv-accent-text {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .pv-highlight {
+      margin: 0;
+      padding: 8px 12px;
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .pv-nav-demo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--code-bg);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .pv-nav-demo a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .pv-nav-demo a:hover {
+      text-decoration: underline;
+    }
+
+    .pv-outside-link {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .pv-outside-link a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .pv-interactive-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pv-demo-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .pv-demo-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-soft-ink);
+    }
+
+    .pv-demo-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .pv-status-text {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .pv-dot-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .pv-dot-note::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Box model visual previews (Bab 03) */
+    .pv-margin-zone {
+      padding: 16px;
+      background: var(--bg);
+      border: 1px dashed var(--control-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .pv-box-sample {
+      padding: 18px;
+      background: var(--code-bg);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-sm);
+    }
+
+    .pv-box-inner {
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink);
+    }
+
+    .pv-sizing-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-x: auto;
+    }
+
+    .pv-sizing-box {
+      width: 220px;
+      padding: 16px;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-sm);
+      background: var(--code-bg);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .pv-sizing-content {
+      box-sizing: content-box;
+      border-color: var(--control-border);
+    }
+
+    .pv-sizing-border {
+      box-sizing: border-box;
+    }
+
+    /* Units & color swatch previews (Bab 04) */
+    .pv-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pv-bar-track {
+      background: var(--code-bg);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+    }
+
+    .pv-bar-fill {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-radius: 3px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pv-bar-px { width: 120px; }
+    .pv-bar-half { width: 50%; }
+    .pv-bar-full { width: 100%; }
+
+    .pv-rem-scale {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pv-rem-sm { font-size: 0.875rem; color: var(--ink-muted); }
+    .pv-rem-md { font-size: 1rem; }
+    .pv-rem-lg { font-size: 1.25rem; font-weight: 700; }
+
+    .pv-swatches {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pv-swatch {
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .pv-swatch-chip {
+      height: 44px;
+    }
+
+    .pv-swatch-hex { background: #B4431E; }
+    .pv-swatch-rgb { background: rgb(180 67 30 / 0.22); }
+    .pv-swatch-hsl { background: hsl(15 71% 41%); }
+
+    .pv-swatch-meta {
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .pv-swatch-meta span {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .pv-theme-card {
+      padding: 14px 16px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      font-size: 0.92rem;
+    }
+
+    .pv-theme-card strong {
+      color: var(--accent-soft-ink);
+    }
+
+    /* Typography previews (Bab 05) */
+    .pv-font-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pv-font-serif { font-family: var(--font-serif); font-size: 1.02rem; }
+    .pv-font-sans  { font-family: var(--font-sans);  font-size: 0.96rem; }
+    .pv-font-mono  { font-family: var(--font-mono);  font-size: 0.88rem; }
+
+    .pv-weight-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: baseline;
+    }
+
+    .pv-lh-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pv-lh-card {
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+    }
+
+    .pv-lh-tag {
+      display: block;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .pv-lh-tight { line-height: 1.12; margin: 0; }
+    .pv-lh-comfy { line-height: 1.7; margin: 0; }
+
+    .pv-align-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pv-align-box {
+      padding: 6px 10px;
+      background: var(--code-bg);
+      border-radius: 3px;
+      font-size: 0.88rem;
+    }
+
+    .pv-align-left   { text-align: left; }
+    .pv-align-center { text-align: center; }
+    .pv-align-right  { text-align: right; }
+
+    /* Display, position, overflow previews (Bab 06) */
+    .pv-display-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pv-block-item {
+      display: block;
+      padding: 6px 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .pv-inline-row {
+      line-height: 2;
+      font-size: 0.88rem;
+    }
+
+    .pv-inline-chip {
+      display: inline;
+      padding: 3px 8px;
+      margin-right: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .pv-pos-card {
+      position: relative;
+      padding: 16px 72px 16px 16px;
+      background: var(--bg);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      max-width: 380px;
+      font-size: 0.9rem;
+    }
+
+    .pv-pos-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 2px 7px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .pv-scroll-box {
+      overflow-x: auto;
+      padding: 10px 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+    }
+
+    .pv-scroll-wide {
+      width: 560px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink);
+    }
+
+    /* Flexbox & Grid previews (Bab 07-09) */
+    .pv-flex-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pv-flex-item {
+      padding: 8px 14px;
+      background: var(--code-bg);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .pv-flex-wrap-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 280px;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px dashed var(--control-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .pv-mini-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+    }
+
+    .pv-mini-nav-links {
+      display: flex;
+      gap: 12px;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+    }
+
+    .pv-grid-ratio {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+    }
+
+    .pv-grid-layout {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .pv-grid-auto {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .pv-resp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pv-grid-cell {
+      padding: 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .pv-grid-cell-accent {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-soft-ink);
+      font-weight: 600;
+    }
+
+    /* Transition, transform, keyframes previews (Bab 10) */
+    .pv-trans-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 14px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: default;
+    }
+
+    .pv-trans-pill:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .pv-transform-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pv-transform-card {
+      padding: 12px 10px;
+      background: var(--bg);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink);
+      cursor: default;
+    }
+
+    .pv-tf-lift:hover   { transform: translateY(-4px); border-color: var(--accent); }
+    .pv-tf-scale:hover  { transform: scale(1.04); border-color: var(--accent); }
+    .pv-tf-rotate:hover { transform: rotate(3deg); border-color: var(--accent); }
+
+    @keyframes pvFadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .pv-anim-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pv-anim-card {
+      padding: 10px 14px;
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Interactive Flexbox Lab */
+    .lab {
+      margin: 24px 0;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .lab-title {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .lab-desc {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .lab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .lab-row-label {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      min-width: 120px;
+    }
+
+    .lab-opt {
+      min-height: 36px;
+      padding: 0 10px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .lab-opt:hover {
+      background: var(--code-bg);
+    }
+
+    .lab-opt[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .flex-stage {
+      display: flex;
+      gap: 10px;
+      min-height: 112px;
+      margin: 14px 0 10px;
+      padding: 12px;
+      background: var(--code-bg);
+      border: 1px dashed var(--control-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .flex-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .flex-box-1 { height: 38px; }
+    .flex-box-2 { height: 62px; }
+    .flex-box-3 { height: 46px; }
+
+    .lab-code {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink);
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px 10px 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Details troubleshooting */
+    .qa-list {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      min-height: 48px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .qa-body {
+      padding: 0 4px 18px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .qa-body p {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 28px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Motion only when user allows */
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar {
+        transition: width 80ms linear;
+      }
+      .topbar-brand, .btn-ghost, .copy-btn, .lab-opt, .pv-demo-btn, .pv-trans-pill, .code-tab {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+      .pv-transform-card {
+        transition: transform 160ms ease, border-color 160ms ease;
+      }
+      .pv-anim-card.is-playing {
+        animation: pvFadeSlide 320ms ease;
+      }
+    }
+
+    /* Tablet breakpoint: collapse sidebar into top drawer */
+    @media (max-width: 920px) {
+      :root {
+        --page-pad: 20px;
+      }
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 28px var(--page-pad) 64px;
+      }
+
+      main {
+        max-width: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 18px 18px 32px;
+        z-index: 160;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .toc-list a {
+        padding: 10px 10px 10px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    /* Phone breakpoint */
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.98rem;
+      }
+
+      .layout {
+        padding: 24px var(--page-pad) 56px;
+      }
+
+      .lesson {
+        padding: 34px 0 8px;
+      }
+
+      .lab {
+        padding: 14px;
+      }
+
+      .pv-swatches,
+      .pv-lh-grid,
+      .pv-resp-grid,
+      .pv-transform-grid,
+      .pv-grid-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .lab-opt {
+        min-height: 40px;
+      }
+
+      .code-bar {
+        padding: 6px 10px 6px 12px;
+      }
+
+      .code-tab {
+        min-height: 28px;
+        padding: 0 10px;
+      }
+
+      .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+
+      footer {
+        padding: 24px var(--page-pad) 40px;
+      }
+    }
+
+    /* Print-friendly study sheet */
+    @media print {
+      .topbar, .sidebar, .progress-rail, .copy-btn, .lab-row {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      main {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke materi utama</a>
+
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand">Belajar Mandiri</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="daftarMateri">
+          Materi
+        </button>
+        <button type="button" class="btn-ghost icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <div class="layout" id="atas">
+    <aside class="sidebar" id="daftarMateri" aria-label="Daftar materi panduan">
+      <div class="drawer-header">
+        <strong>Daftar Materi</strong>
+        <button type="button" class="btn-ghost" id="menuClose" aria-label="Tutup daftar materi">
+          Tutup
+        </button>
+      </div>
+      <p class="sidebar-label">Urutan belajar</p>
+      <nav aria-label="Navigasi bab">
+        <ol class="toc-list" id="tocList">
+          <li><a href="#bab-1"><span class="toc-num">01</span><span>Pengenalan CSS</span></a></li>
+          <li><a href="#bab-2"><span class="toc-num">02</span><span>Selector dan spesifisitas</span></a></li>
+          <li><a href="#bab-3"><span class="toc-num">03</span><span>Box model</span></a></li>
+          <li><a href="#bab-4"><span class="toc-num">04</span><span>Satuan, warna, variabel</span></a></li>
+          <li><a href="#bab-5"><span class="toc-num">05</span><span>Tipografi dan teks</span></a></li>
+          <li><a href="#bab-6"><span class="toc-num">06</span><span>Display dan position</span></a></li>
+          <li><a href="#bab-7"><span class="toc-num">07</span><span>Flexbox</span></a></li>
+          <li><a href="#bab-8"><span class="toc-num">08</span><span>CSS Grid</span></a></li>
+          <li><a href="#bab-9"><span class="toc-num">09</span><span>Desain responsif</span></a></li>
+          <li><a href="#bab-10"><span class="toc-num">10</span><span>Transisi dan animasi</span></a></li>
+          <li><a href="#bab-11"><span class="toc-num">11</span><span>Ringkasan properti</span></a></li>
+          <li><a href="#bab-12"><span class="toc-num">12</span><span>Masalah umum</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="konten-utama">
+      <section class="hero">
+        <h1>Panduan: CSS</h1>
+        <p class="hero-lead">
+          Panduan lengkap CSS untuk menata tampilan halaman web agar rapi dan responsif: dari selector, spesifisitas, box model, variabel warna, tipografi, Flexbox, CSS Grid, media query, sampai transisi ringan.
+        </p>
+      </section>
+
+      <!-- 01 -->
+      <section class="lesson" id="bab-1">
+        <div class="lesson-head">
+          <span class="chapter-num">01</span>
+          <h2>Apa itu CSS dan cara menghubungkannya</h2>
+        </div>
+        <p>
+          <strong>CSS</strong> (<em>Cascading Style Sheets</em>) mengatur tampilan dari struktur HTML: warna, huruf, jarak antar elemen, hingga tata letak di layar ponsel maupun desktop. Setiap aturan CSS terdiri atas <strong>selector</strong> (elemen yang dituju) dan <strong>deklarasi</strong> (<code>properti: nilai;</code>).
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 162" width="640" height="162" role="img" aria-label="Anatomi aturan CSS: selector p, lalu di dalam kurung kurawal terdapat properti color dan nilai #B4431E">
+            <!-- Token 1: selector -->
+            <rect x="36" y="34" width="92" height="44" rx="6" fill="var(--code-bg)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="82" y="62" text-anchor="middle" font-size="18" font-family="ui-monospace, monospace" font-weight="600" fill="var(--accent)">p</text>
+            <line x1="82" y1="78" x2="82" y2="104" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="82" y="122" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600" font-family="system-ui, sans-serif">Selector</text>
+
+            <text x="152" y="63" text-anchor="middle" font-size="22" font-family="ui-monospace, monospace" fill="var(--ink-muted)">{</text>
+
+            <!-- Token 2: property -->
+            <rect x="176" y="34" width="156" height="44" rx="6" fill="var(--code-bg)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="254" y="62" text-anchor="middle" font-size="18" font-family="ui-monospace, monospace" font-weight="600" fill="currentColor">color</text>
+            <line x1="254" y1="78" x2="254" y2="104" stroke="currentColor" stroke-width="1.5"/>
+            <text x="254" y="122" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600" font-family="system-ui, sans-serif">Properti</text>
+
+            <text x="352" y="62" text-anchor="middle" font-size="20" font-family="ui-monospace, monospace" fill="var(--ink-muted)">:</text>
+
+            <!-- Token 3: value -->
+            <rect x="372" y="34" width="178" height="44" rx="6" fill="var(--code-bg)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="461" y="62" text-anchor="middle" font-size="18" font-family="ui-monospace, monospace" font-weight="600" fill="var(--accent)">#B4431E;</text>
+            <line x1="461" y1="78" x2="461" y2="104" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="461" y="122" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600" font-family="system-ui, sans-serif">Nilai</text>
+
+            <text x="574" y="63" text-anchor="middle" font-size="22" font-family="ui-monospace, monospace" fill="var(--ink-muted)">}</text>
+
+            <!-- Overall caption line -->
+            <line x1="36" y1="138" x2="604" y2="138" stroke="currentColor" opacity="0.28" stroke-width="1"/>
+            <text x="320" y="155" text-anchor="middle" fill="currentColor" opacity="0.78" font-size="11" font-family="system-ui, sans-serif">Properti dan nilai di dalam kurung kurawal disebut deklarasi CSS</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Setiap deklarasi selalu diakhiri titik koma (<code>;</code>) agar aturan berikutnya terbaca dengan benar.
+          </figcaption>
+        </figure>
+
+        <h3>1. File CSS eksternal (paling disarankan)</h3>
+        <p>
+          Simpan aturan gaya di file terpisah bernama <code>style.css</code> lalu panggil dari dalam <code>&lt;head&gt;</code> file HTML. Cara ini paling rapi karena satu file CSS bisa dipakai bersama oleh banyak halaman.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Menghubungkan style.css ke index.html</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>/* Isi file style.css */
+p {
+  color: #B4431E;
+  font-weight: 600;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;!-- Di dalam &lt;head&gt; pada index.html --&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;
+
+&lt;!-- Di dalam &lt;body&gt; --&gt;
+&lt;p&gt;Paragraf ini mengikuti warna dan ketebalan dari style.css.&lt;/p&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <p class="pv-p pv-accent-text">Paragraf ini mengikuti warna dan ketebalan dari style.css.</p>
+        </div>
+
+        <h3>2. Tag &lt;style&gt; di dalam &lt;head&gt; (internal)</h3>
+        <p>
+          Cocok bila kamu hanya membuat satu file HTML mandiri tanpa file tambahan (seperti halaman panduan offline ini).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>CSS internal di dalam &lt;head&gt;</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;style&gt;
+  body {
+    line-height: 1.65;
+  }
+&lt;/style&gt;</code></pre>
+        </div>
+
+        <h3>3. Atribut style="..." langsung di tag (inline)</h3>
+        <p>
+          Menempelkan CSS langsung pada satu elemen HTML. Hindari untuk tata letak utama karena sulit diubah massal saat halaman bertambah besar.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>CSS inline (pakai seperlunya saja)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>&lt;p style="color: #B4431E;"&gt;Teks berwarna aksen.&lt;/p&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="lesson" id="bab-2">
+        <div class="lesson-head">
+          <span class="chapter-num">02</span>
+          <h2>Selector dan spesifisitas</h2>
+        </div>
+        <p>
+          Selector menentukan elemen HTML mana yang menerima aturan CSS. Setiap jenis selector memiliki jangkauan dan tingkat kekuatan yang berbeda.
+        </p>
+
+        <h3>Selector elemen dan class (.nama)</h3>
+        <p>
+          Selector elemen (seperti <code>p</code>) berlaku untuk semua tag sejenis. Selector <strong>class</strong> (diawali titik <code>.</code>) hanya berlaku pada elemen yang diberi atribut <code>class="..."</code> dan bisa dipakai berulang kali.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Menarget semua paragraf vs class khusus</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>p { color: #1F1E1C; }
+
+.sorot {
+  padding: 8px 12px;
+  background: #FBF2EE;
+  color: #963414;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;p&gt;Paragraf biasa hanya terkena aturan tag p.&lt;/p&gt;
+&lt;p class="sorot"&gt;Paragraf dengan class="sorot" mendapat latar khusus.&lt;/p&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <p class="pv-p">Paragraf biasa hanya terkena aturan tag <code>p</code>.</p>
+          <p class="pv-highlight">Paragraf dengan class="sorot" mendapat latar dan warna khusus.</p>
+        </div>
+
+        <h3>Selector ID (#nama)</h3>
+        <p>
+          Diawali tanda pagar <code>#</code> untuk satu elemen unik pada halaman. Dalam praktik CSS modern, sebaiknya tetap gunakan <code>.class</code> untuk gaya dan simpan <code>id</code> untuk tautan anchor atau JavaScript.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Contoh selector ID</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>#utama {
+  max-width: 720px;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;main id="utama"&gt;
+  &lt;p&gt;Konten utama dengan lebar maksimal 720px.&lt;/p&gt;
+&lt;/main&gt;</code></pre>
+        </div>
+
+        <h3>Selector gabungan (turunan dan anak langsung)</h3>
+        <p>
+          Spasi (<code>nav a</code>) memilih seluruh <code>&lt;a&gt;</code> di dalam <code>&lt;nav&gt;</code> di kedalaman berapa pun, sedangkan tanda <code>&gt;</code> (<code>ul &gt; li</code>) hanya memilih anak langsung satu tingkat di bawahnya.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Tautan di dalam nav tanpa mengubah tautan luar</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>nav a {
+  color: #B4431E;
+  text-decoration: none;
+}
+
+ul &gt; li {
+  margin-bottom: 8px;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;nav&gt;
+  &lt;a href="#bab-1"&gt;Bab 01&lt;/a&gt;
+  &lt;a href="#bab-2"&gt;Bab 02&lt;/a&gt;
+  &lt;a href="#bab-3"&gt;Bab 03&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;p&gt;Tautan di luar menu: &lt;a href="#bab-11"&gt;Ringkasan properti&lt;/a&gt;.&lt;/p&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-nav-demo">
+            <a href="#bab-1">Bab 01</a>
+            <a href="#bab-2">Bab 02</a>
+            <a href="#bab-3">Bab 03</a>
+          </div>
+          <p class="pv-p pv-outside-link">
+            Tautan di luar menu (<a href="#bab-11">Ringkasan properti</a>) tetap memakai garis bawah normal.
+          </p>
+        </div>
+
+        <h3>Pseudo-class (:hover, :focus-visible, :last-child)</h3>
+        <p>
+          Pseudo-class (satu titik dua <code>:</code>) memberi gaya saat elemen berada pada kondisi tertentu, seperti diarahkan kursor (<code>:hover</code>), difokuskan lewat keyboard (<code>:focus-visible</code>), atau berada di urutan terakhir (<code>:last-child</code>).
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Contoh pseudo-class interaksi</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>button:hover {
+  background: #FBF2EE;
+  border-color: #B4431E;
+}
+
+button:focus-visible {
+  outline: 2px solid #B4431E;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;button type="button"&gt;Coba hover atau klik&lt;/button&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (arahkan kursor, tekan Tab, atau klik)</span>
+          <div class="pv-interactive-row">
+            <button type="button" class="pv-demo-btn" id="pvDemoBtn" aria-pressed="false">Coba hover atau klik</button>
+            <span class="pv-status-text" id="pvDemoStatus" role="status" aria-live="polite">Status: normal</span>
+          </div>
+        </div>
+
+        <h3>Pseudo-element (::before dan ::after)</h3>
+        <p>
+          Pseudo-element (dua titik dua <code>::</code>) menyisipkan hiasan kecil sebelum atau sesudah isi elemen tanpa menambah tag baru di HTML.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Menambah titik penanda lewat ::before</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #B4431E;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;span class="status"&gt;Materi siap dipelajari secara offline&lt;/span&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <span class="pv-dot-note">Materi siap dipelajari secara offline</span>
+        </div>
+
+        <h3>Urutan kekuatan (spesifisitas)</h3>
+        <p>
+          Jika dua aturan mengatur properti yang sama pada satu elemen, browser memakai aturan dengan <strong>spesifisitas</strong> paling tinggi. Bila kekuatannya sama, aturan yang tertulis paling bawah yang menang.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Class menang melawan selector elemen</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.penting { color: #B4431E; } /* spesifisitas lebih tinggi (menang) */
+p { color: #1F1E1C; }        /* spesifisitas lebih rendah */</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;p class="penting"&gt;Teks tetap berwarna aksen karena .penting lebih kuat.&lt;/p&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser untuk &lt;p class="penting"&gt;</span>
+          <p class="pv-p pv-accent-text">Teks tetap berwarna aksen karena selector .penting lebih kuat dari p.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Urutan kekuatan</th>
+                <th scope="col">Jenis selector</th>
+                <th scope="col">Catatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1 (terendah)</td>
+                <td>Elemen (<code>p</code>, <code>h2</code>)</td>
+                <td>Cocok untuk aturan dasar global.</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Class (<code>.btn</code>), atribut, pseudo-class</td>
+                <td>Pilihan utama untuk styling komponen sehari-hari.</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>ID (<code>#header</code>)</td>
+                <td>Jarang dipakai di CSS karena terlalu kuat dan sulit ditimpa.</td>
+              </tr>
+              <tr>
+                <td>4 (tertinggi)</td>
+                <td>Inline <code>style="..."</code></td>
+                <td>Hindari <code>!important</code> kecuali terpaksa menimpa gaya pihak ketiga.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="lesson" id="bab-3">
+        <div class="lesson-head">
+          <span class="chapter-num">03</span>
+          <h2>Box model dan box-sizing</h2>
+        </div>
+        <p>
+          Setiap elemen HTML dianggap sebagai kotak berlapis yang terdiri atas empat bagian: <strong>content</strong> (isi), <strong>padding</strong> (ruang dalam), <strong>border</strong> (garis tepi), dan <strong>margin</strong> (jarak luar terhadap elemen lain).
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 248" width="640" height="248" role="img" aria-label="Diagram CSS Box Model dari lapisan terluar margin, lalu border, padding, hingga content di tengah">
+            <!-- margin -->
+            <rect x="60" y="16" width="520" height="216" rx="6" fill="var(--bg)" stroke="var(--control-border)" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <text x="320" y="38" text-anchor="middle" fill="var(--ink-muted)" font-size="12" font-weight="600" font-family="ui-monospace, monospace">margin (jarak luar)</text>
+
+            <!-- border -->
+            <rect x="112" y="52" width="416" height="148" rx="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2"/>
+            <text x="320" y="73" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700" font-family="ui-monospace, monospace">border (garis tepi)</text>
+
+            <!-- padding -->
+            <rect x="160" y="86" width="320" height="84" rx="4" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.2"/>
+            <text x="320" y="106" text-anchor="middle" fill="var(--ink-muted)" font-size="11.5" font-weight="600" font-family="ui-monospace, monospace">padding (ruang dalam)</text>
+
+            <!-- content -->
+            <rect x="210" y="118" width="220" height="36" rx="3" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="320" y="141" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700" font-family="ui-monospace, monospace">content (width x height)</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Dengan <code>box-sizing: border-box</code>, nilai <code>width</code> sudah mencakup <code>padding</code> dan <code>border</code>.
+          </figcaption>
+        </figure>
+
+        <h3>Penerapan padding, border, dan margin</h3>
+        <p>
+          <code>padding</code> memberi ruang bernapas di dalam garis tepi kotak, <code>border</code> menggambar garis tepi, dan <code>margin</code> mendorong elemen lain agar tidak menempel.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Memberi padding, border, dan margin pada kotak</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.kotak {
+  padding: 18px;
+  border: 2px solid #B4431E;
+  margin: 16px;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="kotak"&gt;
+  Isi konten (dikelilingi padding 18px dan border 2px)
+&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (area putus-putus = ruang margin)</span>
+          <div class="pv-margin-zone">
+            <div class="pv-box-sample">
+              <div class="pv-box-inner">Isi konten (dikelilingi padding 18px dan border 2px)</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Penulisan singkat (shorthand) 1, 2, 3, dan 4 nilai</h3>
+        <p>
+          Daripada menulis empat properti terpisah (<code>padding-top</code>, <code>padding-right</code>, dst.), kamu bisa meringkasnya searah jarum jam: atas, kanan, bawah, kiri.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Shorthand padding dan margin</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.kartu {
+  padding: 16px;               /* semua sisi 16px */
+  padding: 12px 20px;          /* atas-bawah 12px, kiri-kanan 20px */
+  margin: 0 auto 24px;         /* atas 0, kiri-kanan auto (tengah), bawah 24px */
+  padding: 8px 12px 16px 20px; /* atas, kanan, bawah, kiri */
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="kartu"&gt;Kotak dengan padding dan margin shorthand.&lt;/div&gt;</code></pre>
+        </div>
+
+        <h3>Kenapa box-sizing: border-box wajib dipakai</h3>
+        <p>
+          Secara bawaan (<code>content-box</code>), nilai <code>padding</code> dan <code>border</code> akan <strong>menambah</strong> lebar kotak di luar <code>width</code> sehingga layout sering meleset. Pasang reset berikut di baris paling atas CSS agar <code>width</code> menjadi ukuran total yang pasti.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Reset box-sizing di awal CSS</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+.kotak {
+  width: 220px;
+  padding: 16px;
+  border: 2px solid #B4431E;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="kotak"&gt;Lebar total tetap 220px berkat border-box.&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Perbandingan lebar nyata (keduanya width: 220px, padding: 16px, border: 2px)</span>
+          <div class="pv-sizing-stack">
+            <div class="pv-sizing-box pv-sizing-content">
+              content-box (default)<br>Lebar total = 256px
+            </div>
+            <div class="pv-sizing-box pv-sizing-border">
+              border-box (disarankan)<br>Lebar total = tetap 220px
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="lesson" id="bab-4">
+        <div class="lesson-head">
+          <span class="chapter-num">04</span>
+          <h2>Satuan ukuran, warna, dan variabel CSS</h2>
+        </div>
+        <p>
+          CSS menyediakan berbagai satuan ukuran, format penulisan warna, dan variabel agar tampilan konsisten serta mudah diubah ke mode gelap atau terang.
+        </p>
+
+        <h3>Satuan lebar: px vs persen (%)</h3>
+        <p>
+          <code>px</code> bersifat kaku (selalu sama di semua layar), sedangkan <code>%</code> mengikuti lebar elemen induknya.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Membandingkan satuan tetap (px) dan fleksibel (%)</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.tetap    { width: 120px; }
+.setengah { width: 50%; }
+.penuh    { width: 100%; }</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="tetap"&gt;120px&lt;/div&gt;
+&lt;div class="setengah"&gt;50%&lt;/div&gt;
+&lt;div class="penuh"&gt;100%&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-bar-list">
+            <div class="pv-bar-track"><div class="pv-bar-fill pv-bar-px">120px</div></div>
+            <div class="pv-bar-track"><div class="pv-bar-fill pv-bar-half">50%</div></div>
+            <div class="pv-bar-track"><div class="pv-bar-fill pv-bar-full">100%</div></div>
+          </div>
+        </div>
+
+        <h3>Satuan huruf: rem (relatif ke ukuran akar)</h3>
+        <p>
+          Gunakan <code>rem</code> untuk ukuran teks agar ikut membesar jika pengguna menaikkan ukuran huruf bawaan browser (umumnya <code>1rem = 16px</code>).
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Skala ukuran teks memakai rem</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.kecil  { font-size: 0.875rem; } /* 14px */
+.normal { font-size: 1rem; }     /* 16px */
+.besar  { font-size: 1.25rem; }  /* 20px */</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;p class="kecil"&gt;0.875rem (keterangan kecil)&lt;/p&gt;
+&lt;p class="normal"&gt;1rem (ukuran paragraf standar)&lt;/p&gt;
+&lt;p class="besar"&gt;1.25rem (subjudul lebih menonjol)&lt;/p&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-rem-scale">
+            <span class="pv-rem-sm">0.875rem (keterangan kecil)</span>
+            <span class="pv-rem-md">1rem (ukuran paragraf standar)</span>
+            <span class="pv-rem-lg">1.25rem (subjudul lebih menonjol)</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Satuan lain</th>
+                <th scope="col">Arti singkat</th>
+                <th scope="col">Kapan dipakai</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>fr</code></td>
+                <td>Pecahan ruang sisa pada CSS Grid.</td>
+                <td>Membagi kolom secara proporsional.</td>
+              </tr>
+              <tr>
+                <td><code>vw</code> / <code>dvh</code></td>
+                <td>Persentase lebar atau tinggi layar dinamis.</td>
+                <td>Bagian tinggi penuh (lebih aman dari <code>100vh</code> di ponsel).</td>
+              </tr>
+              <tr>
+                <td><code>clamp(min, ideal, max)</code></td>
+                <td>Ukuran cair dengan batas bawah dan atas.</td>
+                <td>Judul responsif tanpa banyak media query.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Format penulisan warna (Hex, RGB, dan HSL)</h3>
+        <p>
+          Tiga format warna berikut paling sering dipakai di CSS. Kamu bisa menambahkan garis miring (<code>/ 0.22</code>) pada <code>rgb()</code> atau <code>hsl()</code> untuk mengatur transparansi.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Hex, RGB transparan, dan HSL</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.aksen-hex { background: #B4431E; }
+.aksen-rgb { background: rgb(180 67 30 / 0.22); }
+.aksen-hsl { background: hsl(15 71% 41%); }</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="aksen-hex"&gt;Hex&lt;/div&gt;
+&lt;div class="aksen-rgb"&gt;RGB + transparansi&lt;/div&gt;
+&lt;div class="aksen-hsl"&gt;HSL&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-swatches">
+            <div class="pv-swatch">
+              <div class="pv-swatch-chip pv-swatch-hex"></div>
+              <div class="pv-swatch-meta">#B4431E<span>Hex (ringkas)</span></div>
+            </div>
+            <div class="pv-swatch">
+              <div class="pv-swatch-chip pv-swatch-rgb"></div>
+              <div class="pv-swatch-meta">rgb(180 67 30 / 0.22)<span>RGB + transparansi</span></div>
+            </div>
+            <div class="pv-swatch">
+              <div class="pv-swatch-chip pv-swatch-hsl"></div>
+              <div class="pv-swatch-meta">hsl(15 71% 41%)<span>HSL (mudah diatur)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Variabel CSS (Custom Properties)</h3>
+        <p>
+          Simpan warna dan ukuran yang sering dipakai di dalam <code>:root</code> dengan awalan <code>--</code>, lalu panggil memakai <code>var(--nama)</code>.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Mendefinisikan dan memakai variabel CSS</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>:root {
+  --bg: #FAF9F6;
+  --ink: #1F1E1C;
+  --accent: #B4431E;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;body&gt;
+  &lt;p&gt;Latar dan warna teks mengikuti variabel di :root.&lt;/p&gt;
+&lt;/body&gt;</code></pre>
+        </div>
+
+        <h3>Mengganti tema gelap lewat variabel</h3>
+        <p>
+          Dengan variabel CSS, membuat mode gelap cukup dengan menimpa nilai variabel pada satu selektor (misalnya <code>html[data-theme="dark"]</code>) tanpa mengulang aturan komponen satu per satu.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Menimpa variabel untuk mode gelap</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>html[data-theme="dark"] {
+  --bg: #161513;
+  --ink: #EAE7E1;
+  --accent: #E87B54;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;html lang="id" data-theme="dark"&gt;
+  &lt;!-- seluruh elemen otomatis memakai nilai variabel gelap --&gt;
+&lt;/html&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (coba klik ikon bulan/matahari di kanan atas)</span>
+          <div class="pv-theme-card">
+            <strong>Kotak ini memakai variabel CSS.</strong> Warna latar, garis tepi, dan teks otomatis menyesuaikan tema terang atau gelap.
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="lesson" id="bab-5">
+        <div class="lesson-head">
+          <span class="chapter-num">05</span>
+          <h2>Tipografi dan keterbacaan teks</h2>
+        </div>
+        <p>
+          Sebagian besar isi web adalah teks. Mengatur jenis huruf, ukuran, jarak baris, dan lebar paragraf langsung membuat halaman nyaman dibaca tanpa efek dekoratif berlebihan.
+        </p>
+
+        <h3>Jenis huruf (font-family)</h3>
+        <p>
+          Tuliskan beberapa nama huruf berurutan sebagai cadangan (<em>fallback</em>) dan akhiri dengan keluarga generik (<code>serif</code>, <code>sans-serif</code>, atau <code>monospace</code>).
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Tiga keluarga font utama di CSS</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.judul { font-family: Georgia, Cambria, serif; }
+.isi   { font-family: system-ui, -apple-system, sans-serif; }
+.kode  { font-family: ui-monospace, Consolas, monospace; }</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;p class="judul"&gt;Serif (Georgia): cocok untuk judul.&lt;/p&gt;
+&lt;p class="isi"&gt;Sans-serif (system-ui): bersih untuk teks isi.&lt;/p&gt;
+&lt;p class="kode"&gt;Monospace (Consolas): cocok untuk kode.&lt;/p&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-font-list">
+            <span class="pv-font-serif">Serif (Georgia): cocok untuk judul bernuansa buku atau artikel.</span>
+            <span class="pv-font-sans">Sans-serif (system-ui): bersih dan mudah dipindai untuk teks isi.</span>
+            <span class="pv-font-mono">Monospace (Consolas): lebar tiap huruf sama, cocok untuk kode.</span>
+          </div>
+        </div>
+
+        <h3>Ukuran (font-size) dan ketebalan (font-weight)</h3>
+        <p>
+          Gunakan <code>font-weight</code> dari <code>400</code> (normal) hingga <code>700</code> (tebal), dan <code>clamp()</code> agar judul menyesuaikan lebar layar secara mulus.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Ukuran responsif dan ketebalan teks</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.judul-responsif {
+  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.8rem);
+  font-weight: 700;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;h2 class="judul-responsif"&gt;Judul yang membesar di layar lebar&lt;/h2&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-weight-row">
+            <span style="font-weight: 400;">font-weight: 400 (normal)</span>
+            <span style="font-weight: 600;">font-weight: 600 (semi-tebal)</span>
+            <span style="font-weight: 700;">font-weight: 700 (tebal)</span>
+          </div>
+        </div>
+
+        <h3>Jarak antar baris (line-height) dan lebar baris (ch)</h3>
+        <p>
+          Tulis <code>line-height</code> tanpa satuan (sekitar <code>1.5</code> sampai <code>1.7</code> untuk paragraf) dan batasi lebar teks dengan <code>max-width: 66ch</code> agar mata tidak lelah mengikuti baris terlalu panjang.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Tinggi baris dan batas lebar paragraf</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>p {
+  line-height: 1.65;
+  max-width: 66ch;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;p&gt;Ruang antar baris yang cukup memudahkan mata berpindah ke baris berikutnya.&lt;/p&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Perbandingan line-height</span>
+          <div class="pv-lh-grid">
+            <div class="pv-lh-card">
+              <span class="pv-lh-tag">line-height: 1.12 (terlalu rapat)</span>
+              <p class="pv-lh-tight">Baris yang terlalu dempet membuat mata cepat lelah saat membaca kalimat panjang di layar.</p>
+            </div>
+            <div class="pv-lh-card">
+              <span class="pv-lh-tag">line-height: 1.7 (nyaman dibaca)</span>
+              <p class="pv-lh-comfy">Ruang antar baris yang cukup memudahkan mata berpindah ke baris berikutnya tanpa tersesat.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3>Perataan teks (text-align) dan kontras warna</h3>
+        <p>
+          Gunakan <code>text-align: left</code> untuk paragraf panjang, <code>center</code> seperlunya untuk keterangan singkat, dan <code>right</code> untuk angka di tabel. Pastikan kontras teks terhadap latar minimal <strong>4.5:1</strong> (teks normal) dan <strong>3:1</strong> (teks besar 18px+) sesuai WCAG AA.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Contoh text-align</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.kiri   { text-align: left; }
+.tengah { text-align: center; }
+.kanan  { text-align: right; }</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="kiri"&gt;Rata kiri&lt;/div&gt;
+&lt;div class="tengah"&gt;Rata tengah&lt;/div&gt;
+&lt;div class="kanan"&gt;Rata kanan&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-align-list">
+            <div class="pv-align-box pv-align-left">Rata kiri (text-align: left)</div>
+            <div class="pv-align-box pv-align-center">Rata tengah (text-align: center)</div>
+            <div class="pv-align-box pv-align-right">Rata kanan (text-align: right)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="lesson" id="bab-6">
+        <div class="lesson-head">
+          <span class="chapter-num">06</span>
+          <h2>Display, position, dan overflow</h2>
+        </div>
+        <p>
+          Properti <code>display</code> mengatur bagaimana sebuah kotak mengalir di halaman, <code>position</code> menentukan cara penempatannya, dan <code>overflow</code> menangani konten yang melebihi ukuran wadah.
+        </p>
+
+        <h3>Display: block vs inline</h3>
+        <p>
+          Elemen <code>block</code> (seperti <code>&lt;div&gt;</code> dan <code>&lt;p&gt;</code>) selalu memulai baris baru dan memenuhi lebar wadah. Elemen <code>inline</code> (seperti <code>&lt;span&gt;</code> dan <code>&lt;a&gt;</code>) mengalir sejajar mengikuti teks dan mengabaikan <code>width</code>/<code>height</code>.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Mengubah perilaku alur dengan display</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.baris-penuh { display: block; }
+.sejajar     { display: inline; }
+.sembunyi    { display: none; } /* hilang dari tata letak */</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="baris-penuh"&gt;display: block (baris 1)&lt;/div&gt;
+&lt;div class="baris-penuh"&gt;display: block (baris 2)&lt;/div&gt;
+
+&lt;span class="sejajar"&gt;inline 1&lt;/span&gt;
+&lt;span class="sejajar"&gt;inline 2&lt;/span&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-display-stack">
+            <div>
+              <div class="pv-block-item">display: block (baris 1 penuh)</div>
+              <div class="pv-block-item" style="margin-top: 6px;">display: block (turun ke baris 2)</div>
+            </div>
+            <div class="pv-inline-row">
+              <span class="pv-inline-chip">inline 1</span>
+              <span class="pv-inline-chip">inline 2</span>
+              <span class="pv-inline-chip">inline 3</span>
+            </div>
+          </div>
+        </div>
+
+        <h3>Position: relative dan absolute</h3>
+        <p>
+          Pola paling umum untuk menempelkan label di pojok kartu adalah memasang <code>position: relative</code> pada wadah induk, lalu <code>position: absolute</code> pada elemen anak.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Menempelkan badge di pojok kanan atas kartu</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.kartu {
+  position: relative;
+}
+
+.lencana {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="kartu"&gt;
+  &lt;span class="lencana"&gt;BARU&lt;/span&gt;
+  Kartu ini memakai position: relative.
+&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-pos-card">
+            <span class="pv-pos-badge">BARU</span>
+            Kartu ini memakai <code>position: relative</code> sehingga lencana menempel tepat di pojok kanan atasnya.
+          </div>
+        </div>
+
+        <h3>Ringkasan semua nilai position</h3>
+        <p>
+          Bilah atas halaman panduan ini memakai <code>position: sticky; top: 0;</code> agar tetap menempel saat kamu menggulir ke bawah.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Nilai position</th>
+                <th scope="col">Perilaku</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>static</code></td>
+                <td>Default; mengikuti urutan normal HTML (<code>top</code>/<code>z-index</code> tidak berpengaruh).</td>
+              </tr>
+              <tr>
+                <td><code>relative</code></td>
+                <td>Tetap di tempat asalnya, namun bisa menjadi acuan posisi bagi anak <code>absolute</code>.</td>
+              </tr>
+              <tr>
+                <td><code>absolute</code></td>
+                <td>Keluar dari alur normal dan menempel ke induk terdekat yang bukan <code>static</code>.</td>
+              </tr>
+              <tr>
+                <td><code>fixed</code></td>
+                <td>Menempel di layar (viewport) meski halaman digulir.</td>
+              </tr>
+              <tr>
+                <td><code>sticky</code></td>
+                <td>Normal dulu, lalu menempel saat mencapai batas <code>top</code> ketika digulir.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Mengatasi konten meluber dengan overflow-x: auto</h3>
+        <p>
+          Untuk blok kode atau tabel lebar di layar ponsel, pasang <code>overflow-x: auto;</code> pada wadahnya agar hanya bagian tersebut yang menggulir ke samping, bukan seluruh halaman.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Scroll samping aman pada wadah konten lebar</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.wadah-tabel {
+  overflow-x: auto;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="wadah-tabel"&gt;
+  &lt;table&gt;...&lt;/table&gt;
+&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (bisa digeser ke samping saat layar sempit)</span>
+          <div class="pv-scroll-box">
+            <div class="pv-scroll-wide">Kolom 1: HTML | Kolom 2: CSS | Kolom 3: JavaScript | Kolom 4: Node.js | Kolom 5: Git</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="lesson" id="bab-7">
+        <div class="lesson-head">
+          <span class="chapter-num">07</span>
+          <h2>Flexbox (tata letak satu dimensi)</h2>
+        </div>
+        <p>
+          <strong>Flexbox</strong> menyusun elemen dalam satu arah: satu baris (<em>row</em>) atau satu kolom (<em>column</em>). Pahami dua sumbunya agar tidak tertukar antara <code>justify-content</code> dan <code>align-items</code>:
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 192" width="640" height="192" role="img" aria-label="Ilustrasi sumbu Flexbox: sumbu utama mendatar diatur oleh justify-content, dan sumbu silang tegak diatur oleh align-items">
+            <!-- Main axis label & arrow -->
+            <text x="352" y="16" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700" font-family="system-ui, sans-serif">Main axis (justify-content)</text>
+            <line x1="108" y1="28" x2="584" y2="28" stroke="var(--accent)" stroke-width="2"/>
+            <polygon points="584,23 596,28 584,33" fill="var(--accent)"/>
+
+            <!-- Cross axis label & arrow -->
+            <text x="44" y="98" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700" font-family="system-ui, sans-serif">Cross axis</text>
+            <text x="44" y="114" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5" font-family="ui-monospace, monospace">(align-items)</text>
+            <line x1="92" y1="46" x2="92" y2="152" stroke="currentColor" stroke-width="1.8"/>
+            <polygon points="87,152 92,164 97,152" fill="currentColor"/>
+
+            <!-- Flex container -->
+            <rect x="108" y="46" width="488" height="118" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+            <!-- Flex items -->
+            <rect x="136" y="72" width="120" height="66" rx="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+            <text x="196" y="109" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600" font-family="ui-monospace, monospace">Item 1</text>
+
+            <rect x="284" y="64" width="120" height="82" rx="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+            <text x="344" y="109" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600" font-family="ui-monospace, monospace">Item 2</text>
+
+            <rect x="432" y="76" width="120" height="58" rx="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+            <text x="492" y="109" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600" font-family="ui-monospace, monospace">Item 3</text>
+
+            <text x="352" y="182" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="ui-monospace, monospace">display: flex; flex-direction: row (default)</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Saat <code>flex-direction: row</code>, <code>justify-content</code> mengatur posisi kiri-kanan dan <code>align-items</code> mengatur posisi atas-bawah.
+          </figcaption>
+        </figure>
+
+        <h3>Menyejajarkan item dengan display: flex dan gap</h3>
+        <p>
+          Cukup pasang <code>display: flex</code> pada elemen induk agar seluruh anak langsungnya berjejer ke samping, lalu gunakan <code>gap</code> untuk jarak antar item tanpa perlu margin manual.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Deretan item sejajar dengan gap</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.baris {
+  display: flex;
+  gap: 10px;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="baris"&gt;
+  &lt;div&gt;HTML&lt;/div&gt;
+  &lt;div&gt;CSS&lt;/div&gt;
+  &lt;div&gt;JavaScript&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-flex-row">
+            <div class="pv-flex-item">HTML</div>
+            <div class="pv-flex-item">CSS</div>
+            <div class="pv-flex-item">JavaScript</div>
+          </div>
+        </div>
+
+        <h3>Mengizinkan turun baris (flex-wrap: wrap)</h3>
+        <p>
+          Secara bawaan Flexbox memaksa semua item tetap di satu baris. Tambahkan <code>flex-wrap: wrap</code> agar item otomatis turun ke baris berikutnya ketika ruang menyempit.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Membungkus item otomatis saat sempit</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.daftar-tag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="daftar-tag"&gt;
+  &lt;span&gt;HTML&lt;/span&gt;
+  &lt;span&gt;CSS&lt;/span&gt;
+  &lt;span&gt;Flexbox&lt;/span&gt;
+  &lt;span&gt;Grid&lt;/span&gt;
+  &lt;span&gt;Responsif&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (wadah sempit 280px)</span>
+          <div class="pv-flex-wrap-box">
+            <div class="pv-flex-item">HTML</div>
+            <div class="pv-flex-item">CSS</div>
+            <div class="pv-flex-item">Flexbox</div>
+            <div class="pv-flex-item">Grid</div>
+            <div class="pv-flex-item">Responsif</div>
+          </div>
+        </div>
+
+        <h3>Pola bilah navigasi (space-between dan center)</h3>
+        <p>
+          Kombinasi <code>justify-content: space-between</code> dan <code>align-items: center</code> mendorong logo ke kiri, menu ke kanan, dan meratakan keduanya tepat di tengah secara vertikal.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Pola navbar dengan Flexbox</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;header class="topbar"&gt;
+  &lt;strong&gt;Belajar Mandiri&lt;/strong&gt;
+  &lt;nav&gt;Beranda · Materi · Ringkasan&lt;/nav&gt;
+&lt;/header&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-mini-nav">
+            <strong>Belajar Mandiri</strong>
+            <div class="pv-mini-nav-links">
+              <span>Beranda</span>
+              <span>Materi</span>
+              <span>Ringkasan</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab">
+          <h3 class="lab-title">Coba perataan Flexbox langsung</h3>
+          <p class="lab-desc">
+            Klik nilai <code>justify-content</code> (sumbu mendatar) dan <code>align-items</code> (sumbu tegak) untuk melihat posisi ketiga kotak berubah.
+          </p>
+          <div class="lab-row" role="group" aria-label="Pilih justify-content">
+            <span class="lab-row-label">justify-content</span>
+            <button type="button" class="lab-opt" data-prop="justify" data-val="flex-start" aria-pressed="true">flex-start</button>
+            <button type="button" class="lab-opt" data-prop="justify" data-val="center" aria-pressed="false">center</button>
+            <button type="button" class="lab-opt" data-prop="justify" data-val="space-between" aria-pressed="false">space-between</button>
+            <button type="button" class="lab-opt" data-prop="justify" data-val="flex-end" aria-pressed="false">flex-end</button>
+          </div>
+          <div class="lab-row" role="group" aria-label="Pilih align-items">
+            <span class="lab-row-label">align-items</span>
+            <button type="button" class="lab-opt" data-prop="align" data-val="flex-start" aria-pressed="false">flex-start</button>
+            <button type="button" class="lab-opt" data-prop="align" data-val="center" aria-pressed="true">center</button>
+            <button type="button" class="lab-opt" data-prop="align" data-val="flex-end" aria-pressed="false">flex-end</button>
+          </div>
+          <div class="flex-stage" id="flexStage" style="justify-content: flex-start; align-items: center;">
+            <div class="flex-box flex-box-1">1</div>
+            <div class="flex-box flex-box-2">2</div>
+            <div class="flex-box flex-box-3">3</div>
+          </div>
+          <pre class="lab-code" id="flexCode">display: flex;
+justify-content: flex-start;
+align-items: center;</pre>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="lesson" id="bab-8">
+        <div class="lesson-head">
+          <span class="chapter-num">08</span>
+          <h2>CSS Grid (tata letak dua dimensi)</h2>
+        </div>
+        <p>
+          <strong>CSS Grid</strong> mengatur baris sekaligus kolom secara bersamaan. Alat ini paling kuat untuk kerangka halaman (sidebar + konten utama) maupun galeri kartu yang menyesuaikan jumlah kolom secara otomatis.
+        </p>
+
+        <h3>Membagi kolom dengan satuan fr</h3>
+        <p>
+          Satuan <code>fr</code> (<em>fraction</em>) membagi ruang kosong sesuai perbandingan. Misalnya <code>1fr 2fr</code> berarti kolom kedua dua kali lebih lebar dari kolom pertama.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Grid dua kolom proporsional (1fr : 2fr)</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.dua-kolom {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="dua-kolom"&gt;
+  &lt;div&gt;1fr&lt;/div&gt;
+  &lt;div&gt;2fr (2x lebih lebar)&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-grid-ratio">
+            <div class="pv-grid-cell pv-grid-cell-accent">1fr</div>
+            <div class="pv-grid-cell">2fr (2x lebih lebar)</div>
+          </div>
+        </div>
+
+        <h3>Layout sidebar tetap + konten utama fleksibel</h3>
+        <p>
+          Pola ini dipakai di halaman panduan ini: kolom kiri memakai lebar tetap, sementara kolom kanan mengambil seluruh ruang tersisa dengan <code>minmax(0, 1fr)</code>.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Kerangka halaman sidebar + konten</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 48px;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="layout"&gt;
+  &lt;aside&gt;Sidebar (tetap)&lt;/aside&gt;
+  &lt;main&gt;Konten utama&lt;/main&gt;
+&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (versi mini)</span>
+          <div class="pv-grid-layout">
+            <div class="pv-grid-cell pv-grid-cell-accent">Sidebar (tetap)</div>
+            <div class="pv-grid-cell">Konten utama (minmax(0, 1fr))</div>
+          </div>
+        </div>
+        <div class="note">
+          <span class="note-title">Gunakan minmax(0, 1fr), bukan sekadar 1fr</span>
+          <p>
+            Menulis <code>minmax(0, 1fr)</code> mencegah blok kode atau tabel lebar memaksa kolom grid ikut meluber keluar layar pada perangkat kecil.
+          </p>
+        </div>
+
+        <h3>Grid responsif otomatis (auto-fit dan minmax)</h3>
+        <p>
+          Dengan satu baris aturan <code>repeat(auto-fit, minmax(120px, 1fr))</code>, browser otomatis menghitung berapa kolom yang muat tanpa perlu menulis media query manual.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Galeri kartu otomatis menyesuaikan jumlah kolom</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.galeri {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="galeri"&gt;
+  &lt;div&gt;Kartu 1&lt;/div&gt;
+  &lt;div&gt;Kartu 2&lt;/div&gt;
+  &lt;div&gt;Kartu 3&lt;/div&gt;
+  &lt;div&gt;Kartu 4&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (coba ubah lebar jendela browser)</span>
+          <div class="pv-grid-auto">
+            <div class="pv-grid-cell">Kartu 1</div>
+            <div class="pv-grid-cell">Kartu 2</div>
+            <div class="pv-grid-cell">Kartu 3</div>
+            <div class="pv-grid-cell">Kartu 4</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="lesson" id="bab-9">
+        <div class="lesson-head">
+          <span class="chapter-num">09</span>
+          <h2>Desain responsif dan media query</h2>
+        </div>
+        <p>
+          <strong>Media query</strong> mengubah aturan CSS saat lebar layar menyempit atau sesuai pengaturan sistem pengguna. Letakkan titik patah (<em>breakpoint</em>) pada lebar di mana tata letak mulai terasa sesak, bukan terpaku pada merek ponsel tertentu.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 184" width="640" height="184" role="img" aria-label="Ilustrasi tata letak responsif: pada desktop minimal 720px tampil dua kolom sidebar dan konten utama, pada ponsel di bawah 720px menumpuk menjadi satu kolom">
+            <!-- Desktop frame -->
+            <text x="174" y="22" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700" font-family="system-ui, sans-serif">Desktop (&gt;= 720px): 2 kolom</text>
+            <rect x="24" y="34" width="300" height="132" rx="7" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
+            <rect x="36" y="46" width="276" height="22" rx="4" fill="var(--code-bg)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="174" y="61" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="ui-monospace, monospace">header</text>
+            <rect x="36" y="76" width="82" height="78" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+            <text x="77" y="119" text-anchor="middle" fill="var(--accent-soft-ink)" font-size="11" font-weight="600" font-family="ui-monospace, monospace">sidebar</text>
+            <rect x="126" y="76" width="186" height="78" rx="4" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.2"/>
+            <text x="219" y="119" text-anchor="middle" fill="currentColor" font-size="11" font-family="ui-monospace, monospace">konten utama</text>
+
+            <!-- Arrow -->
+            <text x="375" y="88" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700" font-family="ui-monospace, monospace">@media</text>
+            <line x1="344" y1="100" x2="394" y2="100" stroke="var(--accent)" stroke-width="2"/>
+            <polygon points="394,95 406,100 394,105" fill="var(--accent)"/>
+
+            <!-- Phone frame -->
+            <text x="521" y="22" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700" font-family="system-ui, sans-serif">Ponsel (&lt; 720px): 1 kolom</text>
+            <rect x="426" y="34" width="190" height="132" rx="10" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
+            <rect x="440" y="46" width="162" height="22" rx="4" fill="var(--code-bg)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="521" y="61" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="ui-monospace, monospace">header</text>
+            <rect x="440" y="76" width="162" height="34" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+            <text x="521" y="97" text-anchor="middle" fill="var(--accent-soft-ink)" font-size="11" font-weight="600" font-family="ui-monospace, monospace">sidebar / menu</text>
+            <rect x="440" y="118" width="162" height="36" rx="4" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.2"/>
+            <text x="521" y="140" text-anchor="middle" fill="currentColor" font-size="11" font-family="ui-monospace, monospace">konten utama</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Tata letak berpindah dari dua kolom menjadi satu kolom bertumpuk saat ruang horizontal menyempit.
+          </figcaption>
+        </figure>
+
+        <h3>Gambar fleksibel agar tidak meluber</h3>
+        <p>
+          Aturan dua baris ini wajib ada agar gambar berukuran besar otomatis menyusut mengikuti lebar layar ponsel tanpa terpotong.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Membuat semua gambar responsif</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>img {
+  max-width: 100%;
+  height: auto;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;img src="gambar/banner.jpg" alt="Ilustrasi halaman" width="800" height="400"&gt;</code></pre>
+        </div>
+
+        <h3>Menumpuk kolom pada layar sempit (@media max-width)</h3>
+        <p>
+          Saat lebar layar turun di bawah batas <code>max-width</code>, ubah grid dua kolom menjadi satu kolom penuh.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">2 kolom menjadi 1 kolom di layar kecil</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.dua-kolom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .dua-kolom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="dua-kolom"&gt;
+  &lt;div&gt;Kolom A&lt;/div&gt;
+  &lt;div&gt;Kolom B&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (2 kolom di desktop, otomatis menumpuk di layar &lt;= 600px)</span>
+          <div class="pv-resp-grid">
+            <div class="pv-grid-cell pv-grid-cell-accent">Kolom A</div>
+            <div class="pv-grid-cell">Kolom B</div>
+          </div>
+        </div>
+
+        <h3>Menghormati preferensi kurangi gerakan (prefers-reduced-motion)</h3>
+        <p>
+          Sebagian pengguna menyalakan opsi pengurangan animasi di sistem operasi agar tidak pusing. Bungkus transisi atau animasi dengan media query berikut:
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Transisi aktif hanya jika pengguna mengizinkan</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition: background-color 140ms ease;
+  }
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;button type="button"&gt;Simpan perubahan&lt;/button&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="lesson" id="bab-10">
+        <div class="lesson-head">
+          <span class="chapter-num">10</span>
+          <h2>Transisi, transform, dan animasi</h2>
+        </div>
+        <p>
+          Gerakan kecil yang singkat membantu pengguna merasakan respons interaksi. Utamakan properti ringan seperti <code>transform</code> dan <code>opacity</code> agar animasi tetap mulus di semua perangkat.
+        </p>
+
+        <h3>Transisi halus antar status (transition)</h3>
+        <p>
+          <code>transition</code> menghaluskan perpindahan dari kondisi awal ke kondisi baru (misalnya saat kursor diarahkan ke elemen) dalam durasi tertentu, biasanya <code>120ms</code> sampai <code>200ms</code>.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Transisi warna latar saat hover</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.pil {
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pil:hover {
+  background-color: #B4431E;
+  color: #FFFFFF;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;span class="pil"&gt;Arahkan kursor ke sini&lt;/span&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (arahkan kursor ke kotak di bawah)</span>
+          <span class="pv-trans-pill">Arahkan kursor ke sini</span>
+        </div>
+
+        <h3>Menggeser, memperbesar, atau memutar ringan (transform)</h3>
+        <p>
+          <code>transform</code> mengubah posisi visual, skala, atau sudut elemen tanpa menggeser elemen tetangga di sekitarnya.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Tiga fungsi transform yang sering dipakai</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>.naik:hover   { transform: translateY(-4px); }
+.besar:hover  { transform: scale(1.04); }
+.miring:hover { transform: rotate(3deg); }</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="naik"&gt;translateY(-4px)&lt;/div&gt;
+&lt;div class="besar"&gt;scale(1.04)&lt;/div&gt;
+&lt;div class="miring"&gt;rotate(3deg)&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser (arahkan kursor ke tiap kartu)</span>
+          <div class="pv-transform-grid">
+            <div class="pv-transform-card pv-tf-lift">translateY(-4px)</div>
+            <div class="pv-transform-card pv-tf-scale">scale(1.04)</div>
+            <div class="pv-transform-card pv-tf-rotate">rotate(3deg)</div>
+          </div>
+        </div>
+
+        <h3>Animasi bertahap dengan @keyframes</h3>
+        <p>
+          Jika sebuah elemen perlu beranimasi saat pertama muncul (tanpa menunggu hover), tentukan langkah awal (<code>from</code>) hingga akhir (<code>to</code>) di <code>@keyframes</code> lalu pasang memakai properti <code>animation</code>.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="css">CSS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Animasi muncul halus dengan @keyframes</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="css" role="tabpanel"><code>@keyframes muncul {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.pesan {
+  animation: muncul 320ms ease;
+}</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="pesan"&gt;Pesan muncul dengan opacity + translateY.&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di browser</span>
+          <div class="pv-anim-row">
+            <button type="button" class="pv-demo-btn" id="pvReplayAnim">Putar ulang animasi</button>
+            <div class="pv-anim-card" id="pvAnimCard">Pesan muncul dengan opacity + translateY.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="lesson" id="bab-11">
+        <div class="lesson-head">
+          <span class="chapter-num">11</span>
+          <h2>Ringkasan properti (cheat sheet)</h2>
+        </div>
+
+        <div class="table-wrap" id="cheatTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Properti / Aturan</th>
+                <th scope="col">Kegunaan singkat</th>
+                <th scope="col">Kategori</th>
+              </tr>
+            </thead>
+            <tbody id="cheatBody">
+              <tr data-cat="box">
+                <td><code>box-sizing: border-box</code></td>
+                <td>Menyertakan padding dan border ke dalam width/height.</td>
+                <td>Selector &amp; Box</td>
+              </tr>
+              <tr data-cat="box">
+                <td><code>padding</code> / <code>margin</code></td>
+                <td>Jarak di dalam border dan jarak di luar border.</td>
+                <td>Selector &amp; Box</td>
+              </tr>
+              <tr data-cat="box">
+                <td><code>border</code> / <code>border-radius</code></td>
+                <td>Garis tepi dan kelengkungan sudut kotak.</td>
+                <td>Selector &amp; Box</td>
+              </tr>
+              <tr data-cat="box">
+                <td><code>overflow-x: auto</code></td>
+                <td>Scroll horizontal hanya pada elemen yang meluber.</td>
+                <td>Selector &amp; Box</td>
+              </tr>
+              <tr data-cat="box">
+                <td><code>position</code> / <code>z-index</code></td>
+                <td>Penempatan elemen dan urutan tumpukan lapisan.</td>
+                <td>Selector &amp; Box</td>
+              </tr>
+              <tr data-cat="teks">
+                <td><code>color</code> / <code>background</code></td>
+                <td>Warna teks dan warna latar elemen.</td>
+                <td>Warna &amp; Teks</td>
+              </tr>
+              <tr data-cat="teks">
+                <td><code>:root { --nama: nilai }</code></td>
+                <td>Mendefinisikan variabel CSS global.</td>
+                <td>Warna &amp; Teks</td>
+              </tr>
+              <tr data-cat="teks">
+                <td><code>font-family</code> / <code>font-weight</code></td>
+                <td>Memilih jenis huruf dan ketebalan teks.</td>
+                <td>Warna &amp; Teks</td>
+              </tr>
+              <tr data-cat="teks">
+                <td><code>font-size</code> / <code>line-height</code></td>
+                <td>Ukuran huruf dan jarak vertikal antar baris.</td>
+                <td>Warna &amp; Teks</td>
+              </tr>
+              <tr data-cat="teks">
+                <td><code>max-width: 65ch</code></td>
+                <td>Membatasi panjang baris paragraf agar mudah dibaca.</td>
+                <td>Warna &amp; Teks</td>
+              </tr>
+              <tr data-cat="layout">
+                <td><code>display: flex</code></td>
+                <td>Mengatur anak elemen dalam satu baris atau kolom.</td>
+                <td>Flex &amp; Grid</td>
+              </tr>
+              <tr data-cat="layout">
+                <td><code>justify-content</code></td>
+                <td>Perataan item pada sumbu utama Flexbox/Grid.</td>
+                <td>Flex &amp; Grid</td>
+              </tr>
+              <tr data-cat="layout">
+                <td><code>align-items</code></td>
+                <td>Perataan item pada sumbu silang Flexbox/Grid.</td>
+                <td>Flex &amp; Grid</td>
+              </tr>
+              <tr data-cat="layout">
+                <td><code>gap</code></td>
+                <td>Jarak antar item di dalam Flex atau Grid.</td>
+                <td>Flex &amp; Grid</td>
+              </tr>
+              <tr data-cat="layout">
+                <td><code>display: grid</code></td>
+                <td>Tata letak dua dimensi (baris dan kolom).</td>
+                <td>Flex &amp; Grid</td>
+              </tr>
+              <tr data-cat="layout">
+                <td><code>grid-template-columns</code></td>
+                <td>Mendefinisikan jumlah dan lebar kolom Grid.</td>
+                <td>Flex &amp; Grid</td>
+              </tr>
+              <tr data-cat="responsif">
+                <td><code>@media (max-width: ...)</code></td>
+                <td>Mengubah gaya saat lebar layar di bawah batas.</td>
+                <td>Responsif &amp; Gerak</td>
+              </tr>
+              <tr data-cat="responsif">
+                <td><code>clamp(min, val, max)</code></td>
+                <td>Ukuran fleksibel dengan batas minimum dan maksimum.</td>
+                <td>Responsif &amp; Gerak</td>
+              </tr>
+              <tr data-cat="responsif">
+                <td><code>transition</code> / <code>transform</code></td>
+                <td>Perubahan halus dan perpindahan/skala elemen.</td>
+                <td>Responsif &amp; Gerak</td>
+              </tr>
+              <tr data-cat="responsif">
+                <td><code>prefers-reduced-motion</code></td>
+                <td>Menghormati preferensi pengguna untuk mengurangi animasi.</td>
+                <td>Responsif &amp; Gerak</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="lesson" id="bab-12">
+        <div class="lesson-head">
+          <span class="chapter-num">12</span>
+          <h2>Masalah yang sering muncul saat baru mulai</h2>
+        </div>
+        <p>
+          Lima kendala CSS berikut hampir pasti ditemui pemula ketika mulai menyusun layout sendiri.
+        </p>
+
+        <div class="qa-list">
+          <details>
+            <summary>Elemen width: 100% melebar melewati layar saat diberi padding</summary>
+            <div class="qa-body">
+              <p>
+                Secara default CSS memakai <code>box-sizing: content-box</code> sehingga <code>padding</code> dan <code>border</code> menambah lebar total. Tambahkan reset <code>*, *::before, *::after { box-sizing: border-box; }</code> di baris paling atas CSS.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>z-index tidak berefek sama sekali</summary>
+            <div class="qa-body">
+              <p>
+                <code>z-index</code> hanya bekerja pada elemen yang bukan <code>position: static</code> (atau item langsung di dalam flex/grid). Pastikan elemen tersebut memiliki <code>position: relative</code>, <code>absolute</code>, <code>fixed</code>, atau <code>sticky</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>height: 100vh terpotong di browser ponsel</summary>
+            <div class="qa-body">
+              <p>
+                Bilah alamat browser ponsel membuat tinggi layar yang terlihat lebih kecil dari <code>100vh</code>. Gunakan <code>100dvh</code> (<em>dynamic viewport height</em>) atau biarkan tinggi section mengikuti isinya (<code>height: auto</code>).
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Halaman tiba-tiba bisa digeser ke samping (horizontal overflow)</summary>
+            <div class="qa-body">
+              <p>
+                Biasanya ada satu elemen berlebar tetap (px), gambar besar tanpa <code>max-width: 100%</code>, tabel, atau blok kode panjang tanpa <code>overflow-x: auto</code>. Periksa dengan DevTools, lalu jadikan kolom grid memakai <code>minmax(0, 1fr)</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Perubahan CSS tidak tampil di browser</summary>
+            <div class="qa-body">
+              <p>
+                Periksa apakah file <code>style.css</code> sudah disimpan dan jalur <code>href</code> benar. Jika masih tidak berubah, lakukan <em>hard refresh</em> (<code>Ctrl + Shift + R</code> di Windows atau <code>Cmd + Shift + R</code> di macOS) untuk melewati cache browser.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Belajar Mandiri. Panduan: CSS. Dapat dibuka langsung secara offline.</span>
+    <span>
+      Referensi resmi:
+      <a href="https://developer.mozilla.org/en-US/docs/Web/CSS" target="_blank" rel="noopener noreferrer">MDN CSS</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme toggle (shared across all Belajar Mandiri pages) */
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+
+      /* 2. Mobile TOC drawer with Escape and focus return */
+      var menuToggle = document.getElementById("menuToggle");
+      var menuClose = document.getElementById("menuClose");
+      var sidebar = document.getElementById("daftarMateri");
+      var backdrop = document.getElementById("drawerBackdrop");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+
+      function openDrawer() {
+        sidebar.classList.add("open");
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuClose.focus();
+      }
+
+      function closeDrawer(returnFocus) {
+        if (!sidebar.classList.contains("open")) return;
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      menuToggle.addEventListener("click", openDrawer);
+      menuClose.addEventListener("click", function () { closeDrawer(true); });
+      backdrop.addEventListener("click", function () { closeDrawer(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer(true);
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          closeDrawer(false);
+        });
+      });
+
+      /* 3. Reading progress bar & active TOC link */
+      var progressBar = document.getElementById("progressBar");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main section.lesson"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (window.scrollY < 160) {
+          setActiveToc("bab-1");
+        }
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (window.scrollY < 160) {
+            setActiveToc("bab-1");
+            return;
+          }
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.getAttribute("id"));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      /* 4. Real copy icon buttons (copies active tab panel if tabbed) */
+      var copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var block = btn.closest(".code-block");
+          var codeEl = block ? (block.querySelector("pre:not([hidden]) code") || block.querySelector("pre code")) : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Kode tersalin");
+            btn.setAttribute("title", "Kode tersalin");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", "Salin kode");
+              btn.setAttribute("title", "Salin kode");
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onSuccess();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      /* 5. Interactive Flexbox lab (Bab 07) */
+      var flexStage = document.getElementById("flexStage");
+      var flexCode = document.getElementById("flexCode");
+      var flexOpts = Array.prototype.slice.call(document.querySelectorAll(".lab-opt"));
+      var flexState = { justify: "flex-start", align: "center" };
+
+      flexOpts.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var prop = btn.getAttribute("data-prop");
+          var val = btn.getAttribute("data-val");
+          flexState[prop] = val;
+
+          flexOpts.forEach(function (other) {
+            if (other.getAttribute("data-prop") === prop) {
+              other.setAttribute("aria-pressed", String(other === btn));
+            }
+          });
+
+          flexStage.style.justifyContent = flexState.justify;
+          flexStage.style.alignItems = flexState.align;
+          flexCode.textContent =
+            "display: flex;\n" +
+            "justify-content: " + flexState.justify + ";\n" +
+            "align-items: " + flexState.align + ";";
+        });
+      });
+
+      /* 6. Interactive pseudo-class demo button (Bab 02) */
+      var pvDemoBtn = document.getElementById("pvDemoBtn");
+      var pvDemoStatus = document.getElementById("pvDemoStatus");
+      if (pvDemoBtn && pvDemoStatus) {
+        pvDemoBtn.addEventListener("click", function () {
+          var next = pvDemoBtn.getAttribute("aria-pressed") !== "true";
+          pvDemoBtn.setAttribute("aria-pressed", String(next));
+          pvDemoStatus.textContent = next ? "Status: aktif (diklik)" : "Status: normal";
+        });
+      }
+
+      /* 7. Replay entrance keyframes preview (Bab 10) */
+      var pvReplayAnim = document.getElementById("pvReplayAnim");
+      var pvAnimCard = document.getElementById("pvAnimCard");
+      if (pvReplayAnim && pvAnimCard) {
+        pvReplayAnim.addEventListener("click", function () {
+          pvAnimCard.classList.remove("is-playing");
+          void pvAnimCard.offsetWidth;
+          pvAnimCard.classList.add("is-playing");
+        });
+      }
+
+      /* 8. HTML / CSS code block tabs */
+      var tabbedBlocks = Array.prototype.slice.call(document.querySelectorAll("[data-code-tabs]"));
+      tabbedBlocks.forEach(function (block) {
+        var tabs = Array.prototype.slice.call(block.querySelectorAll(".code-tab"));
+        var panels = Array.prototype.slice.call(block.querySelectorAll("pre[data-panel]"));
+
+        function activateTab(targetName) {
+          tabs.forEach(function (t) {
+            var active = t.getAttribute("data-tab") === targetName;
+            t.setAttribute("aria-selected", String(active));
+          });
+          panels.forEach(function (p) {
+            p.hidden = p.getAttribute("data-panel") !== targetName;
+          });
+        }
+
+        tabs.forEach(function (tab, idx) {
+          tab.addEventListener("click", function () {
+            activateTab(tab.getAttribute("data-tab"));
+          });
+          tab.addEventListener("keydown", function (e) {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              e.preventDefault();
+              var nextIdx = e.key === "ArrowRight"
+                ? (idx + 1) % tabs.length
+                : (idx - 1 + tabs.length) % tabs.length;
+              tabs[nextIdx].focus();
+              activateTab(tabs[nextIdx].getAttribute("data-tab"));
+            }
+          });
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>

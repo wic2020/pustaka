@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar Topik | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --focus-ring: #B4431E;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --container-w: 760px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --focus-ring: #E87B54;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a[href],
+    button,
+    summary {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+    }
+
+    .icon-btn:hover {
+      background: var(--code-bg);
+      border-color: var(--control-border);
+    }
+
+    .icon-btn:active {
+      background: var(--rule);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    /* Centered single-column directory */
+    main {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 52px var(--page-pad) 80px;
+    }
+
+    .page-head {
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 14px;
+      font-weight: 700;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+      color: var(--ink-muted);
+      max-width: 60ch;
+    }
+
+    /* Topic index list */
+    .topic-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .topic-item {
+      padding: 28px 0 22px;
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 12px 16px;
+      align-items: start;
+    }
+
+    .topic-num {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding-top: 6px;
+    }
+
+    .topic-body {
+      min-width: 0;
+    }
+
+    .topic-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 16px;
+      margin-bottom: 8px;
+    }
+
+    .topic-body h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.32rem, 1.15rem + 0.6vw, 1.62rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .topic-link {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .topic-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topic-meta {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .topic-desc {
+      margin: 0 0 12px;
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+      max-width: 60ch;
+    }
+
+    /* Expandable chapter list per guide */
+    details {
+      margin-top: 4px;
+    }
+
+    summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 4px 0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::before {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--accent);
+      width: 14px;
+      text-align: center;
+    }
+
+    details[open] summary::before {
+      content: "-";
+    }
+
+    summary:hover {
+      color: var(--accent);
+    }
+
+    .chapter-grid {
+      list-style: none;
+      margin: 8px 0 4px;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px 24px;
+    }
+
+    .chapter-grid a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 4px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      line-height: 1.35;
+      border-radius: var(--radius-sm);
+    }
+
+    .chapter-grid a:hover {
+      color: var(--ink);
+      background: var(--code-bg);
+    }
+
+    .ch-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .chapter-grid a:hover .ch-num {
+      color: var(--accent);
+    }
+
+    /* Reading order note */
+    .order-note {
+      margin-top: 40px;
+      padding: 20px 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-sm);
+    }
+
+    .order-note h2 {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    .order-note p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      max-width: 64ch;
+    }
+
+    .order-note a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .order-note a:hover {
+      color: var(--accent);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 24px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .topbar-brand,
+      .icon-btn,
+      .topic-link,
+      .chapter-grid a {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.98rem;
+      }
+
+      main {
+        padding: 32px var(--page-pad) 56px;
+      }
+
+      .topic-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+        padding: 24px 0 18px;
+      }
+
+      .topic-num {
+        padding-top: 0;
+      }
+
+      .chapter-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+      }
+
+      .chapter-grid a {
+        min-height: 44px;
+        align-items: center;
+      }
+
+      summary {
+        min-height: 44px;
+      }
+
+      footer {
+        padding: 20px var(--page-pad) 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke daftar topik</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand" aria-current="page">Belajar Mandiri</a>
+      <button type="button" class="icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="konten-utama">
+    <section class="page-head">
+      <h1>Daftar Topik</h1>
+      <p class="lead">
+        Kumpulan catatan belajar mandiri untuk pemula. Pilih salah satu panduan untuk membaca dari awal, atau buka daftar bab untuk langsung menuju bagian tertentu.
+      </p>
+    </section>
+
+    <ol class="topic-list">
+      <!-- 01 HTML -->
+      <li class="topic-item">
+        <span class="topic-num">01</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="html.html" class="topic-link">Panduan: HTML</a></h2>
+            <span class="topic-meta">11 bab</span>
+          </div>
+          <p class="topic-desc">
+            Struktur dokumen HTML5, teks dan daftar, tautan, gambar dan media, tabel data, formulir dan input, HTML semantik, metadata, serta praktik baik aksesibilitas.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="html.html#bab-1"><span class="ch-num">01</span><span>Struktur dokumen</span></a></li>
+              <li><a href="html.html#bab-2"><span class="ch-num">02</span><span>Teks, judul, dan daftar</span></a></li>
+              <li><a href="html.html#bab-3"><span class="ch-num">03</span><span>Tautan dan navigasi</span></a></li>
+              <li><a href="html.html#bab-4"><span class="ch-num">04</span><span>Gambar dan media</span></a></li>
+              <li><a href="html.html#bab-5"><span class="ch-num">05</span><span>Tabel data</span></a></li>
+              <li><a href="html.html#bab-6"><span class="ch-num">06</span><span>Formulir dan input</span></a></li>
+              <li><a href="html.html#bab-7"><span class="ch-num">07</span><span>HTML semantik</span></a></li>
+              <li><a href="html.html#bab-8"><span class="ch-num">08</span><span>Atribut dan metadata</span></a></li>
+              <li><a href="html.html#bab-9"><span class="ch-num">09</span><span>Entitas dan praktik baik</span></a></li>
+              <li><a href="html.html#bab-10"><span class="ch-num">10</span><span>Ringkasan tag</span></a></li>
+              <li><a href="html.html#bab-11"><span class="ch-num">11</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 02 CSS -->
+      <li class="topic-item">
+        <span class="topic-num">02</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="css.html" class="topic-link">Panduan: CSS</a></h2>
+            <span class="topic-meta">12 bab</span>
+          </div>
+          <p class="topic-desc">
+            Selector dan spesifisitas, box model, satuan ukuran dan variabel warna, tipografi, display dan position, Flexbox, CSS Grid, media query, serta transisi ringan.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="css.html#bab-1"><span class="ch-num">01</span><span>Pengenalan CSS</span></a></li>
+              <li><a href="css.html#bab-2"><span class="ch-num">02</span><span>Selector dan spesifisitas</span></a></li>
+              <li><a href="css.html#bab-3"><span class="ch-num">03</span><span>Box model</span></a></li>
+              <li><a href="css.html#bab-4"><span class="ch-num">04</span><span>Satuan, warna, variabel</span></a></li>
+              <li><a href="css.html#bab-5"><span class="ch-num">05</span><span>Tipografi dan teks</span></a></li>
+              <li><a href="css.html#bab-6"><span class="ch-num">06</span><span>Display dan position</span></a></li>
+              <li><a href="css.html#bab-7"><span class="ch-num">07</span><span>Flexbox</span></a></li>
+              <li><a href="css.html#bab-8"><span class="ch-num">08</span><span>CSS Grid</span></a></li>
+              <li><a href="css.html#bab-9"><span class="ch-num">09</span><span>Desain responsif</span></a></li>
+              <li><a href="css.html#bab-10"><span class="ch-num">10</span><span>Transisi dan animasi</span></a></li>
+              <li><a href="css.html#bab-11"><span class="ch-num">11</span><span>Ringkasan properti</span></a></li>
+              <li><a href="css.html#bab-12"><span class="ch-num">12</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 03 Git dan GitHub -->
+      <li class="topic-item">
+        <span class="topic-num">03</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="github.html" class="topic-link">Panduan: Git dan GitHub</a></h2>
+            <span class="topic-meta">9 bab</span>
+          </div>
+          <p class="topic-desc">
+            Dasar pencatatan versi kode di laptop, menghubungkan proyek ke GitHub, bekerja dengan branch dan Pull Request, serta membatalkan perubahan dengan aman.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="github.html#bab-1"><span class="ch-num">01</span><span>Git dan GitHub</span></a></li>
+              <li><a href="github.html#bab-2"><span class="ch-num">02</span><span>Persiapan awal</span></a></li>
+              <li><a href="github.html#bab-3"><span class="ch-num">03</span><span>Area kerja</span></a></li>
+              <li><a href="github.html#bab-4"><span class="ch-num">04</span><span>Proyek pertama</span></a></li>
+              <li><a href="github.html#bab-5"><span class="ch-num">05</span><span>Hubungkan ke GitHub</span></a></li>
+              <li><a href="github.html#bab-6"><span class="ch-num">06</span><span>Branch dan Pull Request</span></a></li>
+              <li><a href="github.html#bab-7"><span class="ch-num">07</span><span>Membatalkan perubahan</span></a></li>
+              <li><a href="github.html#bab-8"><span class="ch-num">08</span><span>Ringkasan perintah</span></a></li>
+              <li><a href="github.html#bab-9"><span class="ch-num">09</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 04 JavaScript -->
+      <li class="topic-item">
+        <span class="topic-num">04</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="javascript.html" class="topic-link">Panduan: JavaScript</a></h2>
+            <span class="topic-meta">14 bab</span>
+          </div>
+          <p class="topic-desc">
+            Sintaks dasar hingga modern (variabel, logika, fungsi, array/object, closure), manipulasi DOM, event delegation, localStorage, async/await, dan ES Modules.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="javascript.html#bab-1"><span class="ch-num">01</span><span>Apa itu JavaScript</span></a></li>
+              <li><a href="javascript.html#bab-2"><span class="ch-num">02</span><span>Variabel dan tipe data</span></a></li>
+              <li><a href="javascript.html#bab-3"><span class="ch-num">03</span><span>Operator dan logika</span></a></li>
+              <li><a href="javascript.html#bab-4"><span class="ch-num">04</span><span>Percabangan</span></a></li>
+              <li><a href="javascript.html#bab-5"><span class="ch-num">05</span><span>Perulangan</span></a></li>
+              <li><a href="javascript.html#bab-6"><span class="ch-num">06</span><span>Fungsi</span></a></li>
+              <li><a href="javascript.html#bab-7"><span class="ch-num">07</span><span>Array dan Object</span></a></li>
+              <li><a href="javascript.html#bab-8"><span class="ch-num">08</span><span>Manipulasi DOM</span></a></li>
+              <li><a href="javascript.html#bab-9"><span class="ch-num">09</span><span>Event dan interaksi</span></a></li>
+              <li><a href="javascript.html#bab-10"><span class="ch-num">10</span><span>JSON dan localStorage</span></a></li>
+              <li><a href="javascript.html#bab-11"><span class="ch-num">11</span><span>Async dan fetch</span></a></li>
+              <li><a href="javascript.html#bab-12"><span class="ch-num">12</span><span>ES Modules</span></a></li>
+              <li><a href="javascript.html#bab-13"><span class="ch-num">13</span><span>Ringkasan sintaks</span></a></li>
+              <li><a href="javascript.html#bab-14"><span class="ch-num">14</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 05 Node.js -->
+      <li class="topic-item">
+        <span class="topic-num">05</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="nodejs.html" class="topic-link">Panduan: Node.js</a></h2>
+            <span class="topic-meta">10 bab</span>
+          </div>
+          <p class="topic-desc">
+            Menjalankan JavaScript di komputer/server: sistem modul, npm dan package.json, membaca/menulis file, variabel environment (.env), debugging, dan server HTTP.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="nodejs.html#bab-1"><span class="ch-num">01</span><span>Apa itu Node.js</span></a></li>
+              <li><a href="nodejs.html#bab-2"><span class="ch-num">02</span><span>Sistem modul</span></a></li>
+              <li><a href="nodejs.html#bab-3"><span class="ch-num">03</span><span>npm dan package.json</span></a></li>
+              <li><a href="nodejs.html#bab-4"><span class="ch-num">04</span><span>File system (fs &amp; path)</span></a></li>
+              <li><a href="nodejs.html#bab-5"><span class="ch-num">05</span><span>Environment dan process</span></a></li>
+              <li><a href="nodejs.html#bab-6"><span class="ch-num">06</span><span>Server HTTP pertama</span></a></li>
+              <li><a href="nodejs.html#bab-7"><span class="ch-num">07</span><span>Debugging dan watch</span></a></li>
+              <li><a href="nodejs.html#bab-8"><span class="ch-num">08</span><span>Simulasi endpoint</span></a></li>
+              <li><a href="nodejs.html#bab-9"><span class="ch-num">09</span><span>Ringkasan perintah</span></a></li>
+              <li><a href="nodejs.html#bab-10"><span class="ch-num">10</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 06 MySQL -->
+      <li class="topic-item">
+        <span class="topic-num">06</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="mysql.html" class="topic-link">Panduan: MySQL</a></h2>
+            <span class="topic-meta">12 bab</span>
+          </div>
+          <p class="topic-desc">
+            Database relasional untuk backend: membuat database dan tabel, operasi CRUD (INSERT, SELECT, UPDATE, DELETE), relasi Foreign Key, JOIN, agregasi GROUP BY, indeks, dan koneksi aman ke Node.js.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="mysql.html#bab-1"><span class="ch-num">01</span><span>Pengenalan MySQL</span></a></li>
+              <li><a href="mysql.html#bab-2"><span class="ch-num">02</span><span>Database dan tabel</span></a></li>
+              <li><a href="mysql.html#bab-3"><span class="ch-num">03</span><span>Menambah data (INSERT)</span></a></li>
+              <li><a href="mysql.html#bab-4"><span class="ch-num">04</span><span>Membaca data (SELECT)</span></a></li>
+              <li><a href="mysql.html#bab-5"><span class="ch-num">05</span><span>Ubah dan hapus data</span></a></li>
+              <li><a href="mysql.html#bab-6"><span class="ch-num">06</span><span>Relasi dan Foreign Key</span></a></li>
+              <li><a href="mysql.html#bab-7"><span class="ch-num">07</span><span>Menggabungkan tabel (JOIN)</span></a></li>
+              <li><a href="mysql.html#bab-8"><span class="ch-num">08</span><span>Agregasi dan GROUP BY</span></a></li>
+              <li><a href="mysql.html#bab-9"><span class="ch-num">09</span><span>Indeks dan performa</span></a></li>
+              <li><a href="mysql.html#bab-10"><span class="ch-num">10</span><span>MySQL dengan Node.js</span></a></li>
+              <li><a href="mysql.html#bab-11"><span class="ch-num">11</span><span>Ringkasan perintah</span></a></li>
+              <li><a href="mysql.html#bab-12"><span class="ch-num">12</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 07 Express.js -->
+      <li class="topic-item">
+        <span class="topic-num">07</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="expressjs.html" class="topic-link">Panduan: Express.js</a></h2>
+            <span class="topic-meta">12 bab</span>
+          </div>
+          <p class="topic-desc">
+            Framework web minimalis untuk Node.js: routing REST API (GET, POST, PUT, DELETE), params/query/body, middleware, Express Router, validasi input, error handling, koneksi MySQL, CORS, dan file statis.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="expressjs.html#bab-1"><span class="ch-num">01</span><span>Pengenalan Express.js</span></a></li>
+              <li><a href="expressjs.html#bab-2"><span class="ch-num">02</span><span>Instalasi dan server</span></a></li>
+              <li><a href="expressjs.html#bab-3"><span class="ch-num">03</span><span>Routing dasar</span></a></li>
+              <li><a href="expressjs.html#bab-4"><span class="ch-num">04</span><span>Params, query, body</span></a></li>
+              <li><a href="expressjs.html#bab-5"><span class="ch-num">05</span><span>Middleware</span></a></li>
+              <li><a href="expressjs.html#bab-6"><span class="ch-num">06</span><span>Express Router</span></a></li>
+              <li><a href="expressjs.html#bab-7"><span class="ch-num">07</span><span>Validasi dan JSON</span></a></li>
+              <li><a href="expressjs.html#bab-8"><span class="ch-num">08</span><span>Menangani error</span></a></li>
+              <li><a href="expressjs.html#bab-9"><span class="ch-num">09</span><span>Koneksi ke MySQL</span></a></li>
+              <li><a href="expressjs.html#bab-10"><span class="ch-num">10</span><span>CORS dan file statis</span></a></li>
+              <li><a href="expressjs.html#bab-11"><span class="ch-num">11</span><span>Ringkasan sintaks</span></a></li>
+              <li><a href="expressjs.html#bab-12"><span class="ch-num">12</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 08 Autentikasi dan Keamanan Web -->
+      <li class="topic-item">
+        <span class="topic-num">08</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="autentikas-keamanan-web.html" class="topic-link">Panduan: Autentikasi dan Keamanan Web</a></h2>
+            <span class="topic-meta">18 bab</span>
+          </div>
+          <p class="topic-desc">
+            Mengamankan aplikasi Express.js dan MySQL: bcrypt, register/login, JWT, RBAC, IDOR, cookie HttpOnly, proteksi CSRF, refresh token &amp; logout, lupa password, SQL Injection/XSS, upload file aman, helmet, rate limit, logging aman, dan .env.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="autentikas-keamanan-web.html#bab-1"><span class="ch-num">01</span><span>Autentikasi vs otorisasi</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-2"><span class="ch-num">02</span><span>Hashing password</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-3"><span class="ch-num">03</span><span>Register dan login</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-4"><span class="ch-num">04</span><span>Mengenal JWT</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-5"><span class="ch-num">05</span><span>Proteksi route</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-6"><span class="ch-num">06</span><span>Otorisasi peran</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-7"><span class="ch-num">07</span><span>Cek kepemilikan (IDOR)</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-8"><span class="ch-num">08</span><span>Cookie yang aman</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-9"><span class="ch-num">09</span><span>Proteksi CSRF</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-10"><span class="ch-num">10</span><span>Refresh token &amp; logout</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-11"><span class="ch-num">11</span><span>Lupa password &amp; email</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-12"><span class="ch-num">12</span><span>SQL Injection &amp; XSS</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-13"><span class="ch-num">13</span><span>Keamanan upload file</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-14"><span class="ch-num">14</span><span>Helmet dan rate limit</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-15"><span class="ch-num">15</span><span>Logging yang aman</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-16"><span class="ch-num">16</span><span>Secret dan .env</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-17"><span class="ch-num">17</span><span>Ringkasan sintaks</span></a></li>
+              <li><a href="autentikas-keamanan-web.html#bab-18"><span class="ch-num">18</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 09 DevOps & Ubuntu Server -->
+      <li class="topic-item">
+        <span class="topic-num">09</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="devops-ubuntu-server.html" class="topic-link">Panduan: DevOps &amp; Ubuntu Server</a></h2>
+            <span class="topic-meta">12 bab</span>
+          </div>
+          <p class="topic-desc">
+            Membawa aplikasi ke internet: SSH, perintah dasar Linux/CLI, firewall UFW, containerisasi Express.js + MySQL (Dockerfile dan Docker Compose), DNS domain, Nginx reverse proxy, dan HTTPS otomatis dengan Certbot.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="devops-ubuntu-server.html#bab-1"><span class="ch-num">01</span><span>Alur deploy server</span></a></li>
+              <li><a href="devops-ubuntu-server.html#bab-2"><span class="ch-num">02</span><span>Koneksi SSH</span></a></li>
+              <li><a href="devops-ubuntu-server.html#bab-3"><span class="ch-num">03</span><span>Perintah dasar Linux</span></a></li>
+              <li><a href="devops-ubuntu-server.html#bab-4"><span class="ch-num">04</span><span>Firewall (UFW)</span></a></li>
+              <li><a href="devops-ubuntu-server.html#bab-5"><span class="ch-num">05</span><span>Mengenal Docker</span></a></li>
+              <li><a href="devops-ubuntu-server.html#bab-6"><span class="ch-num">06</span><span>Dockerfile Node.js</span></a></li>
+              <li><a href="devops-ubuntu-server.html#bab-7"><span class="ch-num">07</span><span>Docker Compose</span></a></li>
+              <li><a href="devops-ubuntu-server.html#bab-8"><span class="ch-num">08</span><span>Domain dan DNS</span></a></li>
+              <li><a href="devops-ubuntu-server.html#bab-9"><span class="ch-num">09</span><span>Nginx reverse proxy</span></a></li>
+              <li><a href="devops-ubuntu-server.html#bab-10"><span class="ch-num">10</span><span>HTTPS dan Certbot</span></a></li>
+              <li><a href="devops-ubuntu-server.html#bab-11"><span class="ch-num">11</span><span>Ringkasan perintah</span></a></li>
+              <li><a href="devops-ubuntu-server.html#bab-12"><span class="ch-num">12</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 10 CI/CD -->
+      <li class="topic-item">
+        <span class="topic-num">10</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="ci-cd.html" class="topic-link">Panduan: CI/CD</a></h2>
+            <span class="topic-meta">12 bab</span>
+          </div>
+          <p class="topic-desc">
+            Otomasi pipeline dengan GitHub Actions: workflow CI (lint dan node --test), GitHub Secrets, deploy SSH otomatis ke VPS Docker Compose, build/push image GHCR, PR check, rollback, dan health check.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="ci-cd.html#bab-1"><span class="ch-num">01</span><span>Apa itu CI dan CD</span></a></li>
+              <li><a href="ci-cd.html#bab-2"><span class="ch-num">02</span><span>Anatomi GitHub Actions</span></a></li>
+              <li><a href="ci-cd.html#bab-3"><span class="ch-num">03</span><span>Workflow CI pertama</span></a></li>
+              <li><a href="ci-cd.html#bab-4"><span class="ch-num">04</span><span>Testing otomatis</span></a></li>
+              <li><a href="ci-cd.html#bab-5"><span class="ch-num">05</span><span>Linting dan cek kode</span></a></li>
+              <li><a href="ci-cd.html#bab-6"><span class="ch-num">06</span><span>GitHub Secrets</span></a></li>
+              <li><a href="ci-cd.html#bab-7"><span class="ch-num">07</span><span>Deploy SSH otomatis</span></a></li>
+              <li><a href="ci-cd.html#bab-8"><span class="ch-num">08</span><span>Docker registry (GHCR)</span></a></li>
+              <li><a href="ci-cd.html#bab-9"><span class="ch-num">09</span><span>Branch dan PR check</span></a></li>
+              <li><a href="ci-cd.html#bab-10"><span class="ch-num">10</span><span>Rollback dan health check</span></a></li>
+              <li><a href="ci-cd.html#bab-11"><span class="ch-num">11</span><span>Ringkasan sintaks</span></a></li>
+              <li><a href="ci-cd.html#bab-12"><span class="ch-num">12</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 11 TypeScript -->
+      <li class="topic-item">
+        <span class="topic-num">11</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="typescript.html" class="topic-link">Panduan: TypeScript</a></h2>
+            <span class="topic-meta">14 bab</span>
+          </div>
+          <p class="topic-desc">
+            JavaScript dengan pemeriksaan tipe statis: instalasi dan tsconfig.json, tipe dasar, fungsi, type &amp; interface, union/narrowing, generics, utility types, DOM, async/fetch, serta integrasi TypeScript di Express.js dan @types.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="typescript.html#bab-1"><span class="ch-num">01</span><span>Pengenalan TypeScript</span></a></li>
+              <li><a href="typescript.html#bab-2"><span class="ch-num">02</span><span>Instalasi &amp; tsconfig</span></a></li>
+              <li><a href="typescript.html#bab-3"><span class="ch-num">03</span><span>Tipe data dasar</span></a></li>
+              <li><a href="typescript.html#bab-4"><span class="ch-num">04</span><span>Fungsi dan parameter</span></a></li>
+              <li><a href="typescript.html#bab-5"><span class="ch-num">05</span><span>Object, type, interface</span></a></li>
+              <li><a href="typescript.html#bab-6"><span class="ch-num">06</span><span>Union dan narrowing</span></a></li>
+              <li><a href="typescript.html#bab-7"><span class="ch-num">07</span><span>Generics dasar</span></a></li>
+              <li><a href="typescript.html#bab-8"><span class="ch-num">08</span><span>Utility types</span></a></li>
+              <li><a href="typescript.html#bab-9"><span class="ch-num">09</span><span>TypeScript &amp; DOM</span></a></li>
+              <li><a href="typescript.html#bab-10"><span class="ch-num">10</span><span>Async dan fetch bertipe</span></a></li>
+              <li><a href="typescript.html#bab-11"><span class="ch-num">11</span><span>TypeScript di Express.js</span></a></li>
+              <li><a href="typescript.html#bab-12"><span class="ch-num">12</span><span>Modul &amp; @types</span></a></li>
+              <li><a href="typescript.html#bab-13"><span class="ch-num">13</span><span>Ringkasan sintaks</span></a></li>
+              <li><a href="typescript.html#bab-14"><span class="ch-num">14</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 12 Testing -->
+      <li class="topic-item">
+        <span class="topic-num">12</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="testing.html" class="topic-link">Panduan: Testing</a></h2>
+            <span class="topic-meta">14 bab</span>
+          </div>
+          <p class="topic-desc">
+            Testing otomatis backend dan logika: piramida testing, node --test, pola AAA, async/error, lifecycle hooks, mocking, integration test Express memakai Supertest, uji auth/RBAC, database khusus tes, coverage, dan CI/CD.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="testing.html#bab-1"><span class="ch-num">01</span><span>Pengenalan testing</span></a></li>
+              <li><a href="testing.html#bab-2"><span class="ch-num">02</span><span>Jenis pengujian utama</span></a></li>
+              <li><a href="testing.html#bab-3"><span class="ch-num">03</span><span>Setup node --test</span></a></li>
+              <li><a href="testing.html#bab-4"><span class="ch-num">04</span><span>Unit test dan pola AAA</span></a></li>
+              <li><a href="testing.html#bab-5"><span class="ch-num">05</span><span>Fungsi async dan error</span></a></li>
+              <li><a href="testing.html#bab-6"><span class="ch-num">06</span><span>Lifecycle hooks</span></a></li>
+              <li><a href="testing.html#bab-7"><span class="ch-num">07</span><span>Mocking dan stubbing</span></a></li>
+              <li><a href="testing.html#bab-8"><span class="ch-num">08</span><span>API Express &amp; Supertest</span></a></li>
+              <li><a href="testing.html#bab-9"><span class="ch-num">09</span><span>Uji auth dan izin</span></a></li>
+              <li><a href="testing.html#bab-10"><span class="ch-num">10</span><span>Database khusus tes</span></a></li>
+              <li><a href="testing.html#bab-11"><span class="ch-num">11</span><span>Code coverage</span></a></li>
+              <li><a href="testing.html#bab-12"><span class="ch-num">12</span><span>Testing di CI/CD</span></a></li>
+              <li><a href="testing.html#bab-13"><span class="ch-num">13</span><span>Ringkasan sintaks</span></a></li>
+              <li><a href="testing.html#bab-14"><span class="ch-num">14</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 13 React -->
+      <li class="topic-item">
+        <span class="topic-num">13</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="react.html" class="topic-link">Panduan: React</a></h2>
+            <span class="topic-meta">14 bab</span>
+          </div>
+          <p class="topic-desc">
+            UI modern berbasis komponen: setup Vite, JSX, komponen &amp; props, list/kondisi, useState, form terkontrol, useEffect, fetch API Express, lifting state &amp; Context, custom hook, useRef, serta routing dengan React Router.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="react.html#bab-1"><span class="ch-num">01</span><span>Pengenalan React</span></a></li>
+              <li><a href="react.html#bab-2"><span class="ch-num">02</span><span>Setup dengan Vite</span></a></li>
+              <li><a href="react.html#bab-3"><span class="ch-num">03</span><span>JSX dan aturannya</span></a></li>
+              <li><a href="react.html#bab-4"><span class="ch-num">04</span><span>Komponen dan props</span></a></li>
+              <li><a href="react.html#bab-5"><span class="ch-num">05</span><span>Kondisi dan list</span></a></li>
+              <li><a href="react.html#bab-6"><span class="ch-num">06</span><span>Event dan useState</span></a></li>
+              <li><a href="react.html#bab-7"><span class="ch-num">07</span><span>Form terkontrol</span></a></li>
+              <li><a href="react.html#bab-8"><span class="ch-num">08</span><span>Efek samping (useEffect)</span></a></li>
+              <li><a href="react.html#bab-9"><span class="ch-num">09</span><span>Fetch data dari API</span></a></li>
+              <li><a href="react.html#bab-10"><span class="ch-num">10</span><span>Lifting state &amp; Context</span></a></li>
+              <li><a href="react.html#bab-11"><span class="ch-num">11</span><span>Custom hook &amp; useRef</span></a></li>
+              <li><a href="react.html#bab-12"><span class="ch-num">12</span><span>Routing &amp; Express</span></a></li>
+              <li><a href="react.html#bab-13"><span class="ch-num">13</span><span>Ringkasan sintaks</span></a></li>
+              <li><a href="react.html#bab-14"><span class="ch-num">14</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 14 Monitoring & Backup -->
+      <li class="topic-item">
+        <span class="topic-num">14</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="monitoring-backup.html" class="topic-link">Panduan: Monitoring &amp; Backup</a></h2>
+            <span class="topic-meta">14 bab</span>
+          </div>
+          <p class="topic-desc">
+            Operasi produksi yang andal: endpoint /health &amp; /ready, logging JSON terstruktur (Pino), request ID, pantau log dan resource VPS/Docker, aturan backup 3-2-1, mysqldump + cron otomatis, penyimpanan off-site, dan uji restore database.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="monitoring-backup.html#bab-1"><span class="ch-num">01</span><span>Mengapa monitoring &amp; backup</span></a></li>
+              <li><a href="monitoring-backup.html#bab-2"><span class="ch-num">02</span><span>Health &amp; readiness check</span></a></li>
+              <li><a href="monitoring-backup.html#bab-3"><span class="ch-num">03</span><span>Logging terstruktur (Pino)</span></a></li>
+              <li><a href="monitoring-backup.html#bab-4"><span class="ch-num">04</span><span>Request ID &amp; pelacakan</span></a></li>
+              <li><a href="monitoring-backup.html#bab-5"><span class="ch-num">05</span><span>Melihat log produksi</span></a></li>
+              <li><a href="monitoring-backup.html#bab-6"><span class="ch-num">06</span><span>Uptime monitor &amp; alert</span></a></li>
+              <li><a href="monitoring-backup.html#bab-7"><span class="ch-num">07</span><span>Resource VPS &amp; Docker</span></a></li>
+              <li><a href="monitoring-backup.html#bab-8"><span class="ch-num">08</span><span>Aturan backup 3-2-1</span></a></li>
+              <li><a href="monitoring-backup.html#bab-9"><span class="ch-num">09</span><span>Backup MySQL (mysqldump)</span></a></li>
+              <li><a href="monitoring-backup.html#bab-10"><span class="ch-num">10</span><span>Backup otomatis (cron)</span></a></li>
+              <li><a href="monitoring-backup.html#bab-11"><span class="ch-num">11</span><span>Simpan di luar server</span></a></li>
+              <li><a href="monitoring-backup.html#bab-12"><span class="ch-num">12</span><span>Uji restore database</span></a></li>
+              <li><a href="monitoring-backup.html#bab-13"><span class="ch-num">13</span><span>Ringkasan perintah</span></a></li>
+              <li><a href="monitoring-backup.html#bab-14"><span class="ch-num">14</span><span>Masalah umum</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+
+      <!-- 15 Studi Kasus Fullstack -->
+      <li class="topic-item">
+        <span class="topic-num">15</span>
+        <div class="topic-body">
+          <div class="topic-top">
+            <h2><a href="studi-kasus-fullstack.html" class="topic-link">Panduan: Studi Kasus Fullstack</a></h2>
+            <span class="topic-meta">14 bab</span>
+          </div>
+          <p class="topic-desc">
+            Proyek utuh aplikasi CatatanKu yang menggabungkan seluruh materi: React (Vite), Express.js, MySQL, JWT + refresh cookie HttpOnly, anti-IDOR, Pino logging, Supertest, Docker Compose, Nginx SPA + HTTPS, CI/CD, backup harian, dan checklist rilis produksi.
+          </p>
+          <details>
+            <summary>Lihat daftar bab</summary>
+            <ol class="chapter-grid">
+              <li><a href="studi-kasus-fullstack.html#bab-1"><span class="ch-num">01</span><span>Gambaran CatatanKu</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-2"><span class="ch-num">02</span><span>Struktur folder proyek</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-3"><span class="ch-num">03</span><span>Skema database MySQL</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-4"><span class="ch-num">04</span><span>Setup backend &amp; .env</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-5"><span class="ch-num">05</span><span>Auth: register &amp; login</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-6"><span class="ch-num">06</span><span>CRUD catatan anti-IDOR</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-7"><span class="ch-num">07</span><span>Keamanan &amp; logging</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-8"><span class="ch-num">08</span><span>Frontend React (Vite)</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-9"><span class="ch-num">09</span><span>Uji otomatis API</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-10"><span class="ch-num">10</span><span>Docker Compose produksi</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-11"><span class="ch-num">11</span><span>Nginx &amp; HTTPS</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-12"><span class="ch-num">12</span><span>CI/CD &amp; backup</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-13"><span class="ch-num">13</span><span>Checklist rilis produksi</span></a></li>
+              <li><a href="studi-kasus-fullstack.html#bab-14"><span class="ch-num">14</span><span>Masalah umum integrasi</span></a></li>
+            </ol>
+          </details>
+        </div>
+      </li>
+    </ol>
+
+    <section class="order-note">
+      <h2>Urutan baca yang disarankan</h2>
+      <p>
+        Mulai dari <a href="html.html">HTML</a> untuk kerangka halaman, lanjut ke <a href="css.html">CSS</a> untuk tata letak dan tampilan, lalu <a href="github.html">Git dan GitHub</a> agar setiap latihan kode tersimpan rapi. Setelah itu masuk ke <a href="javascript.html">JavaScript</a> untuk interaksi browser, <a href="react.html">React</a> untuk antarmuka modern berbasis komponen, <a href="nodejs.html">Node.js</a> saat siap membuat server sendiri, <a href="mysql.html">MySQL</a> untuk menyimpan data secara permanen, <a href="expressjs.html">Express.js</a> untuk membangun REST API, <a href="autentikas-keamanan-web.html">Autentikasi dan Keamanan Web</a> sebelum dipakai pengguna nyata, <a href="typescript.html">TypeScript</a> untuk keamanan tipe, <a href="testing.html">Testing</a> untuk verifikasi otomatis, <a href="devops-ubuntu-server.html">DevOps &amp; Ubuntu Server</a> saat deploy ke internet, <a href="ci-cd.html">CI/CD</a> untuk otomasi pipeline, <a href="monitoring-backup.html">Monitoring &amp; Backup</a> agar aplikasi terpantau aman, dan tutup dengan <a href="studi-kasus-fullstack.html">Studi Kasus Fullstack</a> untuk merangkai semuanya menjadi satu aplikasi utuh.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Belajar Mandiri. Seluruh laman dapat dibuka langsung secara offline.</span>
+    <span>15 panduan, 192 bab</span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

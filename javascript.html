@@ -1,0 +1,3616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan: JavaScript | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #FBF2EE;
+      --accent-soft-ink: #963414;
+      --focus-ring: #B4431E;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --sidebar-w: 248px;
+      --container-w: 1064px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --accent-ink: #161513;
+      --accent-soft: #2E201B;
+      --accent-soft-ink: #F09B7C;
+      --focus-ring: #E87B54;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Base interactive affordance layer (R-39) */
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: var(--code-bg);
+    }
+
+    .btn-ghost:active {
+      background: var(--rule);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--rule);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--control-border);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Shell layout: desktop two-column */
+    .layout {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px var(--page-pad) 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 28px);
+      align-self: start;
+      max-height: calc(100dvh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sidebar-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 10px 5px 12px;
+      min-height: 28px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+    }
+
+    .toc-list a:hover {
+      color: var(--ink);
+    }
+
+    .toc-list a[aria-current="location"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-list a[aria-current="location"] .toc-num {
+      color: var(--accent);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Main editorial column */
+    main {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.14rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    /* Sections */
+    .lesson {
+      padding: 44px 0 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lesson:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lesson-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 1.25rem + 0.7vw, 1.78rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 28px 0 10px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 16px;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      max-width: 66ch;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout note */
+    .note {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 22px 0;
+      font-size: 0.94rem;
+    }
+
+    .note-title {
+      display: block;
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code blocks */
+    .code-block {
+      margin: 18px 0 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px 6px 12px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .code-bar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      min-width: 0;
+    }
+
+    .code-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .code-tab {
+      min-height: 24px;
+      padding: 0 9px;
+      background: transparent;
+      color: var(--ink-muted);
+      border: 0;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .code-tab:hover {
+      color: var(--ink);
+      background: var(--code-bg);
+    }
+
+    .code-tab[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .code-caption {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .copy-btn[data-copied="true"] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] .icon-check {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Comparison trio for HTML / CSS / JS */
+    .compare-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin: 22px 0;
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .compare-col h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+    }
+
+    .compare-col p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Rendered console / output previews paired with code blocks */
+    .preview {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .code-block + .preview {
+      margin-top: -14px;
+    }
+
+    .preview-label {
+      display: block;
+      margin: 0 0 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preview > :last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-console {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.58;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    .pv-console-line {
+      display: block;
+    }
+
+    .pv-console-prompt {
+      color: var(--accent);
+      margin-right: 6px;
+      user-select: none;
+    }
+
+    .pv-console-muted {
+      color: var(--ink-muted);
+    }
+
+    /* Interactive JS exercise */
+    .lab {
+      margin: 24px 0;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .lab-title {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .lab-desc {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .lab-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .lab-field {
+      flex: 1 1 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lab-field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .lab-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .lab-run {
+      min-height: 44px;
+      padding: 0 16px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .lab-run:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .lab-output {
+      padding: 12px 14px;
+      background: var(--code-bg);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--ink);
+      white-space: pre-wrap;
+      min-height: 44px;
+    }
+
+    .lab-output[data-tone="error"] {
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+      font-family: var(--font-sans);
+      font-weight: 500;
+    }
+
+    .lab-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .dom-list {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .dom-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 2px;
+      margin: 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.92rem;
+    }
+
+    .dom-list-empty {
+      margin: 10px 0 0;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .dom-remove {
+      min-height: 32px;
+      padding: 0 10px;
+      background: transparent;
+      color: var(--ink-muted);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .dom-remove:hover {
+      color: var(--ink);
+      background: var(--code-bg);
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px 10px 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Details troubleshooting */
+    .qa-list {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      min-height: 48px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .qa-body {
+      padding: 0 4px 18px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .qa-body p {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 28px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Motion only when user allows */
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar {
+        transition: width 80ms linear;
+      }
+      .topbar-brand, .btn-ghost, .copy-btn, .lab-run, .code-tab {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+    }
+
+    /* Tablet breakpoint: collapse sidebar into top drawer */
+    @media (max-width: 920px) {
+      :root {
+        --page-pad: 20px;
+      }
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 28px var(--page-pad) 64px;
+      }
+
+      main {
+        max-width: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 18px 18px 32px;
+        z-index: 160;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .toc-list a {
+        padding: 10px 10px 10px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    /* Phone breakpoint */
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.98rem;
+      }
+
+      .layout {
+        padding: 24px var(--page-pad) 56px;
+      }
+
+      .lesson {
+        padding: 34px 0 8px;
+      }
+
+      .compare-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      .lab {
+        padding: 14px;
+      }
+
+      .lab-run {
+        width: 100%;
+      }
+
+      .code-bar {
+        padding: 6px 10px 6px 12px;
+      }
+
+      .code-tab {
+        min-height: 28px;
+        padding: 0 10px;
+      }
+
+      .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+
+      footer {
+        padding: 24px var(--page-pad) 40px;
+      }
+    }
+
+    /* Print-friendly study sheet */
+    @media print {
+      .topbar, .sidebar, .progress-rail, .copy-btn, .lab-form {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      main {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke materi utama</a>
+
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand">Belajar Mandiri</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="daftarMateri">
+          Materi
+        </button>
+        <button type="button" class="btn-ghost icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <div class="layout" id="atas">
+    <aside class="sidebar" id="daftarMateri" aria-label="Daftar materi panduan">
+      <div class="drawer-header">
+        <strong>Daftar Materi</strong>
+        <button type="button" class="btn-ghost" id="menuClose" aria-label="Tutup daftar materi">
+          Tutup
+        </button>
+      </div>
+      <p class="sidebar-label">Urutan belajar</p>
+      <nav aria-label="Navigasi bab">
+        <ol class="toc-list" id="tocList">
+          <li><a href="#bab-1"><span class="toc-num">01</span><span>Apa itu JavaScript</span></a></li>
+          <li><a href="#bab-2"><span class="toc-num">02</span><span>Variabel dan tipe data</span></a></li>
+          <li><a href="#bab-3"><span class="toc-num">03</span><span>Operator dan logika</span></a></li>
+          <li><a href="#bab-4"><span class="toc-num">04</span><span>Percabangan</span></a></li>
+          <li><a href="#bab-5"><span class="toc-num">05</span><span>Perulangan</span></a></li>
+          <li><a href="#bab-6"><span class="toc-num">06</span><span>Fungsi</span></a></li>
+          <li><a href="#bab-7"><span class="toc-num">07</span><span>Array dan Object</span></a></li>
+          <li><a href="#bab-8"><span class="toc-num">08</span><span>Manipulasi DOM</span></a></li>
+          <li><a href="#bab-9"><span class="toc-num">09</span><span>Event dan interaksi</span></a></li>
+          <li><a href="#bab-10"><span class="toc-num">10</span><span>JSON dan localStorage</span></a></li>
+          <li><a href="#bab-11"><span class="toc-num">11</span><span>Async dan fetch</span></a></li>
+          <li><a href="#bab-12"><span class="toc-num">12</span><span>ES Modules</span></a></li>
+          <li><a href="#bab-13"><span class="toc-num">13</span><span>Ringkasan sintaks</span></a></li>
+          <li><a href="#bab-14"><span class="toc-num">14</span><span>Masalah umum</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="konten-utama">
+      <section class="hero">
+        <h1>Panduan: JavaScript</h1>
+        <p class="hero-lead">
+          Catatan belajar bertahap untuk pemrograman web: mulai dari variabel, logika, fungsi, Array dan Object, lalu lanjut ke manipulasi DOM, event pengguna, localStorage, serta <code>async/await</code> dan <code>fetch()</code>.
+        </p>
+      </section>
+
+      <!-- 01 -->
+      <section class="lesson" id="bab-1">
+        <div class="lesson-head">
+          <span class="chapter-num">01</span>
+          <h2>Apa itu JavaScript dan cara mencobanya</h2>
+        </div>
+        <p>
+          Saat membangun sebuah halaman web, ada tiga teknologi utama yang bekerja bersama. Bayangkan sebuah rumah:
+        </p>
+        <div class="compare-row">
+          <div class="compare-col">
+            <h3>HTML</h3>
+            <p>Kerangka dan struktur ruangan: judul, paragraf, gambar, tombol, serta tabel.</p>
+          </div>
+          <div class="compare-col">
+            <h3>CSS</h3>
+            <p>Tampilan dan penataan: warna dinding, jenis huruf, jarak, serta ukuran layar.</p>
+          </div>
+          <div class="compare-col">
+            <h3>JavaScript</h3>
+            <p>Perilaku dan interaksi: saklar lampu, tombol yang merespons klik, dan hitung otomatis.</p>
+          </div>
+        </div>
+
+        <h3>1. Mencoba langsung di Console browser</h3>
+        <p>
+          Cara paling cepat mencoba JavaScript tanpa membuat file apa pun: tekan <code>F12</code> (atau klik kanan lalu pilih <strong>Inspect</strong>), buka tab <strong>Console</strong>, ketik perintah berikut, lalu tekan <code>Enter</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menampilkan pesan pertama di Console</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>console.log("Halo, dunia!");</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Halo, dunia!</span></div>
+        </div>
+
+        <h3>2. Menghubungkan file app.js ke HTML</h3>
+        <p>
+          Untuk proyek halaman web sungguhan, tulis kode di file terpisah (misalnya <code>app.js</code>) lalu hubungkan di <code>&lt;head&gt;</code> memakai atribut <code>defer</code> agar skrip dijalankan setelah HTML selesai dimuat.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="js">JS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Menghubungkan app.js ke index.html</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="js" role="tabpanel"><code>// Isi file app.js
+console.log("Skrip dari app.js berhasil dijalankan.");</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;!-- Di dalam &lt;head&gt; pada index.html --&gt;
+&lt;script src="app.js" defer&gt;&lt;/script&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Skrip dari app.js berhasil dijalankan.</span></div>
+        </div>
+
+        <h3>3. Menjalankan lewat Node.js di terminal</h3>
+        <p>
+          Jika kamu sudah memasang Node.js di komputer, simpan kode JavaScript ke file <code>latihan.js</code> lalu jalankan langsung lewat terminal:
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menjalankan file JS di terminal</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>node latihan.js</code></pre>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="lesson" id="bab-2">
+        <div class="lesson-head">
+          <span class="chapter-num">02</span>
+          <h2>Variabel dan tipe data dasar</h2>
+        </div>
+        <p>
+          Variabel adalah kotak berlabel untuk menyimpan nilai sementara. Di JavaScript modern, gunakan <code>const</code> atau <code>let</code> (hindari <code>var</code> karena aturan cakupannya sering membingungkan pemula).
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 166" width="640" height="166" role="img" aria-label="Ilustrasi perbedaan const dan let: kotak const nama tetap menyimpan Raka dan tidak bisa diisi ulang, sedangkan kotak let umur nilainya bisa berubah dari 20 menjadi 21">
+            <!-- Left box: const -->
+            <rect x="28" y="20" width="270" height="126" rx="7" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.6"/>
+            <text x="163" y="42" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="700" font-family="ui-monospace, monospace">const nama</text>
+            <rect x="83" y="56" width="160" height="44" rx="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
+            <text x="163" y="83" text-anchor="middle" fill="currentColor" font-size="15" font-weight="600" font-family="ui-monospace, monospace">"Raka"</text>
+            <text x="163" y="128" text-anchor="middle" fill="var(--ink-muted)" font-size="11.5" font-family="system-ui, sans-serif">Tetap (tidak bisa diisi ulang)</text>
+
+            <!-- Right box: let -->
+            <rect x="342" y="20" width="270" height="126" rx="7" fill="var(--bg)" stroke="var(--control-border)" stroke-width="1.5"/>
+            <text x="477" y="42" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700" font-family="ui-monospace, monospace">let umur</text>
+            <rect x="372" y="56" width="80" height="44" rx="5" fill="var(--code-bg)" stroke="var(--rule)" stroke-width="1.2"/>
+            <text x="412" y="83" text-anchor="middle" fill="var(--ink-muted)" font-size="15" font-family="ui-monospace, monospace">20</text>
+            <line x1="460" y1="78" x2="488" y2="78" stroke="var(--accent)" stroke-width="1.8"/>
+            <polygon points="488,73 498,78 488,83" fill="var(--accent)"/>
+            <rect x="502" y="56" width="80" height="44" rx="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="542" y="83" text-anchor="middle" fill="currentColor" font-size="15" font-weight="700" font-family="ui-monospace, monospace">21</text>
+            <text x="477" y="128" text-anchor="middle" fill="var(--ink-muted)" font-size="11.5" font-family="system-ui, sans-serif">Nilainya boleh diubah nanti</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Biasakan mulai dari <code>const</code>. Baru ganti ke <code>let</code> bila nilainya memang perlu berubah.
+          </figcaption>
+        </figure>
+
+        <h3>Membuat variabel dengan const dan let</h3>
+        <p>
+          <code>const</code> menjaga agar variabel tidak sengaja ditimpa ulang, sedangkan <code>let</code> dipakai untuk nilai yang memang bergerak seperti skor atau penghitung.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Deklarasi const dan perubahan nilai let</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const nama = "Raka";
+let umur = 20;
+umur = 21; // boleh karena memakai let
+
+console.log(nama, umur);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Raka 21</span></div>
+        </div>
+
+        <h3>Menyisipkan variabel ke teks (template literal)</h3>
+        <p>
+          Gunakan tanda backtick (<code>`...`</code>) dan <code>${namaVariabel}</code> untuk menggabungkan teks dengan isi variabel secara rapi tanpa banyak tanda <code>+</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Template literal dengan backtick</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const nama = "Raka";
+const umur = 21;
+console.log(`Halo, ${nama}. Umurmu sekarang ${umur} tahun.`);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Halo, Raka. Umurmu sekarang 21 tahun.</span></div>
+        </div>
+
+        <h3>Lima tipe data dasar dan typeof</h3>
+        <p>
+          Setiap nilai di JavaScript memiliki tipe data. Kamu bisa memeriksa tipe sebuah nilai kapan saja memakai operator <code>typeof</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Memeriksa tipe data memakai typeof</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>console.log(typeof "Halo");  // teks
+console.log(typeof 42);      // angka
+console.log(typeof true);    // benar/salah
+console.log(typeof x);       // belum diisi</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>string</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>number</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>boolean</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>undefined</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Tipe data</th>
+                <th scope="col">Contoh</th>
+                <th scope="col">Penjelasan singkat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>string</code></td>
+                <td><code>"Halo"</code></td>
+                <td>Teks, selalu dibungkus tanda kutip.</td>
+              </tr>
+              <tr>
+                <td><code>number</code></td>
+                <td><code>42</code>, <code>3.14</code></td>
+                <td>Angka bulat maupun desimal.</td>
+              </tr>
+              <tr>
+                <td><code>boolean</code></td>
+                <td><code>true</code>, <code>false</code></td>
+                <td>Nilai benar atau salah untuk logika.</td>
+              </tr>
+              <tr>
+                <td><code>null</code></td>
+                <td><code>null</code></td>
+                <td>Sengaja dikosongkan oleh pemrogram.</td>
+              </tr>
+              <tr>
+                <td><code>undefined</code></td>
+                <td><code>let x;</code></td>
+                <td>Variabel sudah dibuat tetapi belum diberi nilai.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="lesson" id="bab-3">
+        <div class="lesson-head">
+          <span class="chapter-num">03</span>
+          <h2>Operator dan perbandingan</h2>
+        </div>
+        <p>
+          Operator dipakai untuk menghitung angka, membandingkan nilai, menggabungkan syarat logika, serta membaca data kosong secara aman.
+        </p>
+
+        <h3>Operator aritmatika (+, -, *, /, %)</h3>
+        <p>
+          Selain tambah, kurang, kali, dan bagi, JavaScript punya operator modulo (<code>%</code>) untuk mengambil <strong>sisa bagi</strong> (sering dipakai mengecek bilangan genap/ganjil).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Perhitungan dasar dan sisa bagi (%)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>console.log(10 + 5);
+console.log(4 * 6);
+console.log(10 % 3); // 10 dibagi 3 bersisa 1</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>15</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>24</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>1</span>
+          </div>
+        </div>
+
+        <h3>Perbandingan ketat (=== dan !==)</h3>
+        <p>
+          Operator perbandingan selalu menghasilkan <code>true</code> atau <code>false</code>. Gunakan <code>===</code> (sama persis) dan <code>!==</code> (tidak sama) agar nilai sekaligus tipe datanya ikut diperiksa.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membandingkan nilai dan tipe data</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>console.log(5 === 5);   // angka vs angka
+console.log(5 === "5"); // angka vs teks
+console.log(10 !== 4);  // tidak sama</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>true</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>false</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>true</span>
+          </div>
+        </div>
+        <div class="note">
+          <span class="note-title">Selalu pakai === dan !==</span>
+          <p>
+            Operator <code>==</code> (dua sama dengan) mengubah tipe data secara otomatis sehingga <code>5 == "5"</code> menghasilkan <code>true</code>. Gunakan <code>===</code> (tiga sama dengan) agar terhindar dari bug tersembunyi.
+          </p>
+        </div>
+
+        <h3>Operator logika (&amp;&amp;, ||, !)</h3>
+        <p>
+          Gabungkan beberapa syarat memakai <code>&amp;&amp;</code> (DAN, keduanya harus <code>true</code>), <code>||</code> (ATAU, cukup salah satu <code>true</code>), dan <code>!</code> (membalikkan <code>true</code> menjadi <code>false</code> atau sebaliknya).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menggabungkan syarat dengan &amp;&amp;, ||, dan !</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const punyaTiket = true;
+const cukupUmur = false;
+
+console.log(punyaTiket &amp;&amp; cukupUmur); // keduanya harus true
+console.log(punyaTiket || cukupUmur); // cukup salah satu true
+console.log(!cukupUmur);              // kebalikan dari false</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>false</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>true</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>true</span>
+          </div>
+        </div>
+
+        <h3>Optional chaining (?.)</h3>
+        <p>
+          Saat membaca properti bersarang (misalnya data dari server), <strong>optional chaining</strong> (<code>?.</code>) menghentikan pembacaan secara aman dan mengembalikan <code>undefined</code> alih-alih membuat program crash bila induknya kosong.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membaca properti bersarang tanpa error</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const profil = { nama: "Raka" }; // tidak punya properti alamat
+console.log(profil?.alamat?.kota);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>undefined <span class="pv-console-muted">(aman, tidak muncul TypeError)</span></span></div>
+        </div>
+
+        <h3>Nullish coalescing (??) vs OR (||)</h3>
+        <p>
+          Pasangkan <code>?.</code> dengan <code>??</code> untuk memberi nilai cadangan khusus saat nilainya <code>null</code> atau <code>undefined</code>. Berbeda dari <code>||</code>, angka <code>0</code> dan teks kosong <code>""</code> tetap dipertahankan oleh <code>??</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Nilai cadangan yang aman untuk angka 0</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const profil = { nama: "Raka" };
+console.log(profil?.alamat?.kota ?? "Belum diisi");
+
+const skor = 0;
+console.log(skor || 100); // keliru, 0 dianggap false
+console.log(skor ?? 100); // benar, 0 bukan null/undefined</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Belum diisi</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>100</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="lesson" id="bab-4">
+        <div class="lesson-head">
+          <span class="chapter-num">04</span>
+          <h2>Percabangan (if, else, switch)</h2>
+        </div>
+        <p>
+          Percabangan membuat program memilih jalur eksekusi yang berbeda sesuai syarat. JavaScript memeriksa syarat dari atas ke bawah dan langsung berhenti pada cabang pertama yang terpenuhi.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 178" width="640" height="178" role="img" aria-label="Diagram alur percabangan if, else if, dan else: nilai 82 dicek apakah lebih dari sama dengan 85 (Tidak), lalu dicek lebih dari sama dengan 70 (Ya), menghasilkan Predikat B">
+            <!-- Input -->
+            <rect x="14" y="72" width="92" height="40" rx="6" fill="var(--code-bg)" stroke="currentColor" stroke-width="1.4"/>
+            <text x="60" y="96" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600" font-family="ui-monospace, monospace">nilai = 82</text>
+
+            <line x1="106" y1="92" x2="124" y2="92" stroke="var(--accent)" stroke-width="1.8"/>
+            <polygon points="124,87 132,92 124,97" fill="var(--accent)"/>
+
+            <!-- Condition 1 -->
+            <rect x="132" y="72" width="122" height="40" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.5"/>
+            <text x="193" y="96" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600" font-family="ui-monospace, monospace">nilai &gt;= 85?</text>
+
+            <!-- Branch 1: Ya -> Predikat A -->
+            <polyline points="193,72 193,32 296,32" fill="none" stroke="var(--control-border)" stroke-width="1.4"/>
+            <polygon points="296,27 304,32 296,37" fill="var(--control-border)"/>
+            <text x="248" y="25" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="system-ui, sans-serif">Ya</text>
+            <rect x="304" y="14" width="126" height="36" rx="5" fill="var(--code-bg)" stroke="var(--rule)" stroke-width="1.2"/>
+            <text x="367" y="36" text-anchor="middle" fill="var(--ink-muted)" font-size="12" font-family="system-ui, sans-serif">Predikat A</text>
+
+            <!-- Branch 1: Tidak -> Condition 2 -->
+            <line x1="254" y1="92" x2="296" y2="92" stroke="var(--accent)" stroke-width="1.8"/>
+            <polygon points="296,87 304,92 296,97" fill="var(--accent)"/>
+            <text x="279" y="84" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="600" font-family="system-ui, sans-serif">Tidak</text>
+
+            <!-- Condition 2 -->
+            <rect x="304" y="72" width="126" height="40" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="367" y="96" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700" font-family="ui-monospace, monospace">nilai &gt;= 70?</text>
+
+            <!-- Branch 2: Ya -> Predikat B -->
+            <line x1="430" y1="92" x2="472" y2="92" stroke="var(--accent)" stroke-width="1.8"/>
+            <polygon points="472,87 480,92 472,97" fill="var(--accent)"/>
+            <text x="455" y="84" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif">Ya</text>
+            <rect x="480" y="72" width="146" height="40" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="553" y="96" text-anchor="middle" fill="var(--accent-soft-ink)" font-size="12.5" font-weight="700" font-family="system-ui, sans-serif">Predikat B</text>
+
+            <!-- Branch 2: Tidak -> Perlu belajar lagi -->
+            <polyline points="367,112 367,146 472,146" fill="none" stroke="var(--control-border)" stroke-width="1.4"/>
+            <polygon points="472,141 480,146 472,151" fill="var(--control-border)"/>
+            <text x="422" y="139" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="system-ui, sans-serif">Tidak</text>
+            <rect x="480" y="128" width="146" height="36" rx="5" fill="var(--code-bg)" stroke="var(--rule)" stroke-width="1.2"/>
+            <text x="553" y="150" text-anchor="middle" fill="var(--ink-muted)" font-size="12" font-family="system-ui, sans-serif">Perlu belajar lagi</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Jalur oranye menunjukkan bagaimana <code>nilai = 82</code> melewati <code>if</code> pertama lalu masuk ke <code>else if</code>.
+          </figcaption>
+        </figure>
+
+        <h3>Percabangan if, else if, dan else</h3>
+        <p>
+          Cocok untuk syarat berupa rentang angka atau kombinasi kondisi logika.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh if / else if / else</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const nilai = 82;
+
+if (nilai &gt;= 85) {
+  console.log("Predikat A");
+} else if (nilai &gt;= 70) {
+  console.log("Predikat B");
+} else {
+  console.log("Perlu belajar lagi");
+}</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Predikat B</span></div>
+        </div>
+
+        <h3>Percabangan switch untuk pilihan pasti</h3>
+        <p>
+          Saat membandingkan satu nilai dengan daftar pilihan pasti (seperti nama hari atau status pesanan), <code>switch</code> lebih rapi dibaca. Jangan lupa <code>break;</code> agar eksekusi tidak lanjut ke <code>case</code> berikutnya.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh switch dengan dua case gabungan</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const hari = "Sabtu";
+
+switch (hari) {
+  case "Sabtu":
+  case "Minggu":
+    console.log("Akhir pekan");
+    break;
+  default:
+    console.log("Hari kerja");
+}</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Akhir pekan</span></div>
+        </div>
+
+        <h3>Operator ternary (kondisi ? A : B)</h3>
+        <p>
+          Bentuk ringkas satu baris dari <code>if / else</code> untuk memilih salah satu dari dua nilai (misalnya status atau label tombol). Untuk tiga cabang atau lebih, tetap gunakan <code>if / else if</code> agar mudah dibaca.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Memilih satu dari dua nilai dengan ternary</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const umur = 18;
+const status = umur &gt;= 17 ? "Boleh daftar" : "Belum cukup umur";
+console.log(status);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Boleh daftar</span></div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="lesson" id="bab-5">
+        <div class="lesson-head">
+          <span class="chapter-num">05</span>
+          <h2>Perulangan (loop)</h2>
+        </div>
+        <p>
+          Gunakan perulangan saat tugas yang sama perlu dijalankan berkali-kali, misalnya mencetak angka berurutan atau membaca seluruh item dalam daftar.
+        </p>
+
+        <h3>Perulangan for (jumlah langkah sudah jelas)</h3>
+        <p>
+          <code>for</code> memiliki tiga bagian di dalam kurung: nilai awal (<code>let i = 1</code>), syarat tetap berjalan (<code>i &lt;= 3</code>), dan perubahan setiap putaran (<code>i++</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh perulangan for</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>for (let i = 1; i &lt;= 3; i++) {
+  console.log(`Langkah ke-${i}`);
+}</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Langkah ke-1</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Langkah ke-2</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Langkah ke-3</span>
+          </div>
+        </div>
+
+        <h3>Perulangan while (selama syarat masih true)</h3>
+        <p>
+          <code>while</code> terus mengulang selama syaratnya benar. Pastikan ada baris yang mengubah variabel penghitung (seperti <code>hitung--</code>) agar tidak terjebak perulangan tanpa henti.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh perulangan while (hitung mundur)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>let hitung = 3;
+while (hitung &gt; 0) {
+  console.log(hitung);
+  hitung--;
+}</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>3</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>2</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>1</span>
+          </div>
+        </div>
+
+        <h3>Perulangan for...of (membaca isi array)</h3>
+        <p>
+          Cara paling bersih dan aman untuk menelusuri seluruh item dalam sebuah array tanpa perlu mengatur indeks angka manual.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh for...of pada array</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const buah = ["apel", "pisang", "jeruk"];
+for (const item of buah) {
+  console.log(item);
+}</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>apel</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>pisang</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>jeruk</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="lesson" id="bab-6">
+        <div class="lesson-head">
+          <span class="chapter-num">06</span>
+          <h2>Fungsi (function)</h2>
+        </div>
+        <p>
+          Fungsi adalah blok kode yang diberi nama agar bisa dipakai berulang kali tanpa menulis ulang perintah yang sama. Kamu mengirim bahan lewat <strong>parameter</strong> dan mengambil hasilnya lewat <code>return</code>.
+        </p>
+
+        <h3>Deklarasi fungsi biasa (function)</h3>
+        <p>
+          Pola paling mudah dibaca untuk fungsi utama. Kata kunci <code>return</code> menghentikan fungsi dan mengembalikan hasilnya ke pemanggil.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membuat dan memanggil function</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>function sapa(nama) {
+  return `Halo, ${nama}!`;
+}
+
+console.log(sapa("Dina"));</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Halo, Dina!</span></div>
+        </div>
+
+        <h3>Arrow function (penulisan ringkas)</h3>
+        <p>
+          Jika isi fungsi hanya satu baris yang langsung mengembalikan nilai, <em>arrow function</em> (<code>=&gt;</code>) membuat kodenya singkat tanpa perlu menulis kata <code>return</code> maupun kurung kurawal.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh arrow function satu baris</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const hitungLuas = (panjang, lebar) =&gt; panjang * lebar;
+
+console.log(hitungLuas(4, 5));</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>20</span></div>
+        </div>
+
+        <h3>Default parameter (nilai bawaan)</h3>
+        <p>
+          Kamu dapat menetapkan nilai bawaan langsung pada parameter sehingga fungsi tetap bekerja mulus saat pemanggil tidak mengirim argumen.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Parameter dengan nilai bawaan</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>function sapaTamu(nama = "Tamu") {
+  return `Halo, ${nama}`;
+}
+
+console.log(sapaTamu());
+console.log(sapaTamu("Sinta"));</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Halo, Tamu</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Halo, Sinta</span>
+          </div>
+        </div>
+
+        <h3>Rest parameter (...angka)</h3>
+        <p>
+          Tanda tiga titik (<code>...</code>) pada parameter mengumpulkan berapa pun argumen yang dikirim menjadi satu array di dalam fungsi.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menerima banyak argumen sekaligus</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>function jumlahkan(...angka) {
+  return angka.reduce((total, n) =&gt; total + n, 0);
+}
+
+console.log(jumlahkan(2, 4, 6));</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>12</span></div>
+        </div>
+
+        <h3>Block scope ({ ... })</h3>
+        <p>
+          <strong>Scope</strong> menentukan di mana variabel bisa dibaca. Variabel <code>let</code> dan <code>const</code> bersifat <em>block scope</em>: hanya hidup di dalam kurung kurawal <code>{ ... }</code> tempat ia dibuat.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Variabel di dalam blok tidak terlihat dari luar</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>if (true) {
+  const rahasia = "hanya di dalam if";
+  console.log(rahasia); // aman
+}
+// console.log(rahasia); // ReferenceError di luar blok</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>hanya di dalam if <span class="pv-console-muted">(di luar blok akan muncul ReferenceError)</span></span></div>
+        </div>
+
+        <h3>Closure (mengingat variabel induk)</h3>
+        <p>
+          <strong>Closure</strong> terjadi saat fungsi di dalam fungsi lain tetap mengingat variabel milik induknya meski fungsi induk sudah selesai berjalan.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Contoh closure penghitung</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>function buatPenghitung() {
+  let hitung = 0;
+  return function () {
+    hitung += 1;
+    return hitung;
+  };
+}
+
+const tambahSatu = buatPenghitung();
+console.log(tambahSatu());
+console.log(tambahSatu());</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>1</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>2</span>
+          </div>
+        </div>
+
+        <div class="lab">
+          <h3 class="lab-title">Coba fungsi cek nilai</h3>
+          <p class="lab-desc">
+            Ubah nama dan angka nilai di bawah ini, lalu tekan tombol untuk menjalankan logika <code>if / else if / else</code> di dalam browsermu.
+          </p>
+          <form class="lab-form" id="gradeForm">
+            <div class="lab-field">
+              <label for="labName">Nama</label>
+              <input type="text" id="labName" class="lab-input" placeholder="Tulis nama" value="Raka">
+            </div>
+            <div class="lab-field">
+              <label for="labScore">Nilai (0 sampai 100)</label>
+              <input type="number" id="labScore" class="lab-input" placeholder="Contoh: 82" value="82">
+            </div>
+            <button type="submit" class="lab-run">Jalankan</button>
+          </form>
+          <div class="lab-output" id="labOutput" role="status" aria-live="polite" data-tone="neutral">Hasil akan tampil di sini.</div>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="lesson" id="bab-7">
+        <div class="lesson-head">
+          <span class="chapter-num">07</span>
+          <h2>Array dan Object</h2>
+        </div>
+        <p>
+          Saat datamu lebih dari satu, kamu tidak perlu membuat <code>item1</code>, <code>item2</code>, <code>item3</code>. Gunakan <strong>Array</strong> untuk daftar berurutan yang diakses lewat nomor indeks, dan <strong>Object</strong> untuk data berpasangan kunci dan nilai.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 176" width="640" height="176" role="img" aria-label="Ilustrasi perbandingan Array dan Object: Array menyimpan nilai berdasarkan indeks 0, 1, 2, sedangkan Object menyimpan pasangan kunci nama, umur, aktif dengan nilainya">
+            <!-- Left panel: Array -->
+            <rect x="20" y="16" width="284" height="144" rx="7" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
+            <text x="162" y="38" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="700" font-family="system-ui, sans-serif">Array (indeks mulai dari 0)</text>
+
+            <text x="76" y="64" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="600" font-family="ui-monospace, monospace">[0]</text>
+            <rect x="36" y="72" width="80" height="40" rx="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="76" y="96" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-monospace, monospace">"apel"</text>
+
+            <text x="162" y="64" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="600" font-family="ui-monospace, monospace">[1]</text>
+            <rect x="122" y="72" width="80" height="40" rx="5" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.3"/>
+            <text x="162" y="96" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-monospace, monospace">"pisang"</text>
+
+            <text x="248" y="64" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="600" font-family="ui-monospace, monospace">[2]</text>
+            <rect x="208" y="72" width="80" height="40" rx="5" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.3"/>
+            <text x="248" y="96" text-anchor="middle" fill="currentColor" font-size="12" font-family="ui-monospace, monospace">"jeruk"</text>
+
+            <text x="162" y="142" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="ui-monospace, monospace">buah[0] -&gt; "apel"</text>
+
+            <!-- Right panel: Object -->
+            <rect x="336" y="16" width="284" height="144" rx="7" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
+            <text x="478" y="38" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700" font-family="system-ui, sans-serif">Object (pasangan kunci : nilai)</text>
+
+            <rect x="356" y="50" width="244" height="24" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
+            <text x="370" y="66" fill="var(--accent)" font-size="11.5" font-weight="600" font-family="ui-monospace, monospace">nama</text>
+            <text x="438" y="66" fill="var(--ink-muted)" font-size="11.5" font-family="ui-monospace, monospace">:</text>
+            <text x="456" y="66" fill="currentColor" font-size="11.5" font-family="ui-monospace, monospace">"Sinta"</text>
+
+            <rect x="356" y="80" width="244" height="24" rx="4" fill="var(--surface)" stroke="var(--rule)" stroke-width="1.2"/>
+            <text x="370" y="96" fill="var(--accent)" font-size="11.5" font-weight="600" font-family="ui-monospace, monospace">umur</text>
+            <text x="438" y="96" fill="var(--ink-muted)" font-size="11.5" font-family="ui-monospace, monospace">:</text>
+            <text x="456" y="96" fill="currentColor" font-size="11.5" font-family="ui-monospace, monospace">19</text>
+
+            <rect x="356" y="110" width="244" height="24" rx="4" fill="var(--surface)" stroke="var(--rule)" stroke-width="1.2"/>
+            <text x="370" y="126" fill="var(--accent)" font-size="11.5" font-weight="600" font-family="ui-monospace, monospace">aktif</text>
+            <text x="438" y="126" fill="var(--ink-muted)" font-size="11.5" font-family="ui-monospace, monospace">:</text>
+            <text x="456" y="126" fill="currentColor" font-size="11.5" font-family="ui-monospace, monospace">true</text>
+
+            <text x="478" y="151" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="ui-monospace, monospace">siswa.nama -&gt; "Sinta"</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Pakai Array untuk sekumpulan item sejenis, dan Object untuk mendeskripsikan satu benda atau pengguna dengan banyak properti.
+          </figcaption>
+        </figure>
+
+        <h3>Indeks array, push, dan pop</h3>
+        <p>
+          Indeks array selalu dimulai dari <code>0</code>. Gunakan <code>push()</code> untuk menambah item di bagian belakang dan <code>pop()</code> untuk menghapus item terakhir.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membaca indeks, menambah, dan menghapus ujung array</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const angka = [10, 20, 30];
+console.log(angka[0]); // indeks pertama
+
+angka.push(40);        // jadi [10, 20, 30, 40]
+angka.pop();           // kembali [10, 20, 30]
+console.log(angka);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>10</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>[10, 20, 30]</span>
+          </div>
+        </div>
+
+        <h3>Mengubah dan menyaring array (map dan filter)</h3>
+        <p>
+          <code>map()</code> membuat array baru dengan mengubah setiap itemnya, sedangkan <code>filter()</code> membuat array baru berisi item yang lolos syarat saja (array aslinya tetap aman tidak berubah).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mengolah array secara aman dengan map dan filter</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const angka = [10, 20, 30];
+const dikaliDua = angka.map((n) =&gt; n * 2);
+const besar = angka.filter((n) =&gt; n &gt;= 20);
+
+console.log(dikaliDua);
+console.log(besar);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>[20, 40, 60]</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>[20, 30]</span>
+          </div>
+        </div>
+
+        <h3>Mencari dan mengecek isi array (find, some, every, includes)</h3>
+        <p>
+          Pakai <code>find()</code> untuk mengambil 1 item pertama yang cocok, <code>some()</code>/<code>every()</code> untuk mengecek syarat pada daftar object, dan <code>includes()</code> untuk daftar sederhana.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>find, some, every, dan includes</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const belanja = [
+  { nama: "Buku", harga: 45000 },
+  { nama: "Pena", harga: 8000 },
+  { nama: "Tas", harga: 120000 }
+];
+
+console.log(belanja.find((item) =&gt; item.nama === "Buku"));
+console.log(belanja.some((item) =&gt; item.harga &gt; 100000));
+console.log(belanja.every((item) =&gt; item.harga &lt; 50000));
+console.log(["html", "css", "js"].includes("js"));</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>{ nama: "Buku", harga: 45000 }</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>true</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>false</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>true</span>
+          </div>
+        </div>
+
+        <h3>Meringkas semua item menjadi satu nilai (reduce)</h3>
+        <p>
+          <code>reduce()</code> menjumlahkan atau menggabungkan seluruh isi array menjadi satu nilai akhir, dimulai dari nilai awal (<code>0</code> di argumen kedua).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menghitung total harga dengan reduce</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const totalHarga = belanja.reduce((sum, item) =&gt; sum + item.harga, 0);
+console.log(totalHarga);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>173000</span></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Sifat</th>
+                <th scope="col">Contoh method</th>
+                <th scope="col">Catatan penting</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Mengubah array asli (mutasi)</td>
+                <td><code>push()</code>, <code>pop()</code>, <code>splice()</code>, <code>sort()</code></td>
+                <td>Gunakan hati-hati karena isi variabel aslinya ikut berubah.</td>
+              </tr>
+              <tr>
+                <td>Aman membuat salinan baru</td>
+                <td><code>map()</code>, <code>filter()</code>, <code>slice()</code>, <code>toSorted()</code></td>
+                <td>Atau tulis <code>[...arr].sort((a, b) =&gt; a - b)</code> agar data awal tetap utuh.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Object dan destrukturisasi dasar</h3>
+        <p>
+          Baca properti object lewat titik (<code>siswa.nama</code>), tambahkan properti baru secara langsung, atau ambil beberapa properti sekaligus menjadi variabel dengan <strong>destrukturisasi</strong> (<code>const { ... } = obj</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membuat, membaca, dan destrukturisasi object</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const siswa = { nama: "Sinta", umur: 19, aktif: true };
+siswa.kota = "Bandung"; // tambah properti baru
+
+const { nama, umur } = siswa;
+console.log(nama, umur, siswa.kota);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Sinta 19 Bandung</span></div>
+        </div>
+
+        <h3>Spread operator (...) untuk menyalin array dan object</h3>
+        <p>
+          Simbol <code>...</code> membongkar isi array atau object ke dalam salinan baru sehingga kamu bisa menambah atau menimpa data tanpa merusak variabel aslinya.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menyalin dan menambah isi dengan spread</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const buahBaru = [...["apel", "pisang"], "jeruk"];
+const user = { nama: "Dina", peran: "siswa" };
+const userAktif = { ...user, aktif: true };
+
+console.log(buahBaru);
+console.log(userAktif);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>["apel", "pisang", "jeruk"]</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>{ nama: "Dina", peran: "siswa", aktif: true }</span>
+          </div>
+        </div>
+
+        <h3>Destructuring array dan rename properti</h3>
+        <p>
+          Destructuring juga bekerja pada array berdasarkan urutan posisi, serta mendukung penggantian nama variabel (<em>rename</em>) dan nilai bawaan pada object.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Destructuring array dan rename pada object</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const [pertama, kedua] = ["merah", "kuning", "hijau"];
+const { nama: namaUser, peran = "pemula" } = { nama: "Dina" };
+
+console.log(pertama, kedua);
+console.log(namaUser, peran);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>merah kuning</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Dina pemula</span>
+          </div>
+        </div>
+
+        <h3>Membaca isi object (Object.keys, values, entries)</h3>
+        <p>
+          Object tidak bisa langsung di-loop dengan <code>for...of</code> seperti array. Ubah dulu menjadi array memakai <code>Object.keys()</code>, <code>Object.values()</code>, atau <code>Object.entries()</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menelusuri properti object sebagai array</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const nilai = { html: 90, css: 85, js: 80 };
+
+console.log(Object.keys(nilai));
+for (const [materi, skor] of Object.entries(nilai)) {
+  console.log(`${materi}: ${skor}`);
+}</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>["html", "css", "js"]</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>html: 90</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>css: 85</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>js: 80</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="lesson" id="bab-8">
+        <div class="lesson-head">
+          <span class="chapter-num">08</span>
+          <h2>Manipulasi DOM (mengubah halaman HTML)</h2>
+        </div>
+        <p>
+          <strong>DOM</strong> (<em>Document Object Model</em>) adalah representasi pohon dari seluruh tag HTML yang bisa dibaca dan diubah oleh JavaScript. Setiap tag HTML menjadi satu <strong>node</strong> (simpul) yang terhubung dalam hubungan induk (<em>parent</em>) dan anak (<em>child</em>).
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 256" width="640" height="256" role="img" aria-label="Diagram pohon DOM dari document menuju html, body, lalu h1 dan ul dengan dua elemen li">
+            <!-- Connectors -->
+            <line x1="320" y1="42" x2="320" y2="60" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="320" y1="92" x2="320" y2="110" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="320" y1="142" x2="320" y2="156" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="180" y1="156" x2="430" y2="156" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="180" y1="156" x2="180" y2="170" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="430" y1="156" x2="430" y2="170" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="430" y1="202" x2="430" y2="214" stroke="var(--accent)" stroke-width="1.5"/>
+            <line x1="365" y1="214" x2="495" y2="214" stroke="var(--accent)" stroke-width="1.5"/>
+            <line x1="365" y1="214" x2="365" y2="224" stroke="var(--accent)" stroke-width="1.5"/>
+            <line x1="495" y1="214" x2="495" y2="224" stroke="var(--accent)" stroke-width="1.5"/>
+
+            <!-- document -->
+            <rect x="255" y="10" width="130" height="32" rx="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+            <text x="320" y="31" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="700" font-family="ui-monospace, monospace">document</text>
+
+            <!-- html -->
+            <rect x="265" y="60" width="110" height="32" rx="5" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="320" y="81" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600" font-family="ui-monospace, monospace">&lt;html&gt;</text>
+
+            <!-- body -->
+            <rect x="265" y="110" width="110" height="32" rx="5" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="320" y="131" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600" font-family="ui-monospace, monospace">&lt;body&gt;</text>
+
+            <!-- h1 -->
+            <rect x="105" y="170" width="150" height="32" rx="5" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="180" y="191" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="600" font-family="ui-monospace, monospace">&lt;h1 id="judul"&gt;</text>
+
+            <!-- ul -->
+            <rect x="355" y="170" width="150" height="32" rx="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="430" y="191" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="600" font-family="ui-monospace, monospace">&lt;ul id="daftar"&gt;</text>
+
+            <!-- li nodes -->
+            <rect x="320" y="224" width="90" height="24" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+            <text x="365" y="240" text-anchor="middle" fill="currentColor" font-size="11" font-family="ui-monospace, monospace">&lt;li&gt; 1</text>
+
+            <rect x="450" y="224" width="90" height="24" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+            <text x="495" y="240" text-anchor="middle" fill="currentColor" font-size="11" font-family="ui-monospace, monospace">&lt;li&gt; 2</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Contoh pohon DOM: JavaScript masuk lewat titik akar <code>document</code> untuk mencari dan mengubah simpul di bawahnya.
+          </figcaption>
+        </figure>
+
+        <h3>1. Memilih elemen HTML</h3>
+        <p>
+          Sebelum mengubah sesuatu, ambil dulu referensinya memakai salah satu metode berikut. Pastikan ejaan selector benar karena jika tidak ditemukan, hasilnya adalah <code>null</code>.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Metode</th>
+                <th scope="col">Hasil</th>
+                <th scope="col">Contoh pemakaian</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>getElementById("judul")</code></td>
+                <td>Satu elemen (atau <code>null</code>)</td>
+                <td>Paling cepat saat elemen punya atribut <code>id</code> unik (tanpa tanda <code>#</code>).</td>
+              </tr>
+              <tr>
+                <td><code>querySelector(".kartu")</code></td>
+                <td>Elemen pertama yang cocok</td>
+                <td>Mendukung semua selector CSS: <code>#id</code>, <code>.class</code>, <code>ul li</code>.</td>
+              </tr>
+              <tr>
+                <td><code>querySelectorAll(".item")</code></td>
+                <td>Daftar (<code>NodeList</code>)</td>
+                <td>Ambil semua elemen cocok untuk ditelusuri dengan <code>forEach</code> atau <code>for...of</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="js">JS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Mengambil satu elemen dan banyak elemen</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="js" role="tabpanel"><code>const judul = document.getElementById("judul");
+const semuaItem = document.querySelectorAll("#daftar li");
+
+semuaItem.forEach((li, indeks) =&gt; {
+  console.log(indeks, li.textContent);
+});</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;h1 id="judul"&gt;Daftar Belajar&lt;/h1&gt;
+&lt;ul id="daftar"&gt;
+  &lt;li&gt;Belajar HTML&lt;/li&gt;
+  &lt;li&gt;Belajar CSS&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>0 Belajar HTML</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>1 Belajar CSS</span>
+          </div>
+        </div>
+
+        <h3>2. Mengubah teks dan atribut HTML</h3>
+        <p>
+          Gunakan <code>textContent</code> untuk mengganti teks biasa secara aman, dan <code>setAttribute()</code> / properti bawaan (seperti <code>disabled</code>) untuk mengubah atribut tag HTML.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="js">JS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Mengubah textContent dan atribut tombol</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="js" role="tabpanel"><code>const judul = document.getElementById("judul");
+const tombol = document.querySelector(".btn-utama");
+
+judul.textContent = "Halo dari JavaScript";
+tombol.setAttribute("aria-expanded", "true");
+tombol.disabled = true;</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;h1 id="judul"&gt;Judul Lama&lt;/h1&gt;
+&lt;button type="button" class="btn-utama" aria-expanded="false"&gt;Buka&lt;/button&gt;</code></pre>
+        </div>
+
+        <h3>3. Mengatur class CSS dengan classList</h3>
+        <p>
+          Untuk mengubah tampilan lewat JavaScript, biasakan menambah atau menghapus <strong>class CSS</strong> memakai <code>classList</code> daripada menulis <code>el.style</code> satu per satu.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="js">JS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">add, remove, toggle, dan contains pada classList</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="js" role="tabpanel"><code>const kartu = document.querySelector(".kartu");
+
+kartu.classList.add("aktif");             // tambah class
+kartu.classList.remove("aktif");          // hapus class
+kartu.classList.toggle("aktif");          // balik: belum ada -&gt; tambah
+console.log(kartu.classList.contains("aktif"));</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;div class="kartu"&gt;Kotak yang status class-nya bisa diubah.&lt;/div&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>true</span></div>
+        </div>
+
+        <h3>4. Perbedaan textContent, innerText, dan innerHTML</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Properti</th>
+                <th scope="col">Perilaku</th>
+                <th scope="col">Kapan dipakai</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>textContent</code></td>
+                <td>Membaca dan menulis teks mentah (termasuk elemen tersembunyi).</td>
+                <td>Pilihan utama untuk menampilkan teks dan input pengguna secara aman.</td>
+              </tr>
+              <tr>
+                <td><code>innerText</code></td>
+                <td>Hanya mengambil teks yang terlihat di layar sesuai CSS.</td>
+                <td>Saat memang membutuhkan teks persis seperti yang tampil ke mata pengguna.</td>
+              </tr>
+              <tr>
+                <td><code>innerHTML</code></td>
+                <td>Menafsirkan teks sebagai tag HTML nyata.</td>
+                <td>Hanya untuk markup statis buatanmu sendiri, jangan untuk teks dari pengguna.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5. Membuat, menyisipkan, dan menghapus elemen</h3>
+        <p>
+          Susun elemen baru di memori dengan <code>document.createElement()</code>, tempel ke DOM dengan <code>appendChild()</code> atau <code>prepend()</code>, lalu hapus kapan saja dengan <code>remove()</code>.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="js">JS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Menambah dan menghapus elemen di DOM</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="js" role="tabpanel"><code>const daftar = document.querySelector("#daftar");
+
+const itemBaru = document.createElement("li");
+itemBaru.textContent = "Catatan baru";
+
+daftar.appendChild(itemBaru); // tambah di paling bawah
+daftar.prepend(itemBaru);     // pindah ke paling atas
+itemBaru.remove();            // hapus dari halaman</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;ul id="daftar"&gt;
+  &lt;li&gt;Catatan lama&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+        </div>
+
+        <h3>6. Menyimpan metadata lewat atribut data-* (dataset)</h3>
+        <p>
+          HTML mengizinkan atribut buatan sendiri yang diawali <code>data-</code>, misalnya <code>data-id</code> atau <code>data-status</code>. Di JavaScript, semua atribut itu otomatis tersedia lewat <code>el.dataset</code>.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="js">JS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Membaca dan mengubah atribut data-*</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="js" role="tabpanel"><code>const btn = document.querySelector("button[data-id='12']");
+
+console.log(btn.dataset.id);      // selalu bertipe string
+console.log(btn.dataset.status);
+btn.dataset.status = "selesai";   // HTML berubah jadi data-status="selesai"</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;button type="button" data-id="12" data-status="aktif"&gt;Buka&lt;/button&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>"12"</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>"aktif"</span>
+          </div>
+        </div>
+
+        <div class="note">
+          <span class="note-title">Berhati-hati dengan elemen yang belum ada</span>
+          <p>
+            Jika <code>document.querySelector("#tidak-ada")</code> mengembalikan <code>null</code> lalu kamu langsung memanggil <code>el.textContent</code>, JavaScript akan berhenti dengan <code>TypeError</code>. Saat elemen bersifat opsional, periksa dulu dengan <code>if (el) { ... }</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="lesson" id="bab-9">
+        <div class="lesson-head">
+          <span class="chapter-num">09</span>
+          <h2>Event dan interaksi pengguna</h2>
+        </div>
+        <p>
+          <strong>Event</strong> adalah kejadian di halaman web seperti klik tombol, ketikan pengguna, perubahan input, atau pengiriman form. Gunakan <code>addEventListener(namaEvent, fungsi)</code> agar satu elemen bisa merespons satu atau lebih kejadian tanpa menimpa atribut HTML.
+        </p>
+
+        <h3>1. Event yang paling sering dipakai</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Nama event</th>
+                <th scope="col">Kapan dipicu</th>
+                <th scope="col">Contoh kegunaan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>click</code></td>
+                <td>Saat elemen diklik atau ditekan lewat keyboard (<code>Enter</code>/<code>Space</code> pada tombol).</td>
+                <td>Buka menu, toggle mode gelap, hapus item.</td>
+              </tr>
+              <tr>
+                <td><code>input</code></td>
+                <td>Setiap kali isi input berubah saat pengguna mengetik.</td>
+                <td>Hitung karakter langsung, filter daftar real-time.</td>
+              </tr>
+              <tr>
+                <td><code>change</code></td>
+                <td>Setelah nilai <code>&lt;select&gt;</code>, checkbox, atau input selesai diubah.</td>
+                <td>Simpan pilihan dropdown atau status centang.</td>
+              </tr>
+              <tr>
+                <td><code>submit</code></td>
+                <td>Saat form dikirim (klik tombol submit atau tekan <code>Enter</code>).</td>
+                <td>Validasi data form sebelum diproses.</td>
+              </tr>
+              <tr>
+                <td><code>keydown</code></td>
+                <td>Saat tombol keyboard ditekan.</td>
+                <td>Tutup modal/drawer ketika menekan <code>Escape</code>.</td>
+              </tr>
+              <tr>
+                <td><code>DOMContentLoaded</code></td>
+                <td>Saat struktur HTML selesai dibaca browser.</td>
+                <td>Jalankan skrip inisialisasi bila <code>&lt;script&gt;</code> ada di <code>&lt;head&gt;</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. Menangani form submit dengan event.preventDefault()</h3>
+        <p>
+          Setiap kali event terjadi, browser mengirim objek <code>event</code> ke fungsi penanganmu. Pada form, panggil <code>event.preventDefault()</code> agar halaman tidak memuat ulang saat tombol kirim ditekan.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="js">JS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Membaca input form tanpa reload halaman</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="js" role="tabpanel"><code>const form = document.querySelector("#formCatatan");
+const input = document.querySelector("#inputCatatan");
+
+form.addEventListener("submit", (event) =&gt; {
+  event.preventDefault();
+  const teks = input.value.trim();
+  if (!teks) return;
+  console.log("Catatan disimpan:", teks);
+  input.value = "";
+});</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;form id="formCatatan"&gt;
+  &lt;label for="inputCatatan"&gt;Catatan&lt;/label&gt;
+  &lt;input id="inputCatatan" type="text"&gt;
+  &lt;button type="submit"&gt;Tambah&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console saat mengirim "Belajar DOM"</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Catatan disimpan: Belajar DOM</span></div>
+        </div>
+
+        <h3>3. Event input (saat mengetik) dan keydown (tombol keyboard)</h3>
+        <p>
+          Event <code>input</code> langsung aktif tiap kali isi kolom berubah, cocok untuk menghitung panjang karakter secara real-time.
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="js">JS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Membaca panjang ketikan lewat event input</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="js" role="tabpanel"><code>const input = document.querySelector("#inputCatatan");
+
+input.addEventListener("input", (event) =&gt; {
+  console.log("Panjang teks:", event.target.value.length);
+});</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;input id="inputCatatan" type="text" placeholder="Ketik sesuatu"&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console saat mengetik "Halo"</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Panjang teks: 4</span></div>
+        </div>
+
+        <p>
+          Untuk mendeteksi tombol khusus seperti <code>Escape</code> di seluruh halaman (misalnya menutup drawer atau modal), pasang <code>keydown</code> pada <code>document</code>:
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mendeteksi tombol Escape dengan keydown</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>document.addEventListener("keydown", (event) =&gt; {
+  if (event.key === "Escape") {
+    console.log("Tutup drawer atau modal");
+  }
+});</code></pre>
+        </div>
+
+        <h3>4. Event bubbling dan event delegation</h3>
+        <p>
+          Saat tombol di dalam <code>&lt;li&gt;</code> diklik, event merambat naik (<em>bubbling</em>) melewati <code>&lt;li&gt;</code> menuju <code>&lt;ul&gt;</code> dan seterusnya. Dengan memanfaatkan rambatan ini (<strong>event delegation</strong>), cukup pasang <strong>satu</strong> listener pada <code>&lt;ul&gt;</code> untuk menangani seluruh tombol hapus, termasuk item yang baru dibuat belakangan.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 162" width="640" height="162" role="img" aria-label="Ilustrasi Event Bubbling: klik pada tombol btn-hapus merambat naik ke elemen li lalu ditangkap satu listener pada ul id daftar">
+            <!-- Step 1: button -->
+            <rect x="20" y="34" width="196" height="44" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="118" y="60" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700" font-family="ui-monospace, monospace">&lt;button class="btn-hapus"&gt;</text>
+            <text x="118" y="98" text-anchor="middle" fill="var(--ink-muted)" font-size="11.5" font-family="system-ui, sans-serif">1. Diklik pengguna</text>
+
+            <!-- Arrow 1 -> 2 -->
+            <line x1="216" y1="56" x2="248" y2="56" stroke="var(--accent)" stroke-width="1.8"/>
+            <polygon points="248,51 258,56 248,61" fill="var(--accent)"/>
+
+            <!-- Step 2: li -->
+            <rect x="258" y="34" width="124" height="44" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.5"/>
+            <text x="320" y="60" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600" font-family="ui-monospace, monospace">&lt;li&gt;</text>
+            <text x="320" y="98" text-anchor="middle" fill="var(--ink-muted)" font-size="11.5" font-family="system-ui, sans-serif">2. Merambat naik</text>
+
+            <!-- Arrow 2 -> 3 -->
+            <line x1="382" y1="56" x2="414" y2="56" stroke="var(--accent)" stroke-width="1.8"/>
+            <polygon points="414,51 424,56 414,61" fill="var(--accent)"/>
+
+            <!-- Step 3: ul -->
+            <rect x="424" y="34" width="196" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="522" y="60" text-anchor="middle" fill="var(--accent-soft-ink)" font-size="12.5" font-weight="700" font-family="ui-monospace, monospace">&lt;ul id="daftar"&gt;</text>
+            <text x="522" y="98" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="600" font-family="system-ui, sans-serif">3. Ditangkap 1 listener</text>
+
+            <!-- Bottom hint -->
+            <line x1="20" y1="122" x2="620" y2="122" stroke="currentColor" opacity="0.25" stroke-width="1"/>
+            <text x="320" y="144" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="system-ui, sans-serif">Panggil event.stopPropagation() bila ingin menghentikan rambatan ke induk.</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Alur <em>bubbling</em> dari elemen anak yang diklik menuju elemen induk tempat listener dipasang.
+          </figcaption>
+        </figure>
+
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="js">JS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Satu listener di ul untuk semua tombol hapus</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="js" role="tabpanel"><code>const daftar = document.querySelector("#daftar");
+
+daftar.addEventListener("click", (event) =&gt; {
+  const tombolHapus = event.target.closest(".btn-hapus");
+  if (!tombolHapus) return; // klik di luar tombol hapus, abaikan
+
+  const li = tombolHapus.closest("li");
+  if (li) li.remove();
+});</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;ul id="daftar"&gt;
+  &lt;li&gt;
+    Belajar event
+    &lt;button type="button" class="btn-hapus"&gt;Hapus&lt;/button&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+        </div>
+
+        <h3>5. Listener sekali pakai ({ once: true }) dan removeEventListener</h3>
+        <p>
+          Jika sebuah aksi hanya perlu berjalan tepat satu kali, kirim opsi <code>{ once: true }</code> sebagai argumen ketiga agar listener lepas otomatis setelah terpanggil.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Listener otomatis lepas setelah 1 kali klik</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>tombol.addEventListener("click", () =&gt; {
+  console.log("Diklik pertama kali");
+}, { once: true });</code></pre>
+        </div>
+
+        <p>
+          Jika perlu melepas listener secara manual memakai <code>removeEventListener</code>, simpan fungsinya ke nama tertentu (fungsi anonim tidak bisa dilepas kembali):
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Melepas listener manual dengan fungsi bernama</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>function tanganiKlik() {
+  console.log("Masih aktif");
+}
+
+tombol.addEventListener("click", tanganiKlik);
+tombol.removeEventListener("click", tanganiKlik);</code></pre>
+        </div>
+
+        <div class="lab">
+          <h3 class="lab-title">Coba event input, submit, dan delegation langsung</h3>
+          <p class="lab-desc">
+            Penghitung karakter memakai event <code>input</code>, form memakai <code>submit</code> dengan <code>preventDefault()</code>, dan semua tombol hapus memakai <strong>satu</strong> listener <code>click</code> pada <code>&lt;ul&gt;</code> (event delegation).
+          </p>
+          <form class="lab-form" id="noteForm">
+            <div class="lab-field">
+              <label for="noteInput">Tulis catatan singkat (<span id="noteCharCount">0 karakter</span>)</label>
+              <input type="text" id="noteInput" class="lab-input" placeholder="Contoh: Belajar event delegation">
+            </div>
+            <button type="submit" class="lab-run">Tambah</button>
+          </form>
+          <p class="dom-list-empty" id="noteFeedback" role="status" aria-live="polite">Belum ada catatan. Tambahkan satu item di atas.</p>
+          <ul class="dom-list" id="noteList" hidden></ul>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="lesson" id="bab-10">
+        <div class="lesson-head">
+          <span class="chapter-num">10</span>
+          <h2>JSON dan localStorage</h2>
+        </div>
+        <p>
+          Variabel JavaScript akan hilang setiap kali halaman dimuat ulang. Untuk menyimpan data sederhana langsung di browser (seperti pilihan mode gelap atau draf catatan), gunakan <code>localStorage</code>.
+        </p>
+
+        <h3>Mengubah Object menjadi teks JSON dan sebaliknya</h3>
+        <p>
+          Karena <code>localStorage</code> hanya menerima <strong>string</strong> (teks), ubah Object/Array menjadi teks JSON dengan <code>JSON.stringify()</code>, lalu ubah kembali menjadi Object dengan <code>JSON.parse()</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Konversi Object &lt;-&gt; teks JSON</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>const pengaturan = { tema: "gelap", bahasa: "id" };
+const teksJson = JSON.stringify(pengaturan);
+const objekLagi = JSON.parse(teksJson);
+
+console.log(teksJson);
+console.log(objekLagi.tema);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>{"tema":"gelap","bahasa":"id"}</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>gelap</span>
+          </div>
+        </div>
+
+        <h3>Menyimpan dan membaca data di localStorage</h3>
+        <p>
+          Gunakan <code>setItem(kunci, teks)</code> untuk menyimpan dan <code>getItem(kunci)</code> untuk membaca kembali saat halaman dibuka ulang.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>setItem dan getItem pada localStorage</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>localStorage.setItem("app-setting", JSON.stringify({ tema: "gelap" }));
+
+const mentah = localStorage.getItem("app-setting");
+const hasil = mentah ? JSON.parse(mentah) : null;
+console.log(hasil?.tema);</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>gelap</span></div>
+        </div>
+
+        <h3>Menghapus data dan catatan keamanan</h3>
+        <p>
+          Panggil <code>removeItem()</code> jika data sudah tidak dibutuhkan. Jangan pernah menyimpan password, nomor kartu, atau token rahasia di <code>localStorage</code> karena isinya mudah dibaca lewat DevTools maupun skrip di halaman.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Menghapus satu kunci dari localStorage</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>localStorage.removeItem("app-setting");</code></pre>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="lesson" id="bab-11">
+        <div class="lesson-head">
+          <span class="chapter-num">11</span>
+          <h2>JavaScript asinkron (async/await dan fetch)</h2>
+        </div>
+        <p>
+          Saat mengambil data dari server atau API, jawabannya tidak datang seketika. Bayangkan memesan kopi: kamu tidak berdiri membeku di kasir sampai kopinya jadi, melainkan menerima nomor antrean lalu mengerjakan hal lain sampai dipanggil. Di JavaScript, nomor antrean itu disebut <strong>Promise</strong>.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 166" width="640" height="166" role="img" aria-label="Diagram alur Promise: mulai dari pending, bercabang ke fulfilled masuk blok try atau rejected masuk blok catch, lalu keduanya berakhir di finally">
+            <!-- Pending -->
+            <rect x="18" y="60" width="128" height="46" rx="6" fill="var(--code-bg)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="82" y="80" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700" font-family="ui-monospace, monospace">pending</text>
+            <text x="82" y="96" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5" font-family="system-ui, sans-serif">Sedang memuat...</text>
+
+            <!-- Connectors: pending -> fulfilled & rejected -->
+            <polyline points="146,74 178,74 178,39 206,39" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+            <polygon points="206,34 214,39 206,44" fill="var(--accent)"/>
+            <text x="178" y="29" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="600" font-family="system-ui, sans-serif">Berhasil</text>
+
+            <polyline points="146,92 178,92 178,127 206,127" fill="none" stroke="var(--control-border)" stroke-width="1.5"/>
+            <polygon points="206,122 214,127 206,132" fill="var(--control-border)"/>
+            <text x="178" y="145" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5" font-family="system-ui, sans-serif">Error</text>
+
+            <!-- Fulfilled -->
+            <rect x="214" y="16" width="180" height="46" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="304" y="36" text-anchor="middle" fill="var(--accent-soft-ink)" font-size="13" font-weight="700" font-family="ui-monospace, monospace">fulfilled</text>
+            <text x="304" y="52" text-anchor="middle" fill="var(--accent-soft-ink)" font-size="10.5" font-family="system-ui, sans-serif">Lanjut di blok try</text>
+
+            <!-- Rejected -->
+            <rect x="214" y="104" width="180" height="46" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.5"/>
+            <text x="304" y="124" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700" font-family="ui-monospace, monospace">rejected</text>
+            <text x="304" y="140" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5" font-family="system-ui, sans-serif">Ditangani di blok catch</text>
+
+            <!-- Connectors: both -> finally -->
+            <polyline points="394,39 428,39 428,74 456,74" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+            <polyline points="394,127 428,127 428,92 456,92" fill="none" stroke="var(--control-border)" stroke-width="1.5"/>
+            <polygon points="456,78 464,83 456,88" fill="currentColor"/>
+
+            <!-- Finally -->
+            <rect x="464" y="60" width="158" height="46" rx="6" fill="var(--code-bg)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="543" y="80" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700" font-family="ui-monospace, monospace">finally</text>
+            <text x="543" y="96" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5" font-family="system-ui, sans-serif">Selalu jalan (selesai)</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Setiap Promise dimulai dari <code>pending</code>, lalu berakhir tepat di satu hasil (<code>fulfilled</code> atau <code>rejected</code>).
+          </figcaption>
+        </figure>
+
+        <h3>1. Tiga status Promise</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Status</th>
+                <th scope="col">Artinya</th>
+                <th scope="col">Ditangani di</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>pending</code></td>
+                <td>Permintaan masih berjalan dan hasilnya belum tiba.</td>
+                <td>Tampilkan pesan loading / nonaktifkan tombol.</td>
+              </tr>
+              <tr>
+                <td><code>fulfilled</code></td>
+                <td>Operasi berhasil dan mengembalikan nilai data.</td>
+                <td>Baris setelah <code>await</code> di dalam blok <code>try</code>.</td>
+              </tr>
+              <tr>
+                <td><code>rejected</code></td>
+                <td>Terjadi error (jaringan putus atau error dilempar manual).</td>
+                <td>Blok <code>catch (err)</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. Mengambil data (GET) dengan async/await dan finally</h3>
+        <p>
+          Kata kunci <code>async</code> menandai bahwa sebuah fungsi mengembalikan Promise, sedangkan <code>await</code> menjeda eksekusi di dalam fungsi itu saja sampai Promise selesai. Perhatikan pengecekan <code>if (!res.ok)</code> karena <code>fetch()</code> tidak otomatis masuk ke <code>catch</code> saat server membalas status HTTP 404 atau 500.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mengambil data JSON dari API dengan GET</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>async function ambilProfil(username) {
+  let sedangMemuat = true;
+  try {
+    const res = await fetch(`https://api.github.com/users/${username}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const data = await res.json();
+    console.log(data.login, data.public_repos);
+  } catch (err) {
+    console.error("Gagal memuat data:", err.message);
+  } finally {
+    sedangMemuat = false; // selalu dijalankan
+  }
+}</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Contoh hasil di Console saat sukses</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>contoh-pemula 6</span></div>
+        </div>
+
+        <h3>3. Mengirim data ke server (POST JSON)</h3>
+        <p>
+          Untuk mengirim data baru, sertakan objek konfigurasi berisi <code>method</code>, <code>headers</code>, dan <code>body</code> yang sudah diubah menjadi teks JSON memakai <code>JSON.stringify()</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mengirim JSON dengan method POST</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>async function kirimCatatan(judul) {
+  const res = await fetch("https://contoh-api.test/catatan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ judul })
+  });
+
+  if (!res.ok) throw new Error(`Gagal menyimpan: HTTP ${res.status}`);
+  return await res.json();
+}</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Contoh respons JSON yang dikembalikan server</span>
+          <div class="pv-console"><span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>{ id: 101, judul: "Belajar fetch" }</span></div>
+        </div>
+
+        <h3>4. Menjalankan request bersamaan (Promise.all)</h3>
+        <p>
+          Jika kamu perlu mengambil dua data yang tidak saling bergantung (misalnya profil pengguna dan daftar repositorinya), jangan menunggu satu selesai baru mulai yang lain. Jalankan keduanya sekaligus dengan <code>Promise.all()</code> agar lebih cepat.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Dua fetch paralel dengan Promise.all</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>async function muatDashboard(username) {
+  const [profilRes, repoRes] = await Promise.all([
+    fetch(`https://api.github.com/users/${username}`),
+    fetch(`https://api.github.com/users/${username}/repos`)
+  ]);
+
+  if (!profilRes.ok || !repoRes.ok) {
+    throw new Error("Salah satu data gagal dimuat");
+  }
+
+  const [profil, repos] = await Promise.all([
+    profilRes.json(),
+    repoRes.json()
+  ]);
+
+  return { profil, repos };
+}</code></pre>
+        </div>
+
+        <div class="note">
+          <span class="note-title">Cara membedakan await dan Promise.all</span>
+          <p>
+            Pakai <code>await</code> berurutan saat langkah kedua butuh hasil dari langkah pertama. Pakai <code>Promise.all</code> saat beberapa permintaan independen bisa berjalan bersamaan.
+          </p>
+        </div>
+
+        <div class="lab">
+          <h3 class="lab-title">Simulasi status async (offline)</h3>
+          <p class="lab-desc">
+            Uji alur <em>loading</em> (<code>pending</code>), berhasil (<code>fulfilled</code>), gagal (<code>rejected</code>), dan permintaan paralel <code>Promise.all</code> tanpa memanggil internet.
+          </p>
+          <div class="lab-actions">
+            <button type="button" class="lab-run" id="simFetchOk">Simulasikan sukses</button>
+            <button type="button" class="btn-ghost" id="simFetchErr">Simulasikan gagal (404)</button>
+            <button type="button" class="btn-ghost" id="simFetchAll">Simulasikan Promise.all</button>
+          </div>
+          <div class="lab-output" id="asyncOutput" role="status" aria-live="polite" data-tone="neutral">Siap. Pilih salah satu simulasi di atas.</div>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="lesson" id="bab-12">
+        <div class="lesson-head">
+          <span class="chapter-num">12</span>
+          <h2>ES Modules (import dan export)</h2>
+        </div>
+        <p>
+          Ketika kode mulai panjang, menaruh semua logika dalam satu file membuatnya sulit dicari. Dengan <strong>ES Modules</strong>, kamu bisa membagi fungsi ke beberapa file <code>.js</code> lalu memanggil hanya bagian yang dibutuhkan.
+        </p>
+
+        <h3>1. Mengekspor fungsi (named export dan default export)</h3>
+        <p>
+          <strong>Named export</strong> (<code>export const / function</code>) boleh lebih dari satu dalam satu file, sedangkan <strong>default export</strong> (<code>export default</code>) hanya satu nilai utama per file.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>File matematika.js (mengekspor fungsi)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>// Named export (bisa lebih dari satu)
+export const PI = 3.14;
+export function tambah(a, b) {
+  return a + b;
+}
+
+// Default export (satu nilai utama per file)
+export default function sapa(nama) {
+  return `Halo, ${nama}`;
+}</code></pre>
+        </div>
+
+        <h3>2. Mengimpor dan memuat di HTML (type="module")</h3>
+        <p>
+          Panggil default export di luar kurung kurawal dan named export di dalam <code>{ ... }</code>. Di HTML, pasang atribut <code>type="module"</code> pada tag <code>&lt;script&gt;</code> (otomatis bersifat <code>defer</code>).
+        </p>
+        <div class="code-block" data-code-tabs>
+          <div class="code-bar">
+            <div class="code-bar-head">
+              <div class="code-tabs" role="tablist" aria-label="Pilih bahasa kode">
+                <button type="button" class="code-tab" role="tab" aria-selected="true" data-tab="js">JS</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-tab="html">HTML</button>
+              </div>
+              <span class="code-caption">Mengimpor di app.js dan memuat lewat index.html</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre data-panel="js" role="tabpanel"><code>// Isi file app.js
+import sapa, { PI, tambah } from "./matematika.js";
+
+console.log(sapa("Raka"));
+console.log(tambah(2, 3), PI);</code></pre>
+          <pre data-panel="html" role="tabpanel" hidden><code>&lt;!-- Di dalam &lt;head&gt; pada index.html --&gt;
+&lt;script type="module" src="./app.js"&gt;&lt;/script&gt;</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Hasil di Console</span>
+          <div class="pv-console">
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>Halo, Raka</span>
+            <span class="pv-console-line"><span class="pv-console-prompt">&gt;</span>5 3.14</span>
+          </div>
+        </div>
+
+        <div class="note">
+          <span class="note-title">Buka lewat local server</span>
+          <p>
+            Demi keamanan browser, file HTML yang memakai <code>type="module"</code> tidak berjalan jika dibuka langsung lewat klik dua kali (<code>file://</code>). Jalankan lewat server lokal seperti ekstensi Live Server di VS Code atau <code>python -m http.server</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="lesson" id="bab-13">
+        <div class="lesson-head">
+          <span class="chapter-num">13</span>
+          <h2>Ringkasan sintaks (cheat sheet)</h2>
+        </div>
+
+        <div class="table-wrap" id="cheatTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Sintaks</th>
+                <th scope="col">Kegunaan singkat</th>
+                <th scope="col">Kategori</th>
+              </tr>
+            </thead>
+            <tbody id="cheatBody">
+              <tr data-cat="variabel">
+                <td><code>const x = 1;</code></td>
+                <td>Membuat variabel tetap yang tidak diisi ulang.</td>
+                <td>Variabel</td>
+              </tr>
+              <tr data-cat="variabel">
+                <td><code>let y = 2;</code></td>
+                <td>Membuat variabel yang nilainya bisa berubah.</td>
+                <td>Variabel</td>
+              </tr>
+              <tr data-cat="variabel">
+                <td><code>typeof x</code></td>
+                <td>Memeriksa tipe data dari sebuah nilai.</td>
+                <td>Variabel</td>
+              </tr>
+              <tr data-cat="variabel">
+                <td><code>`${nama}`</code></td>
+                <td>Menyisipkan nilai variabel ke dalam teks.</td>
+                <td>Variabel</td>
+              </tr>
+              <tr data-cat="variabel">
+                <td><code>console.log()</code></td>
+                <td>Menampilkan nilai ke Console untuk pemeriksaan.</td>
+                <td>Variabel</td>
+              </tr>
+              <tr data-cat="logika">
+                <td><code>a === b</code></td>
+                <td>Membandingkan nilai sekaligus tipe data.</td>
+                <td>Logika</td>
+              </tr>
+              <tr data-cat="logika">
+                <td><code>a &amp;&amp; b</code></td>
+                <td>Bernilai <code>true</code> jika keduanya benar.</td>
+                <td>Logika</td>
+              </tr>
+              <tr data-cat="logika">
+                <td><code>a || b</code></td>
+                <td>Bernilai <code>true</code> jika salah satu benar.</td>
+                <td>Logika</td>
+              </tr>
+              <tr data-cat="logika">
+                <td><code>if / else</code></td>
+                <td>Menjalankan blok kode sesuai syarat.</td>
+                <td>Logika</td>
+              </tr>
+              <tr data-cat="logika">
+                <td><code>for (let i=0; ...)</code></td>
+                <td>Mengulang blok kode sebanyak jumlah tertentu.</td>
+                <td>Logika</td>
+              </tr>
+              <tr data-cat="logika">
+                <td><code>for (const x of arr)</code></td>
+                <td>Menelusuri seluruh isi array satu per satu.</td>
+                <td>Logika</td>
+              </tr>
+              <tr data-cat="fungsi">
+                <td><code>function f(a) {}</code></td>
+                <td>Mendefinisikan fungsi biasa.</td>
+                <td>Fungsi</td>
+              </tr>
+              <tr data-cat="fungsi">
+                <td><code>const f = (a) =&gt; a</code></td>
+                <td>Menulis fungsi ringkas (arrow function).</td>
+                <td>Fungsi</td>
+              </tr>
+              <tr data-cat="fungsi">
+                <td><code>return nilai;</code></td>
+                <td>Mengembalikan hasil dari dalam fungsi.</td>
+                <td>Fungsi</td>
+              </tr>
+              <tr data-cat="data">
+                <td><code>arr.push(x)</code></td>
+                <td>Menambah elemen baru di akhir array.</td>
+                <td>Array &amp; Object</td>
+              </tr>
+              <tr data-cat="data">
+                <td><code>arr.map(fn)</code></td>
+                <td>Membuat array baru hasil ubahan tiap elemen.</td>
+                <td>Array &amp; Object</td>
+              </tr>
+              <tr data-cat="data">
+                <td><code>arr.filter(fn)</code></td>
+                <td>Menyaring elemen array sesuai syarat.</td>
+                <td>Array &amp; Object</td>
+              </tr>
+              <tr data-cat="data">
+                <td><code>const { a } = obj</code></td>
+                <td>Mengambil properti object menjadi variabel.</td>
+                <td>Array &amp; Object</td>
+              </tr>
+              <tr data-cat="dom">
+                <td><code>document.querySelector()</code></td>
+                <td>Memilih elemen HTML pertama sesuai selector CSS.</td>
+                <td>DOM &amp; Async</td>
+              </tr>
+              <tr data-cat="dom">
+                <td><code>el.textContent</code></td>
+                <td>Membaca atau mengganti teks biasa di dalam elemen.</td>
+                <td>DOM &amp; Async</td>
+              </tr>
+              <tr data-cat="dom">
+                <td><code>el.classList.toggle()</code></td>
+                <td>Menambah atau menghapus class CSS secara bergantian.</td>
+                <td>DOM &amp; Async</td>
+              </tr>
+              <tr data-cat="dom">
+                <td><code>document.createElement()</code></td>
+                <td>Membuat elemen HTML baru dari JavaScript.</td>
+                <td>DOM &amp; Async</td>
+              </tr>
+              <tr data-cat="dom">
+                <td><code>el.addEventListener()</code></td>
+                <td>Menjalankan fungsi saat event terjadi (klik, submit).</td>
+                <td>DOM &amp; Async</td>
+              </tr>
+              <tr data-cat="dom">
+                <td><code>JSON.stringify(obj)</code></td>
+                <td>Mengubah Object atau Array menjadi teks JSON.</td>
+                <td>DOM &amp; Async</td>
+              </tr>
+              <tr data-cat="dom">
+                <td><code>JSON.parse(teks)</code></td>
+                <td>Mengubah teks JSON kembali menjadi Object atau Array.</td>
+                <td>DOM &amp; Async</td>
+              </tr>
+              <tr data-cat="dom">
+                <td><code>localStorage.setItem()</code></td>
+                <td>Menyimpan pasangan kunci-teks di browser pengguna.</td>
+                <td>DOM &amp; Async</td>
+              </tr>
+              <tr data-cat="dom">
+                <td><code>async / await</code></td>
+                <td>Menunggu hasil Promise dengan alur kode yang rapi.</td>
+                <td>DOM &amp; Async</td>
+              </tr>
+              <tr data-cat="dom">
+                <td><code>fetch(url)</code></td>
+                <td>Mengambil data dari server atau API lewat HTTP.</td>
+                <td>DOM &amp; Async</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>[...arr] / { ...obj }</code></td>
+                <td>Menyalin atau menggabungkan array dan object (spread).</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>function f(...args)</code></td>
+                <td>Mengumpulkan sisa argumen ke dalam array (rest).</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>obj?.a?.b</code></td>
+                <td>Membaca properti bersarang dengan aman (optional chaining).</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>nilai ?? cadangan</code></td>
+                <td>Nilai cadangan khusus untuk <code>null</code> atau <code>undefined</code>.</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>arr.find(fn)</code></td>
+                <td>Mengambil satu elemen pertama yang cocok syarat.</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>arr.includes(x)</code></td>
+                <td>Mengecek apakah suatu nilai ada di dalam array.</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>arr.reduce(fn, 0)</code></td>
+                <td>Merangkum semua elemen array menjadi satu nilai.</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>export / import</code></td>
+                <td>Membagi dan memuat fungsi antar file JS (ES Modules).</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>kondisi ? a : b</code></td>
+                <td>Bentuk ringkas satu baris dari <code>if / else</code> (ternary).</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>function f(a = 1)</code></td>
+                <td>Nilai bawaan parameter jika argumen tidak dikirim.</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>const [a, b] = arr</code></td>
+                <td>Mengambil elemen array langsung ke variabel.</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>const { a: b } = obj</code></td>
+                <td>Destructuring object sambil mengganti nama variabel.</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>Object.keys(obj)</code></td>
+                <td>Mengambil semua nama kunci object sebagai array.</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+              <tr data-cat="modern">
+                <td><code>Object.entries(obj)</code></td>
+                <td>Mengubah object menjadi array pasangan <code>[kunci, nilai]</code>.</td>
+                <td>Modern (ES6+)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="lesson" id="bab-14">
+        <div class="lesson-head">
+          <span class="chapter-num">14</span>
+          <h2>Masalah yang sering muncul saat baru mulai</h2>
+        </div>
+        <p>
+          Pesan error di Console biasanya menyebut baris tempat masalah terjadi. Berikut sebelas error paling umum saat belajar JavaScript.
+        </p>
+
+        <div class="qa-list">
+          <details>
+            <summary>ReferenceError: x is not defined</summary>
+            <div class="qa-body">
+              <p>
+                Kamu memanggil variabel yang belum pernah dibuat dengan <code>let</code> atau <code>const</code>, atau salah ketik huruf besar/kecil. Periksa kembali ejaan nama variabelnya (JavaScript peka huruf kapital: <code>nama</code> berbeda dengan <code>Nama</code>).
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>TypeError: Assignment to constant variable</summary>
+            <div class="qa-body">
+              <p>
+                Variabel itu dibuat memakai <code>const</code> tetapi kamu mencoba mengisi ulang nilainya. Jika memang perlu berubah, ganti deklarasinya menjadi <code>let</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Hasil "10" + 5 menjadi "105", bukan 15</summary>
+            <div class="qa-body">
+              <p>
+                Nilai dari input form biasanya bertipe <code>string</code> (teks). Saat digabung memakai <code>+</code>, JavaScript menyambungnya sebagai teks. Ubah dulu menjadi angka memakai <code>Number("10") + 5</code> agar hasilnya <code>15</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Fungsi selalu mengembalikan undefined</summary>
+            <div class="qa-body">
+              <p>
+                Biasanya kamu lupa menulis kata kunci <code>return</code> di dalam fungsi (atau hanya memakai <code>console.log</code>). Tambahkan <code>return hasil;</code> supaya nilainya bisa disimpan ke variabel lain.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Perulangan tidak pernah berhenti (infinite loop)</summary>
+            <div class="qa-body">
+              <p>
+                Pada <code>while</code> atau <code>for</code>, pastikan ada baris yang mengubah nilai penghitung menuju kondisi berhenti (misalnya <code>i++</code> atau <code>hitung--</code>). Kalau browser macet, tutup tab tersebut lalu perbaiki syarat berhentinya.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Cannot read properties of null (reading 'addEventListener')</summary>
+            <div class="qa-body">
+              <p>
+                Artinya <code>querySelector</code> tidak menemukan elemen yang dicari. Periksa ejaan <code>id</code> atau <code>class</code>, dan pastikan tag <code>&lt;script&gt;</code> diletakkan sebelum <code>&lt;/body&gt;</code> (atau memakai atribut <code>defer</code> di <code>&lt;head&gt;</code>).
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>localStorage mengembalikan "[object Object]"</summary>
+            <div class="qa-body">
+              <p>
+                Object tidak bisa disimpan mentah ke <code>localStorage</code>. Gunakan <code>JSON.stringify(data)</code> saat menyimpan dan <code>JSON.parse(teks)</code> saat membacanya kembali.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>fetch() hanya mencetak Promise { &lt;pending&gt; }</summary>
+            <div class="qa-body">
+              <p>
+                Kamu lupa menambahkan <code>await</code> di depan <code>fetch()</code> dan <code>res.json()</code> di dalam fungsi <code>async</code>. Ingat juga memeriksa <code>if (!res.ok)</code> karena error HTTP seperti 404 tidak otomatis masuk ke blok <code>catch</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error CORS saat memakai &lt;script type="module"&gt;</summary>
+            <div class="qa-body">
+              <p>
+                Browser memblokir ES Modules bila file HTML dibuka langsung lewat <code>file://</code>. Jalankan folder proyek lewat server lokal (misalnya ekstensi Live Server di VS Code atau <code>python -m http.server</code>), lalu buka alamat <code>http://localhost:...</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>[10, 2, 1].sort() menghasilkan [1, 10, 2]</summary>
+            <div class="qa-body">
+              <p>
+                Secara bawaan, <code>sort()</code> mengurutkan nilai sebagai teks, bukan angka, dan ikut mengubah array aslinya. Untuk mengurutkan angka secara aman tanpa mengubah data awal, gunakan <code>[...angka].sort((a, b) =&gt; a - b)</code> atau <code>angka.toSorted((a, b) =&gt; a - b)</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Variabel let/const tidak bisa dibaca di luar blok if atau for</summary>
+            <div class="qa-body">
+              <p>
+                <code>let</code> dan <code>const</code> bersifat <em>block scope</em>, jadi hanya bisa diakses di dalam pasangan <code>{ ... }</code> tempat variabel dideklarasikan. Deklarasikan <code>let hasil;</code> di luar blok terlebih dahulu jika nilainya perlu dipakai setelah <code>if</code> atau <code>for</code> selesai.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Belajar Mandiri. Panduan: JavaScript. Dapat dibuka langsung secara offline.</span>
+    <span>
+      Referensi resmi:
+      <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide" target="_blank" rel="noopener noreferrer">MDN JavaScript Guide</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme toggle (shared across all Belajar Mandiri pages) */
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+
+      /* 2. Mobile TOC drawer with Escape and focus return */
+      var menuToggle = document.getElementById("menuToggle");
+      var menuClose = document.getElementById("menuClose");
+      var sidebar = document.getElementById("daftarMateri");
+      var backdrop = document.getElementById("drawerBackdrop");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+
+      function openDrawer() {
+        sidebar.classList.add("open");
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuClose.focus();
+      }
+
+      function closeDrawer(returnFocus) {
+        if (!sidebar.classList.contains("open")) return;
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      menuToggle.addEventListener("click", openDrawer);
+      menuClose.addEventListener("click", function () { closeDrawer(true); });
+      backdrop.addEventListener("click", function () { closeDrawer(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer(true);
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          closeDrawer(false);
+        });
+      });
+
+      /* 3. Reading progress bar & active TOC link */
+      var progressBar = document.getElementById("progressBar");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main section.lesson"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (window.scrollY < 160) {
+          setActiveToc("bab-1");
+        }
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (window.scrollY < 160) {
+            setActiveToc("bab-1");
+            return;
+          }
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.getAttribute("id"));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      /* 4. Real copy icon buttons (copies active tab panel if tabbed) */
+      var copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var block = btn.closest(".code-block");
+          var codeEl = block ? (block.querySelector("pre:not([hidden]) code") || block.querySelector("pre code")) : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Kode tersalin");
+            btn.setAttribute("title", "Kode tersalin");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", "Salin kode");
+              btn.setAttribute("title", "Salin kode");
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onSuccess();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      /* 5. Interactive grade checker (Bab 06) */
+      var gradeForm = document.getElementById("gradeForm");
+      var labName = document.getElementById("labName");
+      var labScore = document.getElementById("labScore");
+      var labOutput = document.getElementById("labOutput");
+
+      function cekPredikat(nama, nilai) {
+        if (nilai >= 85) return `Halo, ${nama}. Nilaimu ${nilai} (Predikat A).`;
+        if (nilai >= 70) return `Halo, ${nama}. Nilaimu ${nilai} (Predikat B).`;
+        return `Halo, ${nama}. Nilaimu ${nilai} (Perlu belajar lagi).`;
+      }
+
+      function jalankanLab() {
+        var nama = labName.value.trim();
+        var raw = labScore.value.trim();
+        var nilai = Number(raw);
+
+        if (!nama) {
+          labOutput.setAttribute("data-tone", "error");
+          labOutput.textContent = "Isi nama terlebih dahulu sebelum menjalankan fungsi.";
+          return;
+        }
+        if (raw === "" || Number.isNaN(nilai) || nilai < 0 || nilai > 100) {
+          labOutput.setAttribute("data-tone", "error");
+          labOutput.textContent = "Masukkan angka nilai antara 0 sampai 100.";
+          return;
+        }
+        labOutput.setAttribute("data-tone", "neutral");
+        labOutput.textContent = cekPredikat(nama, nilai);
+      }
+
+      gradeForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        jalankanLab();
+      });
+
+      /* 6. Interactive DOM note list using input event + event delegation (Bab 09) */
+      var noteForm = document.getElementById("noteForm");
+      var noteInput = document.getElementById("noteInput");
+      var noteCharCount = document.getElementById("noteCharCount");
+      var noteList = document.getElementById("noteList");
+      var noteFeedback = document.getElementById("noteFeedback");
+
+      function updateCharCount() {
+        noteCharCount.textContent = noteInput.value.length + " karakter";
+      }
+
+      noteInput.addEventListener("input", updateCharCount);
+
+      function updateNoteState() {
+        var count = noteList.children.length;
+        noteList.hidden = count === 0;
+        if (count === 0) {
+          noteFeedback.textContent = "Belum ada catatan. Tambahkan satu item di atas.";
+        } else {
+          noteFeedback.textContent = count + " catatan aktif di DOM.";
+        }
+      }
+
+      noteForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var text = noteInput.value.trim();
+        if (!text) {
+          noteFeedback.textContent = "Tulis teks catatan terlebih dahulu.";
+          noteInput.focus();
+          return;
+        }
+        var li = document.createElement("li");
+        var span = document.createElement("span");
+        span.textContent = text;
+
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "dom-remove";
+        delBtn.textContent = "Hapus";
+        delBtn.setAttribute("aria-label", "Hapus catatan " + text);
+
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        noteList.appendChild(li);
+        noteInput.value = "";
+        updateCharCount();
+        updateNoteState();
+        noteInput.focus();
+      });
+
+      noteList.addEventListener("click", function (e) {
+        var delBtn = e.target.closest("button.dom-remove");
+        if (!delBtn) return;
+        var li = delBtn.closest("li");
+        if (li) {
+          li.remove();
+          updateNoteState();
+        }
+      });
+
+      /* 7. Offline async/await simulator (Bab 11) */
+      var simFetchOk = document.getElementById("simFetchOk");
+      var simFetchErr = document.getElementById("simFetchErr");
+      var simFetchAll = document.getElementById("simFetchAll");
+      var asyncOutput = document.getElementById("asyncOutput");
+
+      function setAsyncButtonsDisabled(disabled) {
+        simFetchOk.disabled = disabled;
+        simFetchErr.disabled = disabled;
+        simFetchAll.disabled = disabled;
+      }
+
+      function fakeFetch(payload, delayMs, shouldFail) {
+        return new Promise(function (resolve, reject) {
+          window.setTimeout(function () {
+            if (shouldFail) {
+              reject(new Error("HTTP 404: pengguna tidak ditemukan"));
+            } else {
+              resolve(payload);
+            }
+          }, delayMs);
+        });
+      }
+
+      async function runAsyncDemo(mode) {
+        setAsyncButtonsDisabled(true);
+        asyncOutput.setAttribute("data-tone", "neutral");
+        asyncOutput.textContent = mode === "all"
+          ? "Memuat 2 request secara paralel (pending)..."
+          : "Memuat data... (status: pending)";
+
+        try {
+          if (mode === "all") {
+            var results = await Promise.all([
+              fakeFetch({ login: "contoh-pemula" }, 450, false),
+              fakeFetch(["belajar-git", "belajar-js"], 450, false)
+            ]);
+            asyncOutput.textContent = "Berhasil Promise.all (fulfilled):\n" + JSON.stringify({
+              profil: results[0],
+              repos: results[1]
+            }, null, 2);
+          } else {
+            var data = await fakeFetch({ login: "contoh-pemula", public_repos: 6 }, 450, mode === "err");
+            asyncOutput.textContent = "Berhasil (fulfilled):\n" + JSON.stringify(data, null, 2);
+          }
+        } catch (err) {
+          asyncOutput.setAttribute("data-tone", "error");
+          asyncOutput.textContent = "Gagal (rejected) masuk blok catch: " + err.message;
+        } finally {
+          setAsyncButtonsDisabled(false);
+        }
+      }
+
+      simFetchOk.addEventListener("click", function () { runAsyncDemo("ok"); });
+      simFetchErr.addEventListener("click", function () { runAsyncDemo("err"); });
+      simFetchAll.addEventListener("click", function () { runAsyncDemo("all"); });
+
+      /* 8. JS / HTML code block tabs */
+      var tabbedBlocks = Array.prototype.slice.call(document.querySelectorAll("[data-code-tabs]"));
+      tabbedBlocks.forEach(function (block) {
+        var tabs = Array.prototype.slice.call(block.querySelectorAll(".code-tab"));
+        var panels = Array.prototype.slice.call(block.querySelectorAll("pre[data-panel]"));
+
+        function activateTab(targetName) {
+          tabs.forEach(function (t) {
+            var active = t.getAttribute("data-tab") === targetName;
+            t.setAttribute("aria-selected", String(active));
+          });
+          panels.forEach(function (p) {
+            p.hidden = p.getAttribute("data-panel") !== targetName;
+          });
+        }
+
+        tabs.forEach(function (tab, idx) {
+          tab.addEventListener("click", function () {
+            activateTab(tab.getAttribute("data-tab"));
+          });
+          tab.addEventListener("keydown", function (e) {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              e.preventDefault();
+              var nextIdx = e.key === "ArrowRight"
+                ? (idx + 1) % tabs.length
+                : (idx - 1 + tabs.length) % tabs.length;
+              tabs[nextIdx].focus();
+              activateTab(tabs[nextIdx].getAttribute("data-tab"));
+            }
+          });
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan: Git dan GitHub | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #FBF2EE;
+      --accent-soft-ink: #963414;
+      --focus-ring: #B4431E;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --sidebar-w: 248px;
+      --container-w: 1064px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --accent-ink: #161513;
+      --accent-soft: #2E201B;
+      --accent-soft-ink: #F09B7C;
+      --focus-ring: #E87B54;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: var(--code-bg);
+    }
+
+    .btn-ghost:active {
+      background: var(--rule);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--rule);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--control-border);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Shell layout: desktop two-column */
+    .layout {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px var(--page-pad) 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 28px);
+      align-self: start;
+      max-height: calc(100dvh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sidebar-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 10px 5px 12px;
+      min-height: 28px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+    }
+
+    .toc-list a:hover {
+      color: var(--ink);
+    }
+
+    .toc-list a[aria-current="location"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-list a[aria-current="location"] .toc-num {
+      color: var(--accent);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Main editorial column */
+    main {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.14rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    /* Sections */
+    .lesson {
+      padding: 44px 0 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lesson:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lesson-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 1.25rem + 0.7vw, 1.78rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 28px 0 10px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 16px;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      max-width: 66ch;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout note */
+    .note {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 22px 0;
+      font-size: 0.94rem;
+    }
+
+    .note-title {
+      display: block;
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code blocks */
+    .code-block {
+      margin: 18px 0 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px 6px 14px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .copy-btn[data-copied="true"] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] .icon-check {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Comparison grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin: 22px 0;
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .compare-col h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+    }
+
+    .compare-col p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Terminal preview */
+    .preview {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .code-block + .preview {
+      margin-top: -14px;
+    }
+
+    .preview-label {
+      display: block;
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preview > :last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-console {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.58;
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .pv-ok {
+      color: var(--accent-soft-ink);
+      font-weight: 700;
+    }
+
+    .pv-muted {
+      color: var(--ink-muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px 10px 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Details troubleshooting */
+    .qa-list {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      min-height: 48px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .qa-body {
+      padding: 0 4px 18px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .qa-body p {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 28px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar {
+        transition: width 80ms linear;
+      }
+      .btn-ghost, .copy-btn {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 28px 20px 64px;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 18px 18px 32px;
+        z-index: 160;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .toc-list a {
+        padding: 10px 10px 10px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.94rem;
+      }
+
+      .layout {
+        padding: 24px var(--page-pad) 56px;
+      }
+
+      .lesson {
+        padding: 34px 0 8px;
+      }
+
+      .compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .code-bar {
+        padding: 6px 10px 6px 12px;
+      }
+
+      .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+
+      footer {
+        padding: 24px var(--page-pad) 40px;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .progress-rail, .copy-btn {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      main {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke materi utama</a>
+
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand">Belajar Mandiri</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="daftarMateri">
+          Materi
+        </button>
+        <button type="button" class="btn-ghost icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <div class="layout" id="atas">
+    <aside class="sidebar" id="daftarMateri" aria-label="Daftar materi panduan">
+      <div class="drawer-header">
+        <strong>Daftar Materi</strong>
+        <button type="button" class="btn-ghost" id="menuClose" aria-label="Tutup daftar materi">
+          Tutup
+        </button>
+      </div>
+      <p class="sidebar-label">Urutan belajar</p>
+      <nav aria-label="Navigasi bab">
+        <ol class="toc-list" id="tocList">
+          <li><a href="#bab-1"><span class="toc-num">01</span><span>Git dan GitHub</span></a></li>
+          <li><a href="#bab-2"><span class="toc-num">02</span><span>Persiapan awal</span></a></li>
+          <li><a href="#bab-3"><span class="toc-num">03</span><span>Area kerja</span></a></li>
+          <li><a href="#bab-4"><span class="toc-num">04</span><span>Proyek pertama</span></a></li>
+          <li><a href="#bab-5"><span class="toc-num">05</span><span>Hubungkan ke GitHub</span></a></li>
+          <li><a href="#bab-6"><span class="toc-num">06</span><span>Branch dan Pull Request</span></a></li>
+          <li><a href="#bab-7"><span class="toc-num">07</span><span>Membatalkan perubahan</span></a></li>
+          <li><a href="#bab-8"><span class="toc-num">08</span><span>Ringkasan perintah</span></a></li>
+          <li><a href="#bab-9"><span class="toc-num">09</span><span>Masalah umum</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="konten-utama">
+      <header class="hero">
+        <h1>Panduan: Git dan GitHub</h1>
+        <p class="hero-lead">
+          Mencatat setiap perubahan kode dengan rapi dan menyimpannya ke GitHub. Setiap perintah dipecah per langkah singkat lengkap dengan pratinjau hasil di terminal agar mudah diikuti pemula.
+        </p>
+      </header>
+
+      <!-- 01 -->
+      <section class="lesson" id="bab-1">
+        <div class="lesson-head">
+          <span class="chapter-num">01</span>
+          <h2>Apa itu Git dan bedanya dengan GitHub?</h2>
+        </div>
+        <p>
+          <strong>Git</strong> membantu kamu menyimpan riwayat perubahan proyek sehingga tidak perlu lagi menamai folder seperti <code>proyek-final-v2-revisi</code>. Sementara <strong>GitHub</strong> adalah layanan online tempat menyimpan dan membagikan repositori Git tersebut.
+        </p>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <h3>Git (di komputermu)</h3>
+            <p>Program pengatur versi yang mencatat setiap simpanan (<em>commit</em>) secara lokal, bahkan tanpa koneksi internet.</p>
+          </div>
+          <div class="compare-col">
+            <h3>GitHub (di internet)</h3>
+            <p>Server tempat mencadangkan repositori, berkolaborasi lewat <em>Pull Request</em>, dan menjalankan otomasi CI/CD.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="lesson" id="bab-2">
+        <div class="lesson-head">
+          <span class="chapter-num">02</span>
+          <h2>Persiapan awal di komputer</h2>
+        </div>
+        <p>
+          Cek apakah Git sudah terpasang di komputermu.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Cek versi Git</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>git --version</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Contoh output di terminal</span>
+          <pre class="pv-console">git version 2.47.0</pre>
+        </div>
+
+        <h3>Atur nama dan email satu kali</h3>
+        <p>
+          Identitas ini otomatis menempel pada setiap commit yang kamu buat. Samakan email dengan akun GitHub agar kontribusimu terhitung.
+        </p>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Konfigurasi identitas Git global</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>git config --global user.name "Nama Kamu"
+git config --global user.email "email@contoh.com"
+git config --global init.defaultBranch main</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Periksa konfigurasi yang tersimpan (git config --list)</span>
+          <pre class="pv-console">user.name=Nama Kamu
+user.email=email@contoh.com
+init.defaultbranch=main</pre>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="lesson" id="bab-3">
+        <div class="lesson-head">
+          <span class="chapter-num">03</span>
+          <h2>Tiga area kerja Git</h2>
+        </div>
+        <p>
+          Sebelum menghafal perintah, pahami alur perpindahan file dari folder kerjamu sampai tersimpan di GitHub.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 132" width="640" height="132" role="img" aria-label="Empat tahap alur Git: Working Directory di-stage dengan git add ke Staging Area, disimpan dengan git commit ke Repositori Lokal, lalu dikirim dengan git push ke GitHub">
+            <defs>
+              <marker id="arrow-git-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+
+            <rect x="16" y="34" width="128" height="60" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="80" y="60" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Working Dir</text>
+            <text x="80" y="78" text-anchor="middle" font-size="9.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">File sedang diedit</text>
+
+            <rect x="178" y="34" width="128" height="60" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="242" y="60" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Staging Area</text>
+            <text x="242" y="78" text-anchor="middle" font-size="9.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Siap disimpan</text>
+
+            <rect x="340" y="34" width="132" height="60" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="406" y="60" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">Repo Lokal</text>
+            <text x="406" y="78" text-anchor="middle" font-size="9.5" font-family="system-ui, sans-serif" fill="var(--accent-soft-ink)">Riwayat commit</text>
+
+            <rect x="506" y="34" width="118" height="60" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="565" y="60" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">GitHub</text>
+            <text x="565" y="78" text-anchor="middle" font-size="9.5" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Repo remote</text>
+
+            <line x1="144" y1="64" x2="175" y2="64" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-git-1)"/>
+            <text x="160" y="54" text-anchor="middle" font-size="8.5" font-family="ui-monospace, monospace" fill="var(--accent)">add</text>
+
+            <line x1="306" y1="64" x2="337" y2="64" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-git-1)"/>
+            <text x="322" y="54" text-anchor="middle" font-size="8.5" font-family="ui-monospace, monospace" fill="var(--accent)">commit</text>
+
+            <line x1="472" y1="64" x2="503" y2="64" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-git-1)"/>
+            <text x="488" y="54" text-anchor="middle" font-size="8.5" font-family="ui-monospace, monospace" fill="var(--accent)">push</text>
+          </svg>
+        </figure>
+      </section>
+
+      <!-- 04 -->
+      <section class="lesson" id="bab-4">
+        <div class="lesson-head">
+          <span class="chapter-num">04</span>
+          <h2>Membuat proyek Git pertama</h2>
+        </div>
+
+        <h3>1. Inisialisasi repositori dan cek status</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Aktifkan Git di folder proyek</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>git init
+git status</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Pratinjau output ketika ada file baru</span>
+          <pre class="pv-console">On branch main
+Untracked files:
+  index.html</pre>
+        </div>
+
+        <h3>2. Pilih file (<code>add</code>) dan simpan (<code>commit</code>)</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Memasukkan file ke staging lalu commit</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>git add index.html
+git commit -m "Tambahkan halaman awal"</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Pratinjau output commit berhasil</span>
+          <pre class="pv-console">[main (root-commit) a1b2c3d] Tambahkan halaman awal
+ 1 file changed, 12 insertions(+)</pre>
+        </div>
+
+        <h3>3. Melihat riwayat commit</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Riwayat ringkas satu baris per commit</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>git log --oneline</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Pratinjau riwayat commit</span>
+          <pre class="pv-console"><span class="pv-ok">e4f5g6h</span> (HEAD -&gt; main) Rapikan warna tombol
+a1b2c3d Tambahkan halaman awal</pre>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="lesson" id="bab-5">
+        <div class="lesson-head">
+          <span class="chapter-num">05</span>
+          <h2>Menghubungkan proyek ke GitHub</h2>
+        </div>
+        <p>
+          Buat repositori kosong baru di GitHub, lalu hubungkan folder lokal kamu dengan alamat remote tersebut.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Hubungkan remote dan kirim commit pertama</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>git remote add origin https://github.com/username/nama-repo.git
+git push -u origin main</code></pre>
+        </div>
+        <p>
+          Flag <code>-u</code> hanya perlu ditulis pada push pertama. Berikutnya cukup jalankan <code>git push</code> untuk mengirim dan <code>git pull</code> untuk menarik pembaruan dari GitHub.
+        </p>
+
+        <h3>Mengambil proyek yang sudah ada di GitHub</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Salin repositori remote ke laptop</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>git clone https://github.com/username/nama-repo.git</code></pre>
+        </div>
+
+        <div class="note">
+          <span class="note-title">Jangan lupa file .gitignore</span>
+          <p>
+            Masukkan <code>node_modules/</code> dan <code>.env</code> ke file <code>.gitignore</code> sebelum menjalankan <code>git add .</code> agar rahasia dan folder berat tidak ikut terunggah ke GitHub.
+          </p>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="lesson" id="bab-6">
+        <div class="lesson-head">
+          <span class="chapter-num">06</span>
+          <h2>Branch dan Pull Request</h2>
+        </div>
+        <p>
+          <strong>Branch</strong> membuat jalur kerja terpisah agar eksperimen fitur baru tidak merusak kode stabil di <code>main</code>.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 132" width="640" height="132" role="img" aria-label="Alur branching Git: dari branch main dibuat branch fitur untuk commit baru, lalu digabung kembali ke main melalui Pull Request">
+            <!-- main line -->
+            <line x1="60" y1="42" x2="580" y2="42" stroke="var(--control-border)" stroke-width="2"/>
+            <!-- branch path -->
+            <path d="M 160 42 C 190 42, 190 92, 224 92 L 416 92 C 450 92, 450 42, 480 42" fill="none" stroke="var(--accent)" stroke-width="2"/>
+
+            <!-- main commits -->
+            <circle cx="80" cy="42" r="8" fill="var(--surface)" stroke="var(--control-border)" stroke-width="2"/>
+            <circle cx="160" cy="42" r="8" fill="var(--surface)" stroke="var(--control-border)" stroke-width="2"/>
+            <circle cx="480" cy="42" r="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+            <circle cx="560" cy="42" r="8" fill="var(--surface)" stroke="var(--control-border)" stroke-width="2"/>
+
+            <!-- feature commits -->
+            <circle cx="260" cy="92" r="8" fill="var(--accent)" stroke="var(--accent)" stroke-width="2"/>
+            <circle cx="380" cy="92" r="8" fill="var(--accent)" stroke="var(--accent)" stroke-width="2"/>
+
+            <text x="80" y="24" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">main</text>
+            <text x="320" y="118" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent)">fitur/menu-login</text>
+            <text x="480" y="24" text-anchor="middle" font-size="10.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">Merge PR</text>
+          </svg>
+        </figure>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Membuat branch baru dan mengirimnya ke GitHub</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>git switch -c fitur/menu-login
+git add .
+git commit -m "Tambah tampilan menu login"
+git push -u origin fitur/menu-login</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Output saat membuat branch baru</span>
+          <pre class="pv-console">Switched to a new branch 'fitur/menu-login'</pre>
+        </div>
+        <p>
+          Setelah itu buka halaman repositori di GitHub lalu klik <strong>Compare &amp; pull request</strong> untuk meninjau perubahan sebelum menggabungkannya ke <code>main</code>.
+        </p>
+      </section>
+
+      <!-- 07 -->
+      <section class="lesson" id="bab-7">
+        <div class="lesson-head">
+          <span class="chapter-num">07</span>
+          <h2>Membatalkan perubahan</h2>
+        </div>
+
+        <h3>1. Membatalkan editan file yang belum di-commit</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Kembalikan file ke kondisi commit terakhir</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>git restore index.html</code></pre>
+        </div>
+
+        <h3>2. Membatalkan commit yang sudah di-push ke GitHub</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Buat commit pembalik yang aman (tidak menghapus riwayat)</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>git revert HEAD
+git push</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Pratinjau riwayat setelah git revert</span>
+          <pre class="pv-console"><span class="pv-ok">9f8e7d6</span> Revert "Ubah warna header"
+e4f5g6h Ubah warna header
+a1b2c3d Tambahkan halaman awal</pre>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="lesson" id="bab-8">
+        <div class="lesson-head">
+          <span class="chapter-num">08</span>
+          <h2>Ringkasan perintah</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Perintah</th>
+                <th>Fungsi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>git init</code></td>
+                <td>Memulai repositori Git baru di folder saat ini</td>
+              </tr>
+              <tr>
+                <td><code>git status</code></td>
+                <td>Melihat file yang berubah atau belum di-stage</td>
+              </tr>
+              <tr>
+                <td><code>git add file</code> / <code>git add .</code></td>
+                <td>Memasukkan perubahan ke staging area</td>
+              </tr>
+              <tr>
+                <td><code>git commit -m "pesan"</code></td>
+                <td>Menyimpan snapshot perubahan ke riwayat lokal</td>
+              </tr>
+              <tr>
+                <td><code>git log --oneline</code></td>
+                <td>Melihat riwayat commit secara ringkas</td>
+              </tr>
+              <tr>
+                <td><code>git diff</code></td>
+                <td>Melihat baris yang berubah sebelum di-stage</td>
+              </tr>
+              <tr>
+                <td><code>git remote add origin URL</code></td>
+                <td>Menghubungkan repo lokal ke alamat GitHub</td>
+              </tr>
+              <tr>
+                <td><code>git push -u origin main</code></td>
+                <td>Mengirim commit pertama ke branch <code>main</code> GitHub</td>
+              </tr>
+              <tr>
+                <td><code>git pull</code></td>
+                <td>Mengambil dan menggabungkan pembaruan dari GitHub</td>
+              </tr>
+              <tr>
+                <td><code>git clone URL</code></td>
+                <td>Menyalin repositori dari GitHub ke laptop</td>
+              </tr>
+              <tr>
+                <td><code>git switch -c nama</code></td>
+                <td>Membuat sekaligus berpindah ke branch baru</td>
+              </tr>
+              <tr>
+                <td><code>git switch main</code></td>
+                <td>Kembali ke branch utama <code>main</code></td>
+              </tr>
+              <tr>
+                <td><code>git merge nama-branch</code></td>
+                <td>Menggabungkan branch lain ke branch aktif</td>
+              </tr>
+              <tr>
+                <td><code>git restore file</code></td>
+                <td>Membatalkan perubahan file yang belum di-stage</td>
+              </tr>
+              <tr>
+                <td><code>git restore --staged file</code></td>
+                <td>Mengeluarkan file dari staging area tanpa menghapus editan</td>
+              </tr>
+              <tr>
+                <td><code>git revert HEAD</code></td>
+                <td>Membuat commit baru untuk membatalkan commit terakhir</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="lesson" id="bab-9">
+        <div class="lesson-head">
+          <span class="chapter-num">09</span>
+          <h2>Masalah umum</h2>
+        </div>
+        <div class="qa-list">
+          <details>
+            <summary>Error: Updates were rejected because the remote contains work</summary>
+            <div class="qa-body">
+              <p>
+                Di GitHub ada commit yang belum kamu tarik ke komputer. Jalankan <code>git pull --rebase origin main</code> lalu ulangi <code>git push</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Folder node_modules atau .env terlanjur masuk commit</summary>
+            <div class="qa-body">
+              <p>
+                Tambahkan namanya ke <code>.gitignore</code>, jalankan <code>git rm -r --cached node_modules</code> (atau <code>git rm --cached .env</code>), lalu commit ulang. Jika <code>.env</code> sudah sempat di-push, segera ganti seluruh password/secret di dalamnya.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Error: fatal: not a git repository</summary>
+            <div class="qa-body">
+              <p>
+                Kamu berada di luar folder proyek Git. Pindah ke folder yang benar dengan <code>cd</code>, atau jalankan <code>git init</code> jika proyek memang belum memakai Git.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Terjadi merge conflict saat git pull atau merge</summary>
+            <div class="qa-body">
+              <p>
+                Buka file yang ditandai bentrok, hapus tanda <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, dan <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> sambil memilih versi kode yang benar, lalu jalankan <code>git add .</code> dan <code>git commit</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Lupa pindah branch dan terlanjur commit di main</summary>
+            <div class="qa-body">
+              <p>
+                Selama belum di-push, buat branch baru di posisi sekarang (<code>git branch fitur/baru</code>), kembalikan <code>main</code> ke belakang (<code>git reset --hard HEAD~1</code>), lalu pindah ke <code>git switch fitur/baru</code>.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Belajar Mandiri. Panduan: Git dan GitHub. Dapat dibuka langsung secara offline.</span>
+    <span>
+      Referensi resmi:
+      <a href="https://git-scm.com/docs" target="_blank" rel="noopener noreferrer">Dokumentasi Git</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme toggle */
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+
+      /* 2. Mobile TOC drawer with Escape and focus return */
+      var menuToggle = document.getElementById("menuToggle");
+      var menuClose = document.getElementById("menuClose");
+      var sidebar = document.getElementById("daftarMateri");
+      var backdrop = document.getElementById("drawerBackdrop");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+
+      function openDrawer() {
+        sidebar.classList.add("open");
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuClose.focus();
+      }
+
+      function closeDrawer(returnFocus) {
+        if (!sidebar.classList.contains("open")) return;
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      menuToggle.addEventListener("click", openDrawer);
+      menuClose.addEventListener("click", function () { closeDrawer(true); });
+      backdrop.addEventListener("click", function () { closeDrawer(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer(true);
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          closeDrawer(false);
+        });
+      });
+
+      /* 3. Reading progress bar & active TOC link */
+      var progressBar = document.getElementById("progressBar");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main section.lesson"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (window.scrollY < 160) {
+          setActiveToc("bab-1");
+        }
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (window.scrollY < 160) {
+            setActiveToc("bab-1");
+            return;
+          }
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.getAttribute("id"));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      /* 4. Real copy icon buttons */
+      var copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var block = btn.closest(".code-block");
+          var codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Kode tersalin");
+            btn.setAttribute("title", "Kode tersalin");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", "Salin kode");
+              btn.setAttribute("title", "Salin kode");
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onSuccess();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan: DevOps &amp; Ubuntu Server | Belajar Mandiri</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-guide-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --code-bg: #F3F1EC;
+      --ink: #1F1E1C;
+      --ink-muted: #57534E;
+      --rule: #E2DFD7;
+      --control-border: #80796E;
+      --accent: #B4431E;
+      --accent-hover: #963414;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #FBF2EE;
+      --accent-soft-ink: #963414;
+      --focus-ring: #B4431E;
+
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --sidebar-w: 248px;
+      --container-w: 1064px;
+      --page-pad: 24px;
+      --topbar-h: 58px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161513;
+      --surface: #1F1E1C;
+      --code-bg: #24221F;
+      --ink: #EAE7E1;
+      --ink-muted: #B5AFA6;
+      --rule: #34312C;
+      --control-border: #78736A;
+      --accent: #E87B54;
+      --accent-hover: #F09B7C;
+      --accent-ink: #161513;
+      --accent-soft: #2E201B;
+      --accent-soft-ink: #F09B7C;
+      --focus-ring: #E87B54;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.96rem, 0.93rem + 0.16vw, 1.03rem);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .progress-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-w);
+      height: 100%;
+      margin: 0 auto;
+      padding-inline: var(--page-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    .topbar-brand:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: var(--code-bg);
+    }
+
+    .btn-ghost:active {
+      background: var(--rule);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--rule);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--control-border);
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Shell layout: desktop two-column */
+    .layout {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px var(--page-pad) 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 28px);
+      align-self: start;
+      max-height: calc(100dvh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sidebar-label {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 5px 10px 5px 12px;
+      min-height: 28px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+    }
+
+    .toc-list a:hover {
+      color: var(--ink);
+    }
+
+    .toc-list a[aria-current="location"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-list a[aria-current="location"] .toc-num {
+      color: var(--accent);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Main editorial column */
+    main {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.14rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    /* Sections */
+    .lesson {
+      padding: 44px 0 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lesson:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lesson-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 1.25rem + 0.7vw, 1.78rem);
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 28px 0 10px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 16px;
+      max-width: 68ch;
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      max-width: 66ch;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout note */
+    .note {
+      background: var(--accent-soft);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 22px 0;
+      font-size: 0.94rem;
+    }
+
+    .note-title {
+      display: block;
+      font-weight: 700;
+      color: var(--accent-soft-ink);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code blocks */
+    .code-block {
+      margin: 18px 0 22px;
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px 6px 14px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .copy-btn[data-copied="true"] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied="true"] .icon-check {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Comparison grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin: 22px 0;
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .compare-col h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+    }
+
+    .compare-col p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Terminal preview */
+    .preview {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .code-block + .preview {
+      margin-top: -14px;
+    }
+
+    .preview-label {
+      display: block;
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preview > :last-child {
+      margin-bottom: 0;
+    }
+
+    .pv-console {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.58;
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .pv-console-prompt {
+      color: var(--accent);
+      user-select: none;
+    }
+
+    .pv-console-muted {
+      color: var(--ink-muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px 10px 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Details troubleshooting */
+    .qa-list {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      min-height: 48px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "-";
+    }
+
+    .qa-body {
+      padding: 0 4px 18px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .qa-body p {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: var(--container-w);
+      margin: 0 auto;
+      padding: 28px var(--page-pad) 48px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .progress-bar {
+        transition: width 80ms linear;
+      }
+      .topbar-brand, .btn-ghost, .copy-btn {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+    }
+
+    @media (max-width: 920px) {
+      :root {
+        --page-pad: 20px;
+      }
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 28px var(--page-pad) 64px;
+      }
+
+      main {
+        max-width: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--bg);
+        border-right: 1px solid var(--rule);
+        padding: 18px 18px 32px;
+        z-index: 160;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .drawer-header {
+        display: flex;
+      }
+
+      .toc-list a {
+        padding: 10px 10px 10px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --page-pad: 16px;
+      }
+
+      .topbar-brand {
+        font-size: 0.98rem;
+      }
+
+      .layout {
+        padding: 24px var(--page-pad) 56px;
+      }
+
+      .lesson {
+        padding: 34px 0 8px;
+      }
+
+      .compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .code-bar {
+        padding: 6px 10px 6px 12px;
+      }
+
+      .copy-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+
+      footer {
+        padding: 24px var(--page-pad) 40px;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .progress-rail, .copy-btn {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      main {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Loncat ke materi utama</a>
+
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="topbar-brand">Belajar Mandiri</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="daftarMateri">
+          Materi
+        </button>
+        <button type="button" class="btn-ghost icon-btn" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <div class="layout" id="atas">
+    <aside class="sidebar" id="daftarMateri" aria-label="Daftar materi panduan">
+      <div class="drawer-header">
+        <strong>Daftar Materi</strong>
+        <button type="button" class="btn-ghost" id="menuClose" aria-label="Tutup daftar materi">
+          Tutup
+        </button>
+      </div>
+      <p class="sidebar-label">Urutan belajar</p>
+      <nav aria-label="Navigasi bab">
+        <ol class="toc-list" id="tocList">
+          <li><a href="#bab-1"><span class="toc-num">01</span><span>Alur deploy server</span></a></li>
+          <li><a href="#bab-2"><span class="toc-num">02</span><span>Koneksi SSH</span></a></li>
+          <li><a href="#bab-3"><span class="toc-num">03</span><span>Perintah dasar Linux</span></a></li>
+          <li><a href="#bab-4"><span class="toc-num">04</span><span>Firewall (UFW)</span></a></li>
+          <li><a href="#bab-5"><span class="toc-num">05</span><span>Mengenal Docker</span></a></li>
+          <li><a href="#bab-6"><span class="toc-num">06</span><span>Dockerfile Node.js</span></a></li>
+          <li><a href="#bab-7"><span class="toc-num">07</span><span>Docker Compose</span></a></li>
+          <li><a href="#bab-8"><span class="toc-num">08</span><span>Domain dan DNS</span></a></li>
+          <li><a href="#bab-9"><span class="toc-num">09</span><span>Nginx reverse proxy</span></a></li>
+          <li><a href="#bab-10"><span class="toc-num">10</span><span>HTTPS dan Certbot</span></a></li>
+          <li><a href="#bab-11"><span class="toc-num">11</span><span>Ringkasan perintah</span></a></li>
+          <li><a href="#bab-12"><span class="toc-num">12</span><span>Masalah umum</span></a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="konten-utama">
+      <header class="hero">
+        <h1>Panduan: DevOps &amp; Ubuntu Server</h1>
+        <p class="hero-lead">
+          Langkah praktis membawa aplikasi web dari <code>localhost</code> ke internet: perintah dasar Linux/CLI, membungkus aplikasi Express.js dan MySQL dengan Docker serta Docker Compose, memasang domain, Nginx, dan HTTPS gratis lewat Certbot.
+        </p>
+      </header>
+
+      <!-- 01 -->
+      <section class="lesson" id="bab-1">
+        <div class="lesson-head">
+          <span class="chapter-num">01</span>
+          <h2>Alur deploy ke Ubuntu Server</h2>
+        </div>
+        <p>
+          Setelah aplikasi Express.js dan MySQL berjalan di komputermu, langkah berikutnya adalah menaruhnya di server VPS berbasis <strong>Ubuntu Server</strong> agar bisa diakses 24 jam lewat domain dan HTTPS.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 176" width="640" height="176" role="img" aria-label="Arsitektur produksi di Ubuntu Server: pengunjung mengakses HTTPS port 443 ke Nginx, diteruskan ke container Express api port 3000, lalu ke container MySQL db di jaringan internal Docker">
+            <defs>
+              <marker id="arrow-ops-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+
+            <!-- Outer VPS box -->
+            <rect x="148" y="14" width="476" height="148" rx="8" fill="var(--bg)" stroke="var(--control-border)" stroke-width="1.4" stroke-dasharray="5 3"/>
+            <text x="164" y="34" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="var(--ink-muted)">UBUNTU SERVER (VPS)</text>
+
+            <!-- User -->
+            <rect x="16" y="64" width="96" height="58" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="64" y="89" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Browser</text>
+            <text x="64" y="107" text-anchor="middle" font-size="10" font-family="ui-monospace, monospace" fill="var(--ink-muted)">HTTPS :443</text>
+
+            <!-- Nginx -->
+            <rect x="168" y="64" width="114" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="225" y="89" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">Nginx</text>
+            <text x="225" y="107" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--accent-soft-ink)">SSL + Proxy</text>
+
+            <!-- Docker Compose box -->
+            <rect x="314" y="44" width="292" height="102" rx="6" fill="var(--surface)" stroke="var(--rule)" stroke-width="1.3"/>
+            <text x="328" y="61" font-size="10" font-family="ui-monospace, monospace" font-weight="600" fill="var(--ink-muted)">Docker Compose Network</text>
+
+            <!-- API Container -->
+            <rect x="330" y="72" width="114" height="58" rx="5" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="387" y="96" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">api</text>
+            <text x="387" y="114" text-anchor="middle" font-size="10" font-family="ui-monospace, monospace" fill="var(--ink-muted)">Express :3000</text>
+
+            <!-- DB Container -->
+            <rect x="478" y="72" width="112" height="58" rx="5" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="534" y="96" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">db</text>
+            <text x="534" y="114" text-anchor="middle" font-size="10" font-family="ui-monospace, monospace" fill="var(--ink-muted)">MySQL :3306</text>
+
+            <!-- Arrows -->
+            <line x1="112" y1="93" x2="165" y2="93" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-ops-1)"/>
+            <line x1="282" y1="93" x2="327" y2="93" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-ops-1)"/>
+            <line x1="444" y1="101" x2="475" y2="101" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-ops-1)"/>
+          </svg>
+          <figcaption class="diagram-caption">
+            Hanya port <code>80</code>/<code>443</code> (Nginx) dan port SSH yang terbuka ke internet. Database MySQL tetap aman di dalam jaringan internal Docker.
+          </figcaption>
+        </figure>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <h3>Development (laptop)</h3>
+            <p>Akses lewat <code>http://localhost:3000</code>, auto-reload aktif, debug error langsung tampil di terminal lokal.</p>
+          </div>
+          <div class="compare-col">
+            <h3>Production (VPS)</h3>
+            <p>Akses lewat <code>https://domainkamu.com</code>, berjalan otomatis di latar belakang dalam container, dilindungi firewall dan SSL.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="lesson" id="bab-2">
+        <div class="lesson-head">
+          <span class="chapter-num">02</span>
+          <h2>Koneksi ke server dengan SSH</h2>
+        </div>
+        <p>
+          Ubuntu Server umumnya tidak memiliki antarmuka grafis (desktop). Kamu mengendalikannya dari terminal laptop memakai <strong>SSH</strong> (<em>Secure Shell</em>).
+        </p>
+
+        <h3>Membuat SSH key dan menyalinnya ke server</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Jalankan di terminal laptop kamu</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>ssh-keygen -t ed25519 -C "laptop-saya"
+ssh-copy-id ubuntu@203.0.113.10
+ssh ubuntu@203.0.113.10</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Tampilan terminal setelah berhasil masuk ke Ubuntu Server</span>
+          <pre class="pv-console"><span class="pv-console-muted">Welcome to Ubuntu 24.04 LTS</span>
+<span class="pv-console-prompt">ubuntu@vps-tokobuku:~$</span> pwd
+/home/ubuntu</pre>
+        </div>
+        <p>
+          Gunakan SSH key alih-alih login password karena jauh lebih kuat terhadap serangan tebakan massal. Ganti <code>203.0.113.10</code> dengan alamat IP publik VPS kamu.
+        </p>
+      </section>
+
+      <!-- 03 -->
+      <section class="lesson" id="bab-3">
+        <div class="lesson-head">
+          <span class="chapter-num">03</span>
+          <h2>Perintah dasar Linux dan CLI</h2>
+        </div>
+        <p>
+          Berikut perintah harian yang paling sering dipakai saat mengelola server Linux dari terminal.
+        </p>
+
+        <h3>Navigasi dan mengelola file</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Navigasi folder dan manipulasi file dasar</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>pwd                        # lihat lokasi folder saat ini
+ls -la                     # daftar semua file termasuk yang tersembunyi (.env)
+mkdir -p ~/apps/tokobuku   # buat folder beserta induknya jika belum ada
+cd ~/apps/tokobuku         # pindah ke folder proyek
+cp .env.example .env       # salin file
+nano .env                  # edit file di terminal (Ctrl+O simpan, Ctrl+X keluar)
+cat .env                   # cetak seluruh isi file ke layar
+rm -rf folder_lama         # hapus folder &amp; isinya (hati-hati, tidak masuk Recycle Bin)</code></pre>
+        </div>
+
+        <h3>Cek kondisi server, paket, dan layanan</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Pembaruan sistem dan pemantauan resource</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>sudo apt update &amp;&amp; sudo apt upgrade -y   # perbarui paket sistem
+free -h                                  # cek pemakaian RAM
+df -h                                    # cek sisa penyimpanan disk
+sudo systemctl status nginx              # cek status service (nginx / docker)
+sudo journalctl -u nginx -n 30           # lihat 30 baris log terakhir</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Contoh output perintah df -h</span>
+          <pre class="pv-console">Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        38G  8.4G   28G  24% /</pre>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="lesson" id="bab-4">
+        <div class="lesson-head">
+          <span class="chapter-num">04</span>
+          <h2>Mengamankan port dengan UFW</h2>
+        </div>
+        <p>
+          <strong>UFW</strong> (<em>Uncomplicated Firewall</em>) membatasi port mana saja yang boleh diakses dari internet. Pastikan port SSH diizinkan <strong>lebih dulu</strong> sebelum mengaktifkan firewall.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Mengaktifkan firewall dasar untuk web server</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
+sudo ufw status</code></pre>
+        </div>
+
+        <div class="preview">
+          <span class="preview-label">Contoh output sudo ufw status</span>
+          <pre class="pv-console">Status: active
+
+To                         Action      From
+--                         ------      ----
+OpenSSH                    ALLOW       Anywhere
+80/tcp                     ALLOW       Anywhere
+443/tcp                    ALLOW       Anywhere</pre>
+        </div>
+
+        <div class="note">
+          <span class="note-title">Peringatan</span>
+          <p>
+            Jangan pernah menjalankan <code>sudo ufw enable</code> sebelum mengizinkan <code>OpenSSH</code> (atau port SSH kustommu), karena kamu bisa terkunci keluar dari server sendiri.
+          </p>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="lesson" id="bab-5">
+        <div class="lesson-head">
+          <span class="chapter-num">05</span>
+          <h2>Mengenal Docker dan container</h2>
+        </div>
+        <p>
+          <strong>Docker</strong> membungkus aplikasi beserta versi Node.js, dependensi, dan konfigurasi yang dibutuhkan ke dalam satu paket bernama <strong>container</strong>. Hasilnya: aplikasi berjalan sama persis di laptop maupun di Ubuntu Server.
+        </p>
+
+        <figure class="diagram-wrap">
+          <svg viewBox="0 0 640 138" width="640" height="138" role="img" aria-label="Hubungan Dockerfile membuat Image sebagai cetak biru, lalu Image dijalankan menjadi Container, dan Volume menyimpan data MySQL secara permanen">
+            <defs>
+              <marker id="arrow-dkr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+
+            <rect x="16" y="34" width="128" height="64" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="80" y="61" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Dockerfile</text>
+            <text x="80" y="80" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Resep build</text>
+
+            <rect x="186" y="34" width="128" height="64" rx="6" fill="var(--surface)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="250" y="61" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Image</text>
+            <text x="250" y="80" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Cetak biru statis</text>
+
+            <rect x="356" y="34" width="128" height="64" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="420" y="61" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="var(--accent-soft-ink)">Container</text>
+            <text x="420" y="80" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--accent-soft-ink)">Aplikasi berjalan</text>
+
+            <rect x="524" y="34" width="100" height="64" rx="6" fill="var(--code-bg)" stroke="var(--control-border)" stroke-width="1.4"/>
+            <text x="574" y="61" text-anchor="middle" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="currentColor">Volume</text>
+            <text x="574" y="80" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="var(--ink-muted)">Data awet</text>
+
+            <line x1="144" y1="66" x2="183" y2="66" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-dkr)"/>
+            <text x="164" y="57" text-anchor="middle" font-size="9" font-family="ui-monospace, monospace" fill="var(--accent)">build</text>
+
+            <line x1="314" y1="66" x2="353" y2="66" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-dkr)"/>
+            <text x="334" y="57" text-anchor="middle" font-size="9" font-family="ui-monospace, monospace" fill="var(--accent)">run</text>
+
+            <line x1="484" y1="66" x2="521" y2="66" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-dkr)"/>
+            <text x="502" y="57" text-anchor="middle" font-size="9" font-family="ui-monospace, monospace" fill="var(--accent)">mount</text>
+          </svg>
+          <figcaption class="diagram-caption">
+            Container bersifat sementara. Untuk database seperti MySQL, selalu pasang <strong>Volume</strong> agar data tidak hilang saat container dibuat ulang.
+          </figcaption>
+        </figure>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Verifikasi Docker sudah terpasang di Ubuntu</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>docker --version
+docker compose version</code></pre>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="lesson" id="bab-6">
+        <div class="lesson-head">
+          <span class="chapter-num">06</span>
+          <h2>Menulis Dockerfile untuk Node.js</h2>
+        </div>
+        <p>
+          Simpan dua file ini di folder akar proyek Express.js kamu: <code>Dockerfile</code> untuk instruksi membangun image, dan <code>.dockerignore</code> agar folder lokal seperti <code>node_modules</code> serta rahasia <code>.env</code> tidak ikut tersalin.
+        </p>
+
+        <h3>File <code>Dockerfile</code></h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Dockerfile</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>FROM node:22-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY src ./src
+
+ENV NODE_ENV=production
+EXPOSE 3000
+USER node
+
+CMD ["node", "src/server.js"]</code></pre>
+        </div>
+        <p>
+          Baris <code>COPY package*.json</code> dan <code>RUN npm ci --omit=dev</code> ditaruh sebelum <code>COPY src</code> supaya Docker bisa memakai cache selama dependensi tidak berubah, sehingga build ulang jauh lebih cepat. <code>USER node</code> memastikan aplikasi tidak berjalan sebagai <code>root</code>.
+        </p>
+
+        <h3>File <code>.dockerignore</code></h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>.dockerignore</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>node_modules
+.env
+.git
+npm-debug.log</code></pre>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="lesson" id="bab-7">
+        <div class="lesson-head">
+          <span class="chapter-num">07</span>
+          <h2>Docker Compose: App + MySQL</h2>
+        </div>
+        <p>
+          Dengan <code>compose.yaml</code>, kamu menjalankan container <code>api</code> (Express.js) dan <code>db</code> (MySQL 8.4) sekaligus dengan satu perintah. Di dalam jaringan Docker Compose, nilai <code>DB_HOST</code> adalah nama servicenya yaitu <strong><code>db</code></strong> (bukan <code>localhost</code>).
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>compose.yaml</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: db
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:</code></pre>
+        </div>
+        <p>
+          Perhatikan <code>"127.0.0.1:3000:3000"</code>: port <code>3000</code> hanya dibuka untuk mesin server lokal (Nginx), tidak terekspos langsung ke internet publik.
+        </p>
+
+        <h3>Menjalankan dan memantau container</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Perintah harian Docker Compose</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>docker compose up -d --build   # build image dan jalankan di background
+docker compose ps              # cek status semua container
+docker compose logs -f api     # pantau log Express secara real-time
+docker compose down            # hentikan container (data volume tetap aman)</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Contoh output docker compose ps</span>
+          <pre class="pv-console">NAME                 SERVICE   STATUS                   PORTS
+tokobuku-api-1       api       Up 2 minutes             127.0.0.1:3000-&gt;3000/tcp
+tokobuku-db-1        db        Up 2 minutes (healthy)   3306/tcp</pre>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="lesson" id="bab-8">
+        <div class="lesson-head">
+          <span class="chapter-num">08</span>
+          <h2>Mengarahkan domain (DNS)</h2>
+        </div>
+        <p>
+          Buka panel DNS di tempat kamu membeli domain (atau Cloudflare), lalu arahkan domain ke alamat IP publik Ubuntu Server kamu menggunakan DNS record berikut.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Name / Host</th>
+                <th>Value / Target</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>A</code></td>
+                <td><code>@</code></td>
+                <td><code>203.0.113.10</code></td>
+                <td>Domain utama (<code>domainkamu.com</code>)</td>
+              </tr>
+              <tr>
+                <td><code>A</code></td>
+                <td><code>api</code></td>
+                <td><code>203.0.113.10</code></td>
+                <td>Subdomain opsional (<code>api.domainkamu.com</code>)</td>
+              </tr>
+              <tr>
+                <td><code>CNAME</code></td>
+                <td><code>www</code></td>
+                <td><code>domainkamu.com</code></td>
+                <td>Alias agar <code>www</code> ikut menuju server yang sama</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Cek apakah domain sudah mengarah ke IP server</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>dig +short domainkamu.com</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Jika DNS sudah aktif, output menampilkan IP server kamu</span>
+          <pre class="pv-console">203.0.113.10</pre>
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="lesson" id="bab-9">
+        <div class="lesson-head">
+          <span class="chapter-num">09</span>
+          <h2>Reverse proxy dengan Nginx</h2>
+        </div>
+        <p>
+          <strong>Nginx</strong> menerima request publik di port <code>80</code>/<code>443</code> untuk <code>domainkamu.com</code>, lalu meneruskannya ke container Express yang berjalan di <code>http://127.0.0.1:3000</code>.
+        </p>
+
+        <h3>Konfigurasi site Nginx</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>/etc/nginx/sites-available/tokobuku</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>server {
+    listen 80;
+    server_name domainkamu.com www.domainkamu.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</code></pre>
+        </div>
+
+        <h3>Mengaktifkan konfigurasi</h3>
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Install Nginx, aktifkan site, uji sintaks, lalu reload</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>sudo apt install nginx -y
+sudo ln -s /etc/nginx/sites-available/tokobuku /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Output sukses sudo nginx -t</span>
+          <pre class="pv-console">nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful</pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="lesson" id="bab-10">
+        <div class="lesson-head">
+          <span class="chapter-num">10</span>
+          <h2>HTTPS otomatis dengan Certbot</h2>
+        </div>
+        <p>
+          Setelah domain mengarah ke server dan Nginx aktif di port <code>80</code>, gunakan <strong>Certbot</strong> (Let's Encrypt) untuk mendapatkan sertifikat SSL gratis. Certbot otomatis mengubah konfigurasi Nginx agar HTTP dialihkan ke HTTPS dan menjadwalkan perpanjangan otomatis.
+        </p>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>Memasang Certbot dan mengaktifkan HTTPS</span>
+            <button type="button" class="copy-btn" data-copy aria-label="Salin kode" title="Salin kode"><svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></button>
+          </div>
+          <pre><code>sudo apt install certbot python3-certbot-nginx -y
+sudo certbot --nginx -d domainkamu.com -d www.domainkamu.com
+sudo certbot renew --dry-run</code></pre>
+        </div>
+        <div class="preview">
+          <span class="preview-label">Tanda HTTPS sudah berhasil terpasang</span>
+          <pre class="pv-console">Successfully received certificate.
+Deploying certificate
+Successfully deployed certificate for domainkamu.com
+<span class="pv-console-muted">Congratulations! You have successfully enabled HTTPS.</span></pre>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="lesson" id="bab-11">
+        <div class="lesson-head">
+          <span class="chapter-num">11</span>
+          <h2>Ringkasan perintah</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Perintah</th>
+                <th>Fungsi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>ssh user@IP</code></td>
+                <td>Masuk ke terminal server jarak jauh lewat SSH</td>
+              </tr>
+              <tr>
+                <td><code>ssh-keygen -t ed25519</code></td>
+                <td>Membuat pasangan SSH key modern</td>
+              </tr>
+              <tr>
+                <td><code>pwd</code> / <code>ls -la</code></td>
+                <td>Melihat lokasi folder aktif dan daftar file lengkap</td>
+              </tr>
+              <tr>
+                <td><code>mkdir -p path</code></td>
+                <td>Membuat folder beserta induknya jika belum ada</td>
+              </tr>
+              <tr>
+                <td><code>nano file</code></td>
+                <td>Mengedit file teks langsung di terminal</td>
+              </tr>
+              <tr>
+                <td><code>free -h</code> / <code>df -h</code></td>
+                <td>Mengecek pemakaian RAM dan sisa kapasitas disk</td>
+              </tr>
+              <tr>
+                <td><code>sudo apt update &amp;&amp; sudo apt upgrade -y</code></td>
+                <td>Memperbarui daftar dan versi paket Ubuntu</td>
+              </tr>
+              <tr>
+                <td><code>sudo systemctl status nginx</code></td>
+                <td>Mengecek apakah service sedang berjalan</td>
+              </tr>
+              <tr>
+                <td><code>sudo journalctl -u nginx -n 30</code></td>
+                <td>Melihat 30 baris log terakhir dari service</td>
+              </tr>
+              <tr>
+                <td><code>sudo ufw allow OpenSSH</code></td>
+                <td>Mengizinkan akses SSH sebelum firewall aktif</td>
+              </tr>
+              <tr>
+                <td><code>sudo ufw enable</code> / <code>status</code></td>
+                <td>Mengaktifkan dan memeriksa aturan firewall UFW</td>
+              </tr>
+              <tr>
+                <td><code>docker compose up -d --build</code></td>
+                <td>Build image dan jalankan semua service di background</td>
+              </tr>
+              <tr>
+                <td><code>docker compose ps</code></td>
+                <td>Melihat status dan port container yang aktif</td>
+              </tr>
+              <tr>
+                <td><code>docker compose logs -f api</code></td>
+                <td>Memantau log container <code>api</code> secara real-time</td>
+              </tr>
+              <tr>
+                <td><code>docker compose down</code></td>
+                <td>Menghentikan dan menghapus container (volume tetap aman)</td>
+              </tr>
+              <tr>
+                <td><code>docker compose exec db mysql -u root -p</code></td>
+                <td>Masuk ke prompt MySQL di dalam container <code>db</code></td>
+              </tr>
+              <tr>
+                <td><code>dig +short domainkamu.com</code></td>
+                <td>Memeriksa alamat IP hasil DNS domain</td>
+              </tr>
+              <tr>
+                <td><code>sudo nginx -t</code></td>
+                <td>Menguji sintaks konfigurasi Nginx sebelum reload</td>
+              </tr>
+              <tr>
+                <td><code>sudo systemctl reload nginx</code></td>
+                <td>Menerapkan perubahan Nginx tanpa memutus koneksi</td>
+              </tr>
+              <tr>
+                <td><code>sudo certbot --nginx -d domain</code></td>
+                <td>Memasang SSL/HTTPS otomatis lewat Let's Encrypt</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="lesson" id="bab-12">
+        <div class="lesson-head">
+          <span class="chapter-num">12</span>
+          <h2>Masalah umum</h2>
+        </div>
+        <div class="qa-list">
+          <details>
+            <summary>Express gagal terhubung ke MySQL (ECONNREFUSED) di Docker Compose</summary>
+            <div class="qa-body">
+              <p>
+                Penyebab paling umum adalah mengisi <code>DB_HOST=localhost</code>. Di dalam container <code>api</code>, <code>localhost</code> menunjuk ke dirinya sendiri. Ganti nilainya menjadi nama service database di <code>compose.yaml</code>, yaitu <code>DB_HOST=db</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Data MySQL hilang setelah menjalankan docker compose down -v</summary>
+            <div class="qa-body">
+              <p>
+                Flag <code>-v</code> ikut menghapus <strong>named volume</strong> (<code>mysql_data</code>) tempat data MySQL disimpan. Saat hanya ingin menghentikan atau memperbarui aplikasi, jalankan <code>docker compose down</code> tanpa flag <code>-v</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Nginx menampilkan error 502 Bad Gateway</summary>
+            <div class="qa-body">
+              <p>
+                Artinya Nginx berjalan normal tetapi tidak bisa menghubungi backend di <code>127.0.0.1:3000</code>. Cek dengan <code>docker compose ps</code> dan <code>docker compose logs -f api</code> untuk memastikan container <code>api</code> tidak crash dan mendengarkan port <code>3000</code>.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>SSH menampilkan Permission denied (publickey)</summary>
+            <div class="qa-body">
+              <p>
+                Pastikan kamu memakai nama user yang benar (misalnya <code>ubuntu</code> atau <code>root</code>), file public key sudah ada di <code>~/.ssh/authorized_keys</code> server, dan izin foldernya benar (<code>700</code> untuk <code>~/.ssh</code>, <code>600</code> untuk <code>authorized_keys</code>).
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Certbot gagal memverifikasi domain</summary>
+            <div class="qa-body">
+              <p>
+                Pastikan DNS record <code>A</code> sudah mengarah ke IP server (uji dengan <code>dig +short domainkamu.com</code>), port <code>80</code> sudah dibuka di firewall UFW maupun firewall panel VPS, dan konfigurasi <code>server_name</code> di Nginx cocok dengan domain.
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Perubahan kode di src/ tidak berubah di container yang sedang berjalan</summary>
+            <div class="qa-body">
+              <p>
+                Image Docker tidak ikut berubah otomatis saat file di host diedit. Setelah <code>git pull</code>, jalankan ulang <code>docker compose up -d --build</code> agar image baru dibangun dan container diperbarui.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Belajar Mandiri. Panduan: DevOps &amp; Ubuntu Server. Dapat dibuka langsung secara offline.</span>
+    <span>
+      Referensi resmi:
+      <a href="https://docs.docker.com/compose/" target="_blank" rel="noopener noreferrer">Dokumentasi Docker Compose</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Theme toggle (shared across all Belajar Mandiri pages) */
+      var themeBtn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+
+      function applyTheme(theme) {
+        var isDark = theme === "dark";
+        var label = isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+      }
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("git-guide-theme", next);
+        } catch (e) {}
+      });
+
+      /* 2. Mobile TOC drawer with Escape and focus return */
+      var menuToggle = document.getElementById("menuToggle");
+      var menuClose = document.getElementById("menuClose");
+      var sidebar = document.getElementById("daftarMateri");
+      var backdrop = document.getElementById("drawerBackdrop");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll("#tocList a"));
+
+      function openDrawer() {
+        sidebar.classList.add("open");
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuClose.focus();
+      }
+
+      function closeDrawer(returnFocus) {
+        if (!sidebar.classList.contains("open")) return;
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      menuToggle.addEventListener("click", openDrawer);
+      menuClose.addEventListener("click", function () { closeDrawer(true); });
+      backdrop.addEventListener("click", function () { closeDrawer(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer(true);
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          closeDrawer(false);
+        });
+      });
+
+      /* 3. Reading progress bar & active TOC link */
+      var progressBar = document.getElementById("progressBar");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main section.lesson"));
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (window.scrollY < 160) {
+          setActiveToc("bab-1");
+        }
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (window.scrollY < 160) {
+            setActiveToc("bab-1");
+            return;
+          }
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.getAttribute("id"));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) { observer.observe(sec); });
+      }
+
+      /* 4. Real copy icon buttons */
+      var copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var block = btn.closest(".code-block");
+          var codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl) return;
+          var text = codeEl.textContent;
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Kode tersalin");
+            btn.setAttribute("title", "Kode tersalin");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", "Salin kode");
+              btn.setAttribute("title", "Salin kode");
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onSuccess();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+    })();
+  </script>
+</body>
+</html>
